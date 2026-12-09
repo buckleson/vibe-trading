@@ -152,7 +152,7 @@ describe('the connectors page', () => {
     expect(nse).toHaveAttribute('href', '/agent/config/connectors/module/nse')
     expect(nse).toHaveTextContent('By National Stock Exchange of India Limited')
     expect(nse).toHaveTextContent('Added')
-    expect(nse).not.toHaveTextContent('Reviewed by OpenAlgo')
+    expect(nse).not.toHaveTextContent('Reviewed by HyperTrade')
     const acme = within(added).getByRole('link', { name: /Acme research/ })
     expect(acme).toHaveTextContent('Custom connector · mcp.acme.example')
     expect(acme).toHaveTextContent('Off')
@@ -160,7 +160,7 @@ describe('the connectors page', () => {
     const available = screen.getByRole('region', { name: 'Available' })
     const example = within(available).getByRole('link', { name: /Example Data/ })
     expect(example).toHaveTextContent('By Example Data Ltd')
-    expect(example).toHaveTextContent('Reviewed by OpenAlgo')
+    expect(example).toHaveTextContent('Reviewed by HyperTrade')
     expect(example).toHaveTextContent('Not added')
   })
 
@@ -273,7 +273,7 @@ describe('the connectors page', () => {
     renderAt()
 
     expect(
-      await screen.findByText(/You have 1 custom connectors, the most OpenAlgo keeps/)
+      await screen.findByText(/You have 1 custom connectors, the most HyperTrade keeps/)
     ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Add connector' }))
     expect(await screen.findByRole('menuitem', { name: 'Add custom connector' })).toHaveAttribute(
@@ -291,7 +291,7 @@ describe("a connector's page", () => {
 
     expect(await heading('Example Data')).toBeInTheDocument()
     expect(screen.getByText('By Example Data Ltd')).toBeInTheDocument()
-    expect(screen.getAllByText('Reviewed by OpenAlgo').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Reviewed by HyperTrade').length).toBeGreaterThan(0)
     expect(screen.getByRole('link', { name: 'Connectors' })).toHaveAttribute(
       'href',
       '/agent/config/connectors'
@@ -302,7 +302,7 @@ describe("a connector's page", () => {
     expect(screen.getByText('Quarterly results for every listed company.')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Connects to' })).toBeInTheDocument()
     expect(screen.queryByText('https://mcp.example.com/eod/mcp')).toBeNull()
-    expect(screen.getByText('Bundled with OpenAlgo, reviewed by OpenAlgo')).toBeInTheDocument()
+    expect(screen.getByText('Bundled with HyperTrade, reviewed by HyperTrade')).toBeInTheDocument()
     expect(screen.getByText('A key in a header')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Terms of use' })).toHaveAttribute(
@@ -531,7 +531,7 @@ describe('the Permissions tab', () => {
     renderAt(page('custom', 'acme', 'permissions'))
     expect(
       await screen.findByText(
-        'OpenAlgo lost access to Acme research. Reconnect to load its tools. Until then the agent cannot use it.'
+        'HyperTrade lost access to Acme research. Reconnect to load its tools. Until then the agent cannot use it.'
       )
     ).toBeVisible()
     expect(screen.getAllByRole('button', { name: 'Reconnect' }).length).toBeGreaterThan(0)
@@ -574,10 +574,10 @@ describe('signing in on the page', () => {
     expect(
       within(screen.getByRole('banner')).getByRole('button', { name: 'Reconnect' })
     ).toBeEnabled()
-    expect(screen.getByText('OpenAlgo lost access. Reconnect to continue.')).toBeInTheDocument()
+    expect(screen.getByText('HyperTrade lost access. Reconnect to continue.')).toBeInTheDocument()
     expect(
       screen.getByText(
-        'OpenAlgo lost access to Acme research: its sign-in stopped working. Reconnect to use it again.'
+        'HyperTrade lost access to Acme research: its sign-in stopped working. Reconnect to use it again.'
       )
     ).toBeInTheDocument()
   })
@@ -664,7 +664,7 @@ describe('the Configuration tab', () => {
     renderAt(page('custom', 'acme', 'configuration'))
 
     expect(
-      await screen.findByRole('heading', { name: 'How OpenAlgo connects to Acme research' })
+      await screen.findByRole('heading', { name: 'How HyperTrade connects to Acme research' })
     ).toBeInTheDocument()
     expect(screen.getByText('In use').closest('p')).toHaveTextContent('API key')
     const none = screen.getByText('No sign-in').closest('div.px-4') as HTMLElement
@@ -688,7 +688,7 @@ describe('the Configuration tab', () => {
     serve([customConnector()])
     renderAt(page('custom', 'acme', 'configuration'))
 
-    await screen.findByRole('heading', { name: 'How OpenAlgo connects to Acme research' })
+    await screen.findByRole('heading', { name: 'How HyperTrade connects to Acme research' })
     await user.click(screen.getByRole('button', { name: 'Remove' }))
     const confirm = await screen.findByRole('dialog', { name: 'Remove the API key?' })
     await user.click(within(confirm).getByRole('button', { name: 'Remove' }))
@@ -707,7 +707,7 @@ describe('the Configuration tab', () => {
     server.testOk = false
     renderAt(page('custom', 'acme', 'configuration'))
 
-    await screen.findByRole('heading', { name: 'How OpenAlgo connects to Acme research' })
+    await screen.findByRole('heading', { name: 'How HyperTrade connects to Acme research' })
     const none = screen.getByText('No sign-in').closest('div.px-4') as HTMLElement
     await user.click(within(none).getByRole('button', { name: 'Use this' }))
     await user.click(within(none).getByRole('button', { name: 'Save' }))
@@ -813,7 +813,7 @@ describe('the Configuration tab', () => {
     serve([customConnector()])
     renderAt(page('custom', 'acme', 'configuration'))
 
-    await screen.findByRole('heading', { name: 'How OpenAlgo connects to Acme research' })
+    await screen.findByRole('heading', { name: 'How HyperTrade connects to Acme research' })
     const browserSignIn = screen.getByText('Browser sign-in').closest('div.px-4') as HTMLElement
     await user.click(within(browserSignIn).getByRole('button', { name: 'Use this' }))
     await user.click(within(browserSignIn).getByRole('button', { name: 'Save' }))

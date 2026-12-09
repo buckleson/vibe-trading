@@ -176,7 +176,7 @@ export default function LatencyDashboard() {
       return (
         <div className="py-16 text-center space-y-4">
           <p className="text-muted-foreground">
-            The latency figures could not be loaded. Check that OpenAlgo is running and try again.
+            The latency figures could not be loaded. Check that HyperTrade is running and try again.
           </p>
           <Button variant="outline" onClick={() => statsQuery.refetch()}>
             <RefreshCw className="h-4 w-4 mr-2" />
@@ -455,7 +455,7 @@ export default function LatencyDashboard() {
                       <TableHead>Median (P50)</TableHead>
                       <TableHead>Slowest 1% (P99)</TableHead>
                       <TableHead>Broker</TableHead>
-                      <TableHead>OpenAlgo</TableHead>
+                      <TableHead>HyperTrade</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -711,7 +711,7 @@ export default function LatencyDashboard() {
                     <div>
                       <span className="font-semibold text-sm">Platform Processing</span>
                       <Badge variant="outline" className="ml-2 text-xs">
-                        OpenAlgo
+                        HyperTrade
                       </Badge>
                       <p className="text-xs text-muted-foreground mt-1">
                         Authentication, validation & response formatting

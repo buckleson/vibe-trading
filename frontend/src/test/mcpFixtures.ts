@@ -29,7 +29,7 @@ function readTools(names: string[]): McpConnectorTool[] {
 }
 
 export const WRITE_LOCK =
-  "OpenAlgo's review of this connector marks it as a tool that changes something, so it always asks you first."
+  "HyperTrade's review of this connector marks it as a tool that changes something, so it always asks you first."
 
 export function builtinConnector(overrides: Partial<McpConnector> = {}): McpConnector {
   return {

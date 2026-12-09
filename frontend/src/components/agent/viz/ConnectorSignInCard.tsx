@@ -78,7 +78,7 @@ export function ConnectorSignInCard({
     >
       <p className="text-sm">
         {card.expired
-          ? `OpenAlgo lost access to ${card.title}: its sign-in stopped working. Reconnect, then ask again.`
+          ? `HyperTrade lost access to ${card.title}: its sign-in stopped working. Reconnect, then ask again.`
           : `${card.title} needs you to sign in before the agent can use it. Sign in, then ask again.`}
       </p>
       {card.key ? (

@@ -227,7 +227,7 @@ function useNewSignIn(
     },
     onError: (cause) => {
       setWaiting(null)
-      onProblem(mcpErrorMessage(cause, 'OpenAlgo could not save the connector. Try again.'))
+      onProblem(mcpErrorMessage(cause, 'HyperTrade could not save the connector. Try again.'))
     },
   })
 
@@ -261,7 +261,7 @@ function useNewSignIn(
       } catch (cause) {
         letGo(waiting)
         onProblem(
-          mcpErrorMessage(cause, 'OpenAlgo lost track of this sign-in, so nothing was saved.')
+          mcpErrorMessage(cause, 'HyperTrade lost track of this sign-in, so nothing was saved.')
         )
         return null
       }
@@ -318,7 +318,7 @@ function StepOne({
       </div>
       <p className="text-xs text-muted-foreground">
         Only add connectors from developers you trust. A connector sees what the agent sends it, and
-        OpenAlgo cannot check what its server does with it.
+        HyperTrade cannot check what its server does with it.
       </p>
       <DialogFooter>
         <Button type="button" variant="outline" disabled={probing} onClick={onCancel}>
@@ -408,7 +408,7 @@ function StepTwo({
       <div className="space-y-1">
         <p className="flex items-center gap-1 text-sm font-medium">
           Server URL
-          <InfoTip text="The address OpenAlgo looked at. Go Back to change it." />
+          <InfoTip text="The address HyperTrade looked at. Go Back to change it." />
         </p>
         <p className="font-mono text-xs break-all text-muted-foreground">{probe.url}</p>
       </div>
@@ -512,7 +512,7 @@ function WaitingPanel({
       <p className="text-sm">
         {saving
           ? `Signed in. Testing ${title} and saving it.`
-          : `${title}'s sign-in page opened in a new tab. Sign in there, allow OpenAlgo, then press Connect on OpenAlgo's last check. Nothing is saved until then.`}
+          : `${title}'s sign-in page opened in a new tab. Sign in there, allow HyperTrade, then press Connect on HyperTrade's last check. Nothing is saved until then.`}
       </p>
       {!saving && waiting.flow.authorization_url ? (
         <p className="text-xs">
@@ -571,7 +571,7 @@ export function McpConnectorDialog({ onClose, onAdded }: McpConnectorDialogProps
       setProbe(found)
       setDetails(detailsFrom(found, null))
     } catch (cause) {
-      setProblem(mcpErrorMessage(cause, 'OpenAlgo could not reach that address. Try again.'))
+      setProblem(mcpErrorMessage(cause, 'HyperTrade could not reach that address. Try again.'))
     } finally {
       setLooking(false)
     }
@@ -596,14 +596,14 @@ export function McpConnectorDialog({ onClose, onAdded }: McpConnectorDialogProps
       const page = started.sign_in.authorization_url
       if (started.sign_in.state !== 'waiting' || !page) {
         void cancelNewMcpSignIn(started.sign_in.flow_id).catch(() => undefined)
-        setProblem('OpenAlgo did not get a sign-in page back, so nothing was opened. Try again.')
+        setProblem('HyperTrade did not get a sign-in page back, so nothing was opened. Try again.')
         return
       }
       signIn.setWaiting({ key: started.key, flow: started.sign_in })
       window.open(page, '_blank', 'noopener,noreferrer')
     },
     onError: (cause) =>
-      setProblem(mcpErrorMessage(cause, 'OpenAlgo could not add the connector. Try again.')),
+      setProblem(mcpErrorMessage(cause, 'HyperTrade could not add the connector. Try again.')),
   })
 
   const paste = (connector: PastedConnector): string | null => {
@@ -636,8 +636,8 @@ export function McpConnectorDialog({ onClose, onAdded }: McpConnectorDialogProps
           <DialogTitle>Add a custom connector</DialogTitle>
           <DialogDescription>
             {probe
-              ? 'Choose how OpenAlgo signs in. It tests the connector with these settings before saving it.'
-              : 'Connect the agent to a remote MCP server. OpenAlgo looks at the address first and saves nothing until the connector works.'}
+              ? 'Choose how HyperTrade signs in. It tests the connector with these settings before saving it.'
+              : 'Connect the agent to a remote MCP server. HyperTrade looks at the address first and saves nothing until the connector works.'}
           </DialogDescription>
         </DialogHeader>
 

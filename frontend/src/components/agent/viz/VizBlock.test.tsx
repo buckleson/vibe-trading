@@ -120,7 +120,7 @@ describe('VizBlock', () => {
       </Routed>
     )
 
-    expect(screen.getByText(/OpenAlgo lost access to Acme research/)).toBeInTheDocument()
+    expect(screen.getByText(/HyperTrade lost access to Acme research/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Reconnect Acme research' })).toBeInTheDocument()
   })
 

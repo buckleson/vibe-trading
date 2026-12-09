@@ -36,10 +36,13 @@ describe('CheckBacks', () => {
 
   it('shows why one did not come back, with a way to clear it', async () => {
     const onCancel = vi.fn()
-    const missed = checkBack(2, { status: 'failed', outcome: 'Missed: OpenAlgo was not running.' })
+    const missed = checkBack(2, {
+      status: 'failed',
+      outcome: 'Missed: HyperTrade was not running.',
+    })
     render(<CheckBacks items={[missed]} error={null} botName="Desk" onCancel={onCancel} />)
 
-    expect(screen.getByText('Missed: OpenAlgo was not running.')).toBeInTheDocument()
+    expect(screen.getByText('Missed: HyperTrade was not running.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Dismiss: Has NIFTY held 24000?' }))
 
     expect(onCancel).toHaveBeenCalledWith(missed)

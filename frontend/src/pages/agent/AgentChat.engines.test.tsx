@@ -13,11 +13,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AgentModel, ChatMessage, Conversation } from '@/api/agent'
+import { ENGINE_COMPACTION_HINT, ENGINE_COMPACTION_TITLE } from '@/components/agent/CompactionNote'
+import { COMPACT_NOW } from '@/components/agent/ContextReading'
 import type { AgentFrame, AgentStreamRequest } from '@/lib/agent/stream'
 import { claudeSnapshot, engineModelRow, listing, modelRow } from '@/test/engineFixtures'
 import { fireEvent, render, screen, userEvent, waitFor, within } from '@/test/test-utils'
-import { ENGINE_COMPACTION_HINT, ENGINE_COMPACTION_TITLE } from '@/components/agent/CompactionNote'
-import { COMPACT_NOW } from '@/components/agent/ContextReading'
 import AgentChat from './AgentChat'
 
 let replies: AgentFrame[] = []
@@ -193,7 +193,7 @@ vi.mock('@/api/agent', async (importOriginal) => ({
     compacted.push([conversationId, modelId])
     return engineCompaction
   },
-  listBots: async () => ({ bots: [], builtin: { id: null, name: 'OpenAlgo' }, toolkits: [] }),
+  listBots: async () => ({ bots: [], builtin: { id: null, name: 'HyperTrade' }, toolkits: [] }),
 }))
 
 vi.mock('@/api/agentEngines', async (importOriginal) => ({
@@ -278,7 +278,7 @@ describe('AgentChat engine conversations', () => {
     const apiRow = await apiRowInPicker(/^Model GPT-6\.1 Sol/)
     expect(apiRow).toHaveAttribute('aria-disabled', 'true')
     expect(apiRow).toHaveAttribute('title', API_REFUSED)
-    const followRow = screen.getByRole('menuitemradio', { name: /^Use OpenAlgo's model/ })
+    const followRow = screen.getByRole('menuitemradio', { name: /^Use HyperTrade's model/ })
     expect(followRow).toHaveAttribute('aria-disabled', 'true')
     expect(followRow).toHaveAttribute('title', API_REFUSED)
     expect(await claudeCodeRow()).not.toHaveAttribute('aria-disabled')

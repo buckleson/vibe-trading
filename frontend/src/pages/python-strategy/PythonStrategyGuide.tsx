@@ -15,14 +15,14 @@ import { showToast } from '@/utils/toast'
 const sampleStrategy = `"""
 ===============================================================================
                 EMA CROSSOVER WITH FIXED DATETIME HANDLING
-                            OpenAlgo Trading Bot
+                            HyperTrade Trading Bot
 ===============================================================================
 
 Run standalone:
     export OPENALGO_API_KEY="your-api-key"
     python emacrossover_strategy_python.py
 
-Run via OpenAlgo's /python strategy runner:
+Run via HyperTrade's /python strategy runner:
     OPENALGO_API_KEY            : injected per-strategy (PR #1247).
     OPENALGO_STRATEGY_EXCHANGE  : set from the strategy's \`exchange\` config
                                   (NSE / BSE / NFO / BFO / MCX / BCD / CDS / CRYPTO).
@@ -30,7 +30,7 @@ Run via OpenAlgo's /python strategy runner:
                                   the host's calendar/holiday gating, so the two
                                   always agree.
     STRATEGY_ID / STRATEGY_NAME : injected for log/order tagging.
-    HOST_SERVER / WEBSOCKET_URL : inherited from OpenAlgo's .env.
+    HOST_SERVER / WEBSOCKET_URL : inherited from HyperTrade's .env.
     No code changes required.
 """
 
@@ -47,10 +47,10 @@ from openalgo import api
 # ===============================================================================
 
 # API Configuration — read from environment with sensible fallbacks.
-# When launched via OpenAlgo's /python runner, these come from the platform:
+# When launched via HyperTrade's /python runner, these come from the platform:
 #   OPENALGO_API_KEY : injected per-strategy (decrypted from DB)
-#   HOST_SERVER      : inherited from OpenAlgo's .env
-#   WEBSOCKET_URL    : inherited from OpenAlgo's .env
+#   HOST_SERVER      : inherited from HyperTrade's .env
+#   WEBSOCKET_URL    : inherited from HyperTrade's .env
 API_KEY = os.getenv("OPENALGO_API_KEY", "openalgo-apikey")
 API_HOST = os.getenv("HOST_SERVER", "http://127.0.0.1:5000")
 WS_URL = os.getenv("WEBSOCKET_URL", "ws://127.0.0.1:8765")
@@ -302,8 +302,8 @@ export default function PythonStrategyGuide() {
       <div className="space-y-2">
         <h1 className="text-2xl font-bold tracking-tight">Python Strategy Guide</h1>
         <p className="text-muted-foreground">
-          Self-host automated trading strategies inside OpenAlgo. Each strategy runs as an isolated
-          subprocess with its own process, memory, and log file &mdash; managed through the{' '}
+          Self-host automated trading strategies inside HyperTrade. Each strategy runs as an
+          isolated subprocess with its own process, memory, and log file &mdash; managed through the{' '}
           <Link to="/python" className="text-primary hover:underline">
             /python
           </Link>{' '}
@@ -324,7 +324,7 @@ export default function PythonStrategyGuide() {
                 1
               </Badge>
               <div>
-                <p className="font-medium">Install OpenAlgo SDK</p>
+                <p className="font-medium">Install HyperTrade SDK</p>
                 <div className="mt-1 flex items-center gap-2">
                   <code className="bg-muted px-2 py-1 rounded text-sm">pip install openalgo</code>
                   <Button
@@ -348,7 +348,7 @@ export default function PythonStrategyGuide() {
                   <Link to="/apikey" className="text-primary hover:underline">
                     API Key
                   </Link>{' '}
-                  page and copy your OpenAlgo API key
+                  page and copy your HyperTrade API key
                 </p>
               </div>
             </div>
@@ -512,8 +512,8 @@ export default function PythonStrategyGuide() {
           <div>
             <p className="font-medium mb-2">Inherited from .env</p>
             <p className="text-sm text-muted-foreground mb-3">
-              Strategies inherit every variable from OpenAlgo's <code>.env</code> via{' '}
-              <code>os.environ.copy()</code>. The key ones for connecting back to OpenAlgo:
+              Strategies inherit every variable from HyperTrade's <code>.env</code> via{' '}
+              <code>os.environ.copy()</code>. The key ones for connecting back to HyperTrade:
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-sm border-collapse">
@@ -1002,9 +1002,9 @@ export default function PythonStrategyGuide() {
                   <div className="bg-muted p-3 rounded-lg">
                     <p className="font-medium">Manual Override</p>
                     <p className="mt-1">
-                      Log in to OpenAlgo before the session, wait for master contracts to download,
-                      and click <strong>Start</strong> manually. Click <strong>Stop</strong> when
-                      the session ends.
+                      Log in to HyperTrade before the session, wait for master contracts to
+                      download, and click <strong>Start</strong> manually. Click{' '}
+                      <strong>Stop</strong> when the session ends.
                     </p>
                   </div>
                 </div>
@@ -1020,7 +1020,7 @@ export default function PythonStrategyGuide() {
                 </p>
                 <p>Master contracts are automatically downloaded when you:</p>
                 <ol className="list-decimal list-inside space-y-1 ml-2">
-                  <li>Log in to OpenAlgo</li>
+                  <li>Log in to HyperTrade</li>
                   <li>Wait for the download to complete (shown in header)</li>
                 </ol>
                 <p className="text-sm">
@@ -1034,7 +1034,7 @@ export default function PythonStrategyGuide() {
               <AccordionContent className="text-muted-foreground space-y-3">
                 <p>
                   On Linux/macOS, per-strategy resource limits prevent buggy scripts from crashing
-                  OpenAlgo. On Windows, these are not enforced at the OS level.
+                  HyperTrade. On Windows, these are not enforced at the OS level.
                 </p>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm border-collapse">
@@ -1096,7 +1096,7 @@ export default function PythonStrategyGuide() {
                   A typical EMA/crossover strategy uses about 130 MB of RAM and a handful of file
                   descriptors. The memory limit counts reserved address space, which is several
                   times the RAM in use, so do not set it below 512 MB: a strategy that imports the
-                  OpenAlgo SDK does not start under 256 MB. The CPU limit is counted per run and a
+                  HyperTrade SDK does not start under 256 MB. The CPU limit is counted per run and a
                   strategy that reaches it is ended with nothing written to its log. See{' '}
                   <code>strategies/RESOURCE_LIMITS.md</code> for the measurements.
                 </p>
@@ -1104,9 +1104,9 @@ export default function PythonStrategyGuide() {
             </AccordionItem>
 
             <AccordionItem value="restart">
-              <AccordionTrigger>What happens if I restart OpenAlgo?</AccordionTrigger>
+              <AccordionTrigger>What happens if I restart HyperTrade?</AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
-                <p>OpenAlgo handles restarts gracefully:</p>
+                <p>HyperTrade handles restarts gracefully:</p>
                 <ul className="list-disc list-inside space-y-1 ml-2">
                   <li>Strategy configurations are saved to disk and persist</li>
                   <li>Schedules are automatically re-created for all strategies</li>
@@ -1196,7 +1196,7 @@ export default function PythonStrategyGuide() {
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
                 <p>
-                  If your strategy needs additional Python libraries, install them in OpenAlgo's
+                  If your strategy needs additional Python libraries, install them in HyperTrade's
                   environment.
                 </p>
 
@@ -1211,7 +1211,7 @@ export default function PythonStrategyGuide() {
                       <li>
                         Run <code>uv sync</code> in the openalgo directory
                       </li>
-                      <li>Restart OpenAlgo</li>
+                      <li>Restart HyperTrade</li>
                     </ol>
                   </div>
 
@@ -1224,7 +1224,7 @@ export default function PythonStrategyGuide() {
                       <li>
                         Activate your venv and run <code>pip install -r requirements.txt</code>
                       </li>
-                      <li>Restart OpenAlgo</li>
+                      <li>Restart HyperTrade</li>
                     </ol>
                   </div>
                 </div>
@@ -1312,7 +1312,7 @@ export default function PythonStrategyGuide() {
       {/* SDK Quick Reference */}
       <Card>
         <CardHeader>
-          <CardTitle>OpenAlgo SDK Quick Reference</CardTitle>
+          <CardTitle>HyperTrade SDK Quick Reference</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-3 text-sm">
@@ -1360,12 +1360,12 @@ export default function PythonStrategyGuide() {
           <p className="text-sm text-muted-foreground">
             For complete SDK documentation, visit:{' '}
             <a
-              href="https://docs.openalgo.in"
+              href="https://github.com/buckleson/vibe-trading"
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary hover:underline"
             >
-              docs.openalgo.in
+              github.com/buckleson/vibe-trading
             </a>
           </p>
         </CardContent>

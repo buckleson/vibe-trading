@@ -21,7 +21,7 @@ export const TRUST_SENTENCE =
   'Allowing a tool trusts this server with whatever the model writes in its arguments. A tool set to Ask first stops and shows you the exact request before anything is sent; a blocked tool is never offered to the agent.'
 
 export const NOT_AVAILABLE_SENTENCE =
-  "Reads as a trading or money action. Orders go only through OpenAlgo's own order tools."
+  "Reads as a trading or money action. Orders go only through HyperTrade's own order tools."
 
 const LABEL: Record<McpPermission, string> = {
   allow: 'Allow',
@@ -245,7 +245,9 @@ function usePermissions(connector: McpConnector) {
     mutationFn: (body: McpConnectorPatch) => patchMcpConnector(connector.key, body),
     onMutate: () => setError(null),
     onError: (cause) =>
-      setError(mcpErrorMessage(cause, `OpenAlgo could not save ${connector.title}'s permissions.`)),
+      setError(
+        mcpErrorMessage(cause, `HyperTrade could not save ${connector.title}'s permissions.`)
+      ),
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: mcpQueryKeys.list() })
     },
@@ -316,7 +318,7 @@ function SignInFirst({
     <div className="space-y-3 rounded-lg border border-dashed border-border px-4 py-8 text-center">
       <p className="text-sm">
         {expired
-          ? `OpenAlgo lost access to ${connector.title}. Reconnect to load its tools. Until then the agent cannot use it.`
+          ? `HyperTrade lost access to ${connector.title}. Reconnect to load its tools. Until then the agent cannot use it.`
           : "Sign in to load this connector's tools. Until then the agent cannot use it."}
       </p>
       <Button type="button" size="sm" disabled={signingIn} onClick={onSignIn}>

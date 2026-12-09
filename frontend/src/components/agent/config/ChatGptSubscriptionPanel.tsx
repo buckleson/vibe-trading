@@ -47,10 +47,10 @@ import { useSecondsLeft } from './useSecondsLeft'
 const CHATGPT_USAGE_URL = 'https://chatgpt.com/settings/usage'
 
 const DIRECT_REFUSED =
-  'This browser is not on the machine running OpenAlgo, so the sign-in cannot start here. Use the sign-in tool on your own computer instead.'
+  'This browser is not on the machine running HyperTrade, so the sign-in cannot start here. Use the sign-in tool on your own computer instead.'
 
 const SETTINGS_SENTENCE =
-  "OpenAI has not confirmed that OpenAlgo's access was withdrawn, so remove OpenAlgo's access in your ChatGPT Settings as well."
+  "OpenAI has not confirmed that HyperTrade's access was withdrawn, so remove HyperTrade's access in your ChatGPT Settings as well."
 
 function Countdown({ expiresAt, expired }: { expiresAt: number | null; expired: string }) {
   const remaining = useSecondsLeft(expiresAt)
@@ -93,7 +93,7 @@ function DirectSignIn({
       <p className="text-sm text-muted-foreground">
         Continue with ChatGPT opens OpenAI's own sign-in page in a new tab. Sign in with the account
         your ChatGPT plan belongs to and allow plan usage. Your password stays with OpenAI, and
-        OpenAlgo keeps only the sign-in OpenAI hands back, encrypted in this instance's database.
+        HyperTrade keeps only the sign-in OpenAI hands back, encrypted in this instance's database.
       </p>
       <Button type="button" disabled={busy} onClick={onStart}>
         {starting ? 'Opening the sign-in page' : 'Continue with ChatGPT'}
@@ -219,14 +219,14 @@ function TransferSignIn({
         <p className="font-medium">Sign in on your own computer</p>
         {refusal ? <p>{refusal}</p> : null}
         <p className="text-muted-foreground">
-          This browser is not on the machine running OpenAlgo, as on a remote server or a Docker
+          This browser is not on the machine running HyperTrade, as on a remote server or a Docker
           install. OpenAI's sign-in page can only hand a sign-in back to the computer the browser
           runs on, so it cannot reach this server directly.
         </p>
         <p className="text-muted-foreground">
-          Instead, run OpenAlgo's sign-in tool on your own computer. It opens OpenAI's sign-in page
-          there, then sends the sign-in to this server with a one-time import code from this page.
-          This server checks the sign-in with OpenAI before it keeps it.
+          Instead, run HyperTrade's sign-in tool on your own computer. It opens OpenAI's sign-in
+          page there, then sends the sign-in to this server with a one-time import code from this
+          page. This server checks the sign-in with OpenAI before it keeps it.
         </p>
       </div>
 
@@ -234,8 +234,8 @@ function TransferSignIn({
         <Alert variant="warning">
           <AlertDescription>
             This page is open over plain http, so a sign-in sent to this address would cross the
-            network unencrypted. The sign-in tool sends it only to an https address or to OpenAlgo
-            on the same computer. Open OpenAlgo over https, then come back to this page.
+            network unencrypted. The sign-in tool sends it only to an https address or to HyperTrade
+            on the same computer. Open HyperTrade over https, then come back to this page.
           </AlertDescription>
         </Alert>
       ) : null}
@@ -292,7 +292,7 @@ function Welcome({ onDismiss }: { onDismiss: () => void }) {
     <div className="space-y-2 rounded-lg border border-border bg-muted/40 p-4">
       <p className="text-sm font-medium">You're using your ChatGPT plan</p>
       <p className="text-sm text-muted-foreground">
-        Eligible usage in OpenAlgo's agent uses your ChatGPT plan. Manage usage in your ChatGPT
+        Eligible usage in HyperTrade's agent uses your ChatGPT plan. Manage usage in your ChatGPT
         settings.
       </p>
       <Button type="button" size="sm" variant="outline" onClick={onDismiss}>
@@ -340,7 +340,7 @@ function SignedIn({
           <dd>
             {status.transferred
               ? 'Your own computer, with the sign-in tool'
-              : 'The machine running OpenAlgo'}
+              : 'The machine running HyperTrade'}
           </dd>
         </div>
       </dl>
@@ -375,8 +375,8 @@ function SignedIn({
 /** The server's sentence already says what to do in ChatGPT Settings, so the panel's own is only its fallback. */
 function DisconnectOutcome({ result }: { result: ChatGptDisconnect }) {
   const fallback = result.revoked
-    ? "Disconnected. OpenAI withdrew OpenAlgo's access to your ChatGPT plan."
-    : 'Disconnected. OpenAlgo deleted its copy of your ChatGPT sign-in.'
+    ? "Disconnected. OpenAI withdrew HyperTrade's access to your ChatGPT plan."
+    : 'Disconnected. HyperTrade deleted its copy of your ChatGPT sign-in.'
   return (
     <output className="block space-y-1 rounded-md border border-border px-3 py-2 text-sm text-muted-foreground">
       <span className="block">{result.message || fallback}</span>
@@ -400,7 +400,7 @@ function SavedAccount({
     <div className="space-y-2 rounded-lg border border-border p-4">
       <p className="text-sm font-medium">Saved ChatGPT account</p>
       <p className="text-sm break-words text-muted-foreground">
-        {`OpenAlgo keeps the ChatGPT account it was last signed in to${email ? ` (${email})` : ''}. `}
+        {`HyperTrade keeps the ChatGPT account it was last signed in to${email ? ` (${email})` : ''}. `}
         The next sign-in has to use that same account. To sign in with a different ChatGPT account,
         remove the saved account first.
       </p>
@@ -434,8 +434,8 @@ function DisconnectDialog({
           <AlertDialogTitle>Disconnect your ChatGPT plan</AlertDialogTitle>
           <AlertDialogDescription>
             {transferred
-              ? "OpenAlgo deletes its copy of your ChatGPT sign-in. OpenAI cannot yet withdraw a sign-in that was transferred from your own computer, so remove OpenAlgo's access in your ChatGPT Settings as well."
-              : "OpenAlgo deletes its copy of your ChatGPT sign-in and asks OpenAI to withdraw OpenAlgo's access."}{' '}
+              ? "HyperTrade deletes its copy of your ChatGPT sign-in. OpenAI cannot yet withdraw a sign-in that was transferred from your own computer, so remove HyperTrade's access in your ChatGPT Settings as well."
+              : "HyperTrade deletes its copy of your ChatGPT sign-in and asks OpenAI to withdraw HyperTrade's access."}{' '}
             Any model you registered under chatgpt/ stays in the list and stops working until you
             sign in again.
           </AlertDialogDescription>
@@ -464,7 +464,7 @@ function Notices({
       {status?.old_sign_in_removed && !status.authorised ? (
         <Alert variant="warning">
           <AlertDescription>
-            Your earlier ChatGPT sign-in was removed when OpenAlgo moved to OpenAI's own Sign in
+            Your earlier ChatGPT sign-in was removed when HyperTrade moved to OpenAI's own Sign in
             with ChatGPT. Sign in again below to keep using your chatgpt/ models.
           </AlertDescription>
         </Alert>
@@ -490,7 +490,8 @@ function Unavailable({ error, onRetry }: { error: unknown; onRetry: () => void }
     <Alert variant="warning">
       <AlertDescription className="space-y-2">
         <p>
-          {serverSentence(error) ?? 'OpenAlgo could not read whether a ChatGPT plan is signed in.'}
+          {serverSentence(error) ??
+            'HyperTrade could not read whether a ChatGPT plan is signed in.'}
         </p>
         <Button type="button" variant="outline" size="sm" onClick={onRetry}>
           Try again
@@ -683,7 +684,7 @@ export function ChatGptSubscriptionPanel() {
       const link = chatGptAuthorizeLink(started.authorization_url)
       if (!link) {
         setActionError(
-          'OpenAlgo did not get a valid OpenAI sign-in page back, so nothing was opened. Try again.'
+          'HyperTrade did not get a valid OpenAI sign-in page back, so nothing was opened. Try again.'
         )
         cancel.mutate()
         return
@@ -719,7 +720,9 @@ export function ChatGptSubscriptionPanel() {
       void refreshStatus()
     },
     onError: (cause) =>
-      setActionError(serverSentence(cause) ?? 'OpenAlgo could not make an import code. Try again.'),
+      setActionError(
+        serverSentence(cause) ?? 'HyperTrade could not make an import code. Try again.'
+      ),
   })
 
   const disconnect = useMutation({

@@ -123,7 +123,7 @@ export function McpHeaderRows({
                     (<span className="font-mono">{row.fingerprint}</span>)
                   </>
                 ) : null}
-                . OpenAlgo never shows it again.
+                . HyperTrade never shows it again.
               </p>
             ) : null}
             <RowHint row={row} />

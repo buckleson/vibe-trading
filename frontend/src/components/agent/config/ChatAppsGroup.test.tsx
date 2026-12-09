@@ -176,7 +176,7 @@ describe('WhatsApp in the chat apps settings', () => {
     expect(await screen.findByText('Off · Linked by another user')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Turn on' }))
 
-    expect(screen.getByText(/linked to OpenAlgo by another user/)).toBeInTheDocument()
+    expect(screen.getByText(/linked to HyperTrade by another user/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Turn on WhatsApp' })).not.toBeInTheDocument()
   })
 
@@ -220,7 +220,7 @@ describe('WhatsApp in the chat apps settings', () => {
     const user = userEvent.setup()
     renderGroup()
 
-    expect(await screen.findByText("On · OpenAlgo's WhatsApp bot is stopped")).toBeInTheDocument()
+    expect(await screen.findByText("On · HyperTrade's WhatsApp bot is stopped")).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Manage' }))
 
     expect(screen.getByText(/so nothing arrives/)).toBeInTheDocument()
@@ -240,7 +240,7 @@ describe('telegramStatus', () => {
     })
     expect(
       telegramStatus(listing({ telegram: { running: false, bot_username: null } }), false)
-    ).toEqual({ tone: 'attention', text: "Not paired · Start OpenAlgo's Telegram bot first" })
+    ).toEqual({ tone: 'attention', text: "Not paired · Start HyperTrade's Telegram bot first" })
     expect(telegramStatus(listing(), false)).toEqual({ tone: null, text: 'Not paired' })
   })
 })

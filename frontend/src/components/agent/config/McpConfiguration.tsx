@@ -86,7 +86,7 @@ const WAYS: { method: McpAuthMethod; title: string; text: string }[] = [
   {
     method: 'oauth',
     title: 'Browser sign-in',
-    text: 'You sign in at the service in a new tab. OpenAlgo keeps the sign-in encrypted and renews it on its own.',
+    text: 'You sign in at the service in a new tab. HyperTrade keeps the sign-in encrypted and renews it on its own.',
   },
   {
     method: 'header',
@@ -157,7 +157,7 @@ function BrowserSignIn({ connector, signIn }: { connector: McpConnector; signIn:
       />
       <Confirm
         title={`Sign out of ${connector.title}?`}
-        text="OpenAlgo deletes its sign-in tokens. The agent cannot use the connector until you sign in again."
+        text="HyperTrade deletes its sign-in tokens. The agent cannot use the connector until you sign in again."
         action="Sign out"
         open={confirming}
         onOpenChange={setConfirming}
@@ -172,7 +172,7 @@ function stateOfBrowserSignIn(connector: McpConnector): string {
     case 'signed_in':
       return 'Signed in.'
     case 'expired':
-      return 'OpenAlgo lost access. Reconnect to continue.'
+      return 'HyperTrade lost access. Reconnect to continue.'
     default:
       return 'Sign-in required.'
   }
@@ -200,7 +200,7 @@ function ConnectsSection({ connector, signIn }: { connector: McpConnector; signI
       void queryClient.invalidateQueries({ queryKey: mcpQueryKeys.list() })
     },
     onError: (cause) =>
-      setProblem(mcpErrorMessage(cause, 'OpenAlgo could not change how it connects.')),
+      setProblem(mcpErrorMessage(cause, 'HyperTrade could not change how it connects.')),
   })
   const save = () => {
     if (!draft) return
@@ -259,7 +259,7 @@ function ConnectsSection({ connector, signIn }: { connector: McpConnector; signI
   }
   return (
     <section className="space-y-2">
-      <h3 className="text-sm font-medium">How OpenAlgo connects to {connector.title}</h3>
+      <h3 className="text-sm font-medium">How HyperTrade connects to {connector.title}</h3>
       <div className="divide-y divide-border rounded-lg border border-border">
         {WAYS.map((way) => (
           <Row
@@ -285,8 +285,8 @@ function ConnectsSection({ connector, signIn }: { connector: McpConnector; signI
                 />
                 <p className="text-xs text-muted-foreground">
                   {way.method === 'oauth'
-                    ? 'OpenAlgo looks at the server again first. Then sign in from the top of this page.'
-                    : 'OpenAlgo tests this first and keeps the current way if the server refuses it.'}
+                    ? 'HyperTrade looks at the server again first. Then sign in from the top of this page.'
+                    : 'HyperTrade tests this first and keeps the current way if the server refuses it.'}
                 </p>
                 {problem ? (
                   <p role="alert" className="text-sm text-destructive">
@@ -319,7 +319,7 @@ function ConnectsSection({ connector, signIn }: { connector: McpConnector; signI
       ) : null}
       <Confirm
         title="Remove the API key?"
-        text="OpenAlgo tests the server without it first, and keeps the key if the server refuses."
+        text="HyperTrade tests the server without it first, and keeps the key if the server refuses."
         action="Remove"
         open={removingKey}
         onOpenChange={setRemovingKey}
@@ -414,7 +414,8 @@ function DetailsRows({ connector }: { connector: McpConnector }) {
       setSaved(true)
       void queryClient.invalidateQueries({ queryKey: mcpQueryKeys.list() })
     },
-    onError: (cause) => setProblem(mcpErrorMessage(cause, 'OpenAlgo could not save the changes.')),
+    onError: (cause) =>
+      setProblem(mcpErrorMessage(cause, 'HyperTrade could not save the changes.')),
   })
   const submit = () => {
     const title = form.title.trim()
@@ -530,7 +531,7 @@ function ModuleKey({ connector }: { connector: McpConnector }) {
     mutationFn: (body: McpConnectorPatch) => patchMcpConnector(connector.key, body),
     onMutate: () => setError(null),
     onError: (cause) =>
-      setError(mcpErrorMessage(cause, `OpenAlgo could not save the key for ${connector.title}.`)),
+      setError(mcpErrorMessage(cause, `HyperTrade could not save the key for ${connector.title}.`)),
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: mcpQueryKeys.list() })
     },
@@ -559,7 +560,7 @@ function ModuleKey({ connector }: { connector: McpConnector }) {
       {auth.help ? <p className="text-xs text-muted-foreground">{auth.help}</p> : null}
       <p className="text-xs text-muted-foreground">
         {saved
-          ? `Saved${saved.fingerprint ? ` (${saved.fingerprint})` : ''}. OpenAlgo never shows it again. Saving a new one tests the connection first.`
+          ? `Saved${saved.fingerprint ? ` (${saved.fingerprint})` : ''}. HyperTrade never shows it again. Saving a new one tests the connection first.`
           : 'Stored encrypted and never shown again. Saving it tests the connection first.'}
       </p>
       <div className="flex flex-wrap items-center gap-2">

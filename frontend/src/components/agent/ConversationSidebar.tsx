@@ -187,7 +187,7 @@ const CHATS_SHOWN = 6
 const NO_CHATS: Conversation[] = []
 
 /** What the list shows when the bots cannot be read: the built-in bot alone. */
-const NO_BOTS: BotListing = { bots: [], builtin: { id: null, name: 'OpenAlgo' }, toolkits: [] }
+const NO_BOTS: BotListing = { bots: [], builtin: { id: null, name: 'HyperTrade' }, toolkits: [] }
 
 /** A sidebar section: a bot, or the built-in bot with no row. */
 interface Section {
@@ -532,7 +532,7 @@ function DeleteConversationDialog({
             This cannot be undone. Audit rows are kept: they are a trade record and they outlive the
             conversation the trade was typed into.
             {conversation?.engine_kind
-              ? " The engine keeps its own copy of this chat, in its program's folder on the machine running OpenAlgo."
+              ? " The engine keeps its own copy of this chat, in its program's folder on the machine running HyperTrade."
               : null}
           </AlertDialogDescription>
         </AlertDialogHeader>

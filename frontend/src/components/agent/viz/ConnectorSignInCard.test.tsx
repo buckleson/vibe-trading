@@ -85,7 +85,7 @@ describe('ConnectorSignInCard', () => {
   it('offers Reconnect for a sign-in that expired', () => {
     renderCard({ ...ACME, state: 'expired' })
 
-    expect(screen.getByText(/OpenAlgo lost access to Acme research/)).toBeInTheDocument()
+    expect(screen.getByText(/HyperTrade lost access to Acme research/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
   })
 

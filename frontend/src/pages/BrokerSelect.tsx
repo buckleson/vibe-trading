@@ -50,7 +50,7 @@ const DATA_SUBSCRIPTION_NOTE: Record<string, string> = {
  */
 const LOGIN_ERRORS: Record<string, string> = {
   login_not_started:
-    'This broker login was not started from OpenAlgo, or it took longer than 10 minutes. Start the broker login again.',
+    'This broker login was not started from HyperTrade, or it took longer than 10 minutes. Start the broker login again.',
   form_expired: 'This login form has expired. Reload the page and try again.',
   broker_unavailable:
     'This broker could not be logged in to right now. Check its keys under Broker Configuration, then try again.',
@@ -66,7 +66,7 @@ const LOGIN_ERRORS: Record<string, string> = {
   // A sign-out on any device, or a password change, while this broker login
   // was at the broker's site.
   signed_out:
-    'Your OpenAlgo sign-in ended while this broker login was in progress. Sign in and log in to the broker again.',
+    'Your HyperTrade sign-in ended while this broker login was in progress. Sign in and log in to the broker again.',
 }
 const LOGIN_FAILED = 'The broker login did not complete. Try again.'
 
@@ -253,7 +253,11 @@ export default function BrokerSelect() {
               </Link>
             </Button>
             <Button asChild variant="ghost" size="sm">
-              <a href="https://docs.openalgo.in" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://github.com/buckleson/vibe-trading"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <BookOpen className="mr-2 h-4 w-4" />
                 Documentation
               </a>

@@ -160,8 +160,8 @@ export default function WebhookChannelSetup({ channel: name }: { channel: Webhoo
         </Link>
         <h1 className="mt-2 text-2xl font-bold">{channel.label} alerts</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          OpenAlgo posts your order alerts to a {channel.label} channel through an incoming webhook.
-          Choose which orders it hears about on the{' '}
+          HyperTrade posts your order alerts to a {channel.label} channel through an incoming
+          webhook. Choose which orders it hears about on the{' '}
           <Link to="/alerts" className="underline">
             Alerts page
           </Link>
@@ -246,7 +246,7 @@ export default function WebhookChannelSetup({ channel: name }: { channel: Webhoo
           </form>
           <p className="flex items-start gap-2 text-xs text-muted-foreground">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-            Anyone holding this URL can post to your channel. OpenAlgo stores it encrypted, never
+            Anyone holding this URL can post to your channel. HyperTrade stores it encrypted, never
             shows it again, and only sends it to {channel.label}.
           </p>
         </CardContent>

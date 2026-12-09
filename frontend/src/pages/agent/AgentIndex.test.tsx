@@ -36,7 +36,7 @@ vi.mock('@/api/agent', async (importOriginal) => ({
   },
   listModels: async () => models,
   listConversations: async () => [],
-  listBots: async () => ({ bots: [], builtin: { id: null, name: 'OpenAlgo' }, toolkits: [] }),
+  listBots: async () => ({ bots: [], builtin: { id: null, name: 'HyperTrade' }, toolkits: [] }),
   getChatGptStatus: async () => ({
     authorised: false,
     email: null,

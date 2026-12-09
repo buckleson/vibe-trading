@@ -33,7 +33,9 @@ function ConnectorsSwitch({ listedEnabled }: { listedEnabled: boolean | undefine
       void queryClient.invalidateQueries({ queryKey: mcpQueryKeys.list() })
     },
     onError: (cause) =>
-      setSwitchError(agentErrorMessage(cause, 'OpenAlgo could not change the connectors switch.')),
+      setSwitchError(
+        agentErrorMessage(cause, 'HyperTrade could not change the connectors switch.')
+      ),
   })
   const enabled = save.isPending
     ? (save.variables ?? false)
@@ -159,7 +161,7 @@ export function McpPanel() {
     <>
       <SettingsGroup
         label="Connectors (MCP)"
-        footnote="Each connector's Permissions tab sets which tools run without asking, which ask you first and which are blocked. Orders are placed only by OpenAlgo's own order tools, with your approval."
+        footnote="Each connector's Permissions tab sets which tools run without asking, which ask you first and which are blocked. Orders are placed only by HyperTrade's own order tools, with your approval."
       >
         <ConnectorsSwitch listedEnabled={listing.data?.enabled} />
       </SettingsGroup>
@@ -188,7 +190,8 @@ export function McpPanel() {
       </div>
       {atLimit ? (
         <p className="text-xs text-muted-foreground">
-          You have {customs} custom connectors, the most OpenAlgo keeps. Remove one to add another.
+          You have {customs} custom connectors, the most HyperTrade keeps. Remove one to add
+          another.
         </p>
       ) : null}
 
@@ -203,7 +206,7 @@ export function McpPanel() {
       {listing.isError ? (
         <div role="alert" className="flex flex-wrap items-center gap-3">
           <p className="min-w-0 flex-1 text-sm text-destructive">
-            {mcpErrorMessage(listing.error, 'OpenAlgo could not list the connectors.')}
+            {mcpErrorMessage(listing.error, 'HyperTrade could not list the connectors.')}
           </p>
           <Button
             type="button"

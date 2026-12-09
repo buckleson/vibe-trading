@@ -124,7 +124,7 @@ export function DeviceCodeCard({
 
       {refused ? (
         <p className="text-sm text-destructive">
-          {title} printed a sign-in link that is not on its vendor's own site, so OpenAlgo is not
+          {title} printed a sign-in link that is not on its vendor's own site, so HyperTrade is not
           showing the link or its code. Cancel this sign-in and try again.
         </p>
       ) : null}
@@ -133,7 +133,7 @@ export function DeviceCodeCard({
 
       {!refused && !link ? (
         <p className="text-sm text-muted-foreground">
-          Waiting for {title} to show its sign-in link on the machine running OpenAlgo.
+          Waiting for {title} to show its sign-in link on the machine running HyperTrade.
         </p>
       ) : null}
 

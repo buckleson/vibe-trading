@@ -118,8 +118,8 @@ import type { MemoryBot } from '@/lib/agent/memory'
 import type { PanelView } from '@/lib/agent/panelPages'
 import { offersSetup } from '@/lib/agent/setup'
 import { type AgentMessage, useAgentStream } from '@/lib/agent/useAgentStream'
-import { useLastPick } from '@/lib/agent/useModelChoice'
 import { useChatQueue } from '@/lib/agent/useChatQueue'
+import { useLastPick } from '@/lib/agent/useModelChoice'
 import { useThreadEngine } from '@/lib/agent/useThreadEngine'
 import { useFocusMessage, usePinNewestQuestion } from '@/lib/agent/useThreadScroll'
 import type { VoiceController, VoiceTranscriptLine } from '@/lib/agent/voice'
@@ -186,7 +186,7 @@ export default function AgentChat() {
     staleTime: 30_000,
   })
   const bot = botListing.data?.bots.find((item) => item.id === botId) ?? null
-  const botName = bot?.name ?? botListing.data?.builtin.name ?? 'OpenAlgo'
+  const botName = bot?.name ?? botListing.data?.builtin.name ?? 'HyperTrade'
   const botColor = bot ? bot.color : BUILTIN_COLOR
   const [lastPick, rememberPick] = useLastPick(
     botListing.data === undefined ? undefined : (bot?.model_id ?? null)
@@ -853,7 +853,7 @@ export default function AgentChat() {
       />
       <DeleteBotDialog
         bot={deletingBot}
-        builtinName={botListing.data?.builtin.name ?? 'OpenAlgo'}
+        builtinName={botListing.data?.builtin.name ?? 'HyperTrade'}
         onClose={() => setDeletingBot(null)}
         onDeleted={handleBotDeleted}
       />
@@ -959,8 +959,9 @@ export default function AgentChat() {
                 <>
                   <p className="text-sm font-medium">Ask {botName}</p>
                   <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-                    It reads your platform through the same service layer the rest of OpenAlgo uses,
-                    and it can write an OpenAlgo strategy or a Flow workflow for you to review.
+                    It reads your platform through the same service layer the rest of HyperTrade
+                    uses, and it can write an HyperTrade strategy or a Flow workflow for you to
+                    review.
                   </p>
                 </>
               ) : (
@@ -1123,7 +1124,7 @@ export default function AgentChat() {
         <BotSidePanel
           key={panel.botId ?? 'builtin'}
           bot={panelBot}
-          builtinName={botListing.data?.builtin.name ?? 'OpenAlgo'}
+          builtinName={botListing.data?.builtin.name ?? 'HyperTrade'}
           toolkits={botListing.data?.toolkits ?? []}
           surface={AGENT_SURFACES}
           activeId={conversationId}

@@ -46,20 +46,20 @@ export type McpPaste =
 
 export const PASTE_MESSAGES = {
   notRecognized:
-    "OpenAlgo could not read that. Paste the server's https address, a claude mcp add line, an mcpServers block or a vendor's connector.json.",
+    "HyperTrade could not read that. Paste the server's https address, a claude mcp add line, an mcpServers block or a vendor's connector.json.",
   badJson: 'That looks like JSON but it is not complete. Copy the whole block and paste it again.',
   incomplete: "That command is missing the connector's name or its address.",
   badPair:
     'A header in that command has no colon between its name and its value. Write it as "Name: value".',
   stdio:
-    'That starts a program on this machine (a stdio server). OpenAlgo connects only to servers it reaches at an https address.',
-  sse: 'That server uses the older SSE transport. OpenAlgo supports Streamable HTTP only, so ask the vendor for that address.',
+    'That starts a program on this machine (a stdio server). HyperTrade connects only to servers it reaches at an https address.',
+  sse: 'That server uses the older SSE transport. HyperTrade supports Streamable HTTP only, so ask the vendor for that address.',
   transport:
-    'That server uses a transport OpenAlgo does not support. OpenAlgo supports Streamable HTTP only.',
+    'That server uses a transport HyperTrade does not support. HyperTrade supports Streamable HTTP only.',
   schema:
-    'That connector.json is for a different version of OpenAlgo. Update OpenAlgo, or paste the server address instead.',
+    'That connector.json is for a different version of HyperTrade. Update HyperTrade, or paste the server address instead.',
   notHttps:
-    'OpenAlgo connects only to https addresses, or to http on this computer (127.0.0.1). Use the https address.',
+    'HyperTrade connects only to https addresses, or to http on this computer (127.0.0.1). Use the https address.',
   credentials:
     'The address has a user name or password in it. Put the key in a header instead, so it is stored encrypted.',
   notAddress: 'That is not a web address. It should start with https://.',
@@ -590,7 +590,7 @@ export function headerNameProblem(raw: string): string | null {
   if (!HEADER_NAME.test(name))
     return `${name} is not a header name. Use letters, digits and hyphens, such as X-Api-Key.`
   if (CLIENT_HEADERS.has(name.toLowerCase()))
-    return `OpenAlgo sets the ${name} header itself. Leave it out.`
+    return `HyperTrade sets the ${name} header itself. Leave it out.`
   return null
 }
 

@@ -40,7 +40,7 @@ export function ChatGptSignInAgainBanner() {
       className="flex shrink-0 flex-wrap items-center gap-3 border-b border-amber-500 bg-amber-50 px-4 py-2 text-sm text-amber-900 sm:px-6 dark:border-amber-600 dark:bg-amber-950/50 dark:text-amber-200"
     >
       <p className="min-w-0 flex-1">
-        Sign in to ChatGPT again. OpenAlgo now connects to your ChatGPT plan through OpenAI's own
+        Sign in to ChatGPT again. HyperTrade now connects to your ChatGPT plan through OpenAI's own
         Sign in with ChatGPT, so your earlier sign-in was removed, and your chatgpt/ models cannot
         run until you sign in again.
       </p>

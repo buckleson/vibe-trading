@@ -71,7 +71,10 @@ function AnswerControls({ request }: { request: EngineRequest }) {
           ? { status: 'already_answered' }
           : {
               status: 'failed',
-              message: engineErrorMessage(error, 'Your answer did not reach OpenAlgo. Try again.'),
+              message: engineErrorMessage(
+                error,
+                'Your answer did not reach HyperTrade. Try again.'
+              ),
             }
       )
     }

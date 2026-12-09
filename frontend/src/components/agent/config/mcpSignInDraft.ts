@@ -8,7 +8,7 @@ export const METHOD_LABEL: Record<McpAuthMethod, string> = {
 }
 
 export const METHOD_TEXT: Record<McpAuthMethod, string> = {
-  oauth: 'Sign in at the service in a new tab. OpenAlgo keeps the sign-in and renews it.',
+  oauth: 'Sign in at the service in a new tab. HyperTrade keeps the sign-in and renews it.',
   header: 'A key or token from the service, sent in a header with every call.',
   none: 'The server answers anyone who has its address.',
 }

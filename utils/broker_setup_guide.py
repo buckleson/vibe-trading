@@ -50,9 +50,9 @@ _GENERIC_FIELDS = (
 _GENERIC_BANNERS = {
     "redirect": (
         "Login takes you to your broker's login page. Log in there and your broker "
-        "sends you back to OpenAlgo."
+        "sends you back to HyperTrade."
     ),
-    "form": "Login opens a short form in OpenAlgo for the details your broker asks for at each login.",
+    "form": "Login opens a short form in HyperTrade for the details your broker asks for at each login.",
     "saved_keys": "Login signs you in with one click using the keys you saved.",
 }
 
@@ -78,7 +78,7 @@ GUIDES = {
             },
         ),
         "banner": "Login with Alice Blue takes you to Alice Blue's login page. Log in "
-        "there and Alice Blue sends you back to OpenAlgo.",
+        "there and Alice Blue sends you back to HyperTrade.",
         "redirect_hint": "Register this exact address as the redirect URL in your broker app.",
     },
     "angel": {
@@ -94,7 +94,7 @@ GUIDES = {
                 "secret": False,
             },
         ),
-        "banner": "Login with Angel One opens a short form in OpenAlgo. Each time, enter "
+        "banner": "Login with Angel One opens a short form in HyperTrade. Each time, enter "
         "your Angel One Client ID, PIN and the 6-digit TOTP from your "
         "authenticator app.",
         "redirect_hint": "",
@@ -119,7 +119,7 @@ GUIDES = {
             },
         ),
         "banner": "Login with Arrow takes you to Arrow's login page. Log in there and Arrow "
-        "sends you back to OpenAlgo.",
+        "sends you back to HyperTrade.",
         "redirect_hint": "Register this exact address as the redirect URL in your broker app.",
     },
     "compositedge": {
@@ -157,9 +157,9 @@ GUIDES = {
             },
         ),
         "banner": "Login with CompositEdge takes you to CompositEdge's login page. "
-        "Log in there and CompositEdge sends you back to OpenAlgo; your "
+        "Log in there and CompositEdge sends you back to HyperTrade; your "
         "Market Data keys are then used for quotes and the live feed.",
-        "redirect_hint": "OpenAlgo sends this address with each login. If your "
+        "redirect_hint": "HyperTrade sends this address with each login. If your "
         "broker app asks for a redirect URL, register this exact "
         "address.",
     },
@@ -182,7 +182,7 @@ GUIDES = {
                 "secret": True,
             },
         ),
-        "banner": "Login with Definedge opens a short form in OpenAlgo and sends a "
+        "banner": "Login with Definedge opens a short form in HyperTrade and sends a "
         "one-time code to your registered mobile or email. Enter that OTP to "
         "sign in.",
         "redirect_hint": "",
@@ -231,7 +231,7 @@ GUIDES = {
             },
         ),
         "banner": "Login with Dhan takes you to Dhan's login page. Log in and approve, and "
-        "Dhan sends you back to OpenAlgo. Market data needs an active Dhan Data "
+        "Dhan sends you back to HyperTrade. Market data needs an active Dhan Data "
         "API subscription.",
         "redirect_hint": "Register this exact address as the redirect URL in your broker app.",
     },
@@ -277,7 +277,7 @@ GUIDES = {
                 "secret": True,
             },
         ),
-        "banner": "Login with Firstock opens a short form in OpenAlgo. Each time, enter "
+        "banner": "Login with Firstock opens a short form in HyperTrade. Each time, enter "
         "your Firstock user ID, password and TOTP.",
         "redirect_hint": "",
     },
@@ -302,7 +302,7 @@ GUIDES = {
                 "secret": True,
             },
         ),
-        "banner": "Login with 5 Paisa opens a short form in OpenAlgo. Each time, enter "
+        "banner": "Login with 5 Paisa opens a short form in HyperTrade. Each time, enter "
         "your 5paisa login, PIN and the TOTP from your authenticator app.",
         "redirect_hint": "",
     },
@@ -365,7 +365,7 @@ GUIDES = {
             },
         ),
         "banner": "Login with Flattrade takes you to Flattrade's login page. Log in "
-        "there and Flattrade sends you back to OpenAlgo.",
+        "there and Flattrade sends you back to HyperTrade.",
         "redirect_hint": "Register this exact address as the redirect URL in your broker app.",
     },
     "fyers": {
@@ -388,7 +388,7 @@ GUIDES = {
             },
         ),
         "banner": "Login with Fyers takes you to Fyers' login page. Log in there and Fyers "
-        "sends you back to OpenAlgo.",
+        "sends you back to HyperTrade.",
         "redirect_hint": "Register this exact address as the redirect URL in your broker app.",
     },
     "groww": {
@@ -435,7 +435,7 @@ GUIDES = {
             },
         ),
         "banner": "Login with HDFC Securities takes you to HDFC Securities' login "
-        "page. Log in there and you are sent back to OpenAlgo.",
+        "page. Log in there and you are sent back to HyperTrade.",
         "redirect_hint": "Register this exact address as the redirect URL in your broker app.",
     },
     "hdfcsky": {
@@ -458,7 +458,7 @@ GUIDES = {
             },
         ),
         "banner": "Login with HDFC Sky takes you to HDFC Sky's login page. Log in there "
-        "and you are sent back to OpenAlgo.",
+        "and you are sent back to HyperTrade.",
         "redirect_hint": "Register this exact address as the redirect URL in your broker app.",
     },
     "ibulls": {
@@ -557,7 +557,7 @@ GUIDES = {
             },
         ),
         "banner": "Login with IIFL Capital takes you to IIFL Capital's login page. "
-        "Log in there and IIFL sends you back to OpenAlgo.",
+        "Log in there and IIFL sends you back to HyperTrade.",
         "redirect_hint": "Register this exact address as the redirect URL with IIFL "
         "Capital; it must be whitelisted on your app.",
     },
@@ -583,7 +583,7 @@ GUIDES = {
                 "secret": True,
             },
         ),
-        "banner": "Login with IndMoney opens a short form in OpenAlgo. Each time, enter "
+        "banner": "Login with IndMoney opens a short form in HyperTrade. Each time, enter "
         "your INDstocks MPIN and a fresh TOTP; a new code can be requested "
         "once a minute.",
         "redirect_hint": "",
@@ -645,7 +645,7 @@ GUIDES = {
                 "secret": True,
             },
         ),
-        "banner": "Login with Kotak Securities opens a short form in OpenAlgo. Each time, "
+        "banner": "Login with Kotak Securities opens a short form in HyperTrade. Each time, "
         "enter your registered mobile number, the TOTP from the Kotak Neo app and "
         "your MPIN.",
         "redirect_hint": "",
@@ -669,7 +669,7 @@ GUIDES = {
                 "secret": True,
             },
         ),
-        "banner": "Login with Motilal Oswal opens a short form in OpenAlgo. Each time, "
+        "banner": "Login with Motilal Oswal opens a short form in HyperTrade. Each time, "
         "enter your user ID, password, date of birth and, if you use one, your "
         "TOTP.",
         "redirect_hint": "",
@@ -693,7 +693,7 @@ GUIDES = {
                 "secret": True,
             },
         ),
-        "banner": "Login with mStock by Mirae Asset opens a short form in OpenAlgo. Each "
+        "banner": "Login with mStock by Mirae Asset opens a short form in HyperTrade. Each "
         "time, enter your mStock password and TOTP.",
         "redirect_hint": "",
     },
@@ -716,8 +716,8 @@ GUIDES = {
                 "secret": True,
             },
         ),
-        "banner": "Login with Nubra opens a short form in OpenAlgo and texts a one-time "
-        "code to your registered mobile. Enter it, and OpenAlgo uses your saved "
+        "banner": "Login with Nubra opens a short form in HyperTrade and texts a one-time "
+        "code to your registered mobile. Enter it, and HyperTrade uses your saved "
         "MPIN to finish.",
         "redirect_hint": "",
     },
@@ -741,7 +741,7 @@ GUIDES = {
             },
         ),
         "banner": "Login with Nuvama takes you to Nuvama's login page. Enter your login id, "
-        "password and OTP there, and Nuvama sends you back to OpenAlgo.",
+        "password and OTP there, and Nuvama sends you back to HyperTrade.",
         "redirect_hint": "Register this exact address as the redirect URL of your Nuvama API key.",
     },
     "paytm": {
@@ -764,7 +764,7 @@ GUIDES = {
             },
         ),
         "banner": "Login with Paytm Money takes you to Paytm Money's login page. Log in "
-        "there and you are sent back to OpenAlgo.",
+        "there and you are sent back to HyperTrade.",
         "redirect_hint": "Register this exact address as the redirect URL in your broker app.",
     },
     "pocketful": {
@@ -788,10 +788,10 @@ GUIDES = {
             },
         ),
         "banner": "Login with Pocketful takes you to Pocketful's login page. Log in and "
-        "approve, and Pocketful sends you back to OpenAlgo.",
+        "approve, and Pocketful sends you back to HyperTrade.",
         "redirect_hint": "When you create the app on the Pocketful API portal, choose "
         "Enter Custom URL and register this exact address. Pocketful's default redirect "
-        "URL does not send the login back to OpenAlgo.",
+        "URL does not send the login back to HyperTrade.",
     },
     "rmoney": {
         "name": "RMoney",
@@ -822,9 +822,9 @@ GUIDES = {
             },
         ),
         "banner": "Login with RMoney takes you to RMoney's login page. Log in there and "
-        "RMoney sends you back to OpenAlgo; your Market Data keys are then used "
+        "RMoney sends you back to HyperTrade; your Market Data keys are then used "
         "for quotes and the live feed.",
-        "redirect_hint": "OpenAlgo sends this address with each login. If your broker app "
+        "redirect_hint": "HyperTrade sends this address with each login. If your broker app "
         "asks for a redirect URL, register this exact address.",
     },
     "rupeezy": {
@@ -840,7 +840,7 @@ GUIDES = {
                 "secret": False,
             },
             {
-                "hint": "The API key of that Vortex app. OpenAlgo sends it with every "
+                "hint": "The API key of that Vortex app. HyperTrade sends it with every "
                 "request and uses it to finish each login.",
                 "key": "api_secret",
                 "label": "API Key",
@@ -849,7 +849,7 @@ GUIDES = {
             },
         ),
         "banner": "Login with Rupeezy takes you to Rupeezy's login page. Log in there and "
-        "Rupeezy sends you back to OpenAlgo.",
+        "Rupeezy sends you back to HyperTrade.",
         "redirect_hint": "Register this exact address as the redirect URL in your broker app.",
     },
     "sahi": {
@@ -874,7 +874,7 @@ GUIDES = {
                 "secret": True,
             },
         ),
-        "banner": "Login with Sahi opens a short form in OpenAlgo with one optional field. "
+        "banner": "Login with Sahi opens a short form in HyperTrade with one optional field. "
         "For a TOTP key, enter the code your authenticator app shows; for a Regular key, "
         "leave it blank and approve the key in Sahi's API Dashboard once each trading day "
         "first. Register the internet address this computer's traffic leaves "
@@ -928,7 +928,7 @@ GUIDES = {
             },
         ),
         "banner": "Login with Shoonya takes you to Shoonya's login page. Log in there "
-        "and Shoonya sends you back to OpenAlgo.",
+        "and Shoonya sends you back to HyperTrade.",
         "redirect_hint": "Register this exact address as the redirect URL in your broker app.",
     },
     "tradejini": {
@@ -945,7 +945,7 @@ GUIDES = {
                 "secret": False,
             },
         ),
-        "banner": "Login with Tradejini opens a short form in OpenAlgo. Each time, "
+        "banner": "Login with Tradejini opens a short form in HyperTrade. Each time, "
         "enter your CubePlus login PIN and TOTP.",
         "redirect_hint": "",
     },
@@ -970,7 +970,7 @@ GUIDES = {
             },
         ),
         "banner": "Login with TradeSmart takes you to TradeSmart's login page. Log in "
-        "there and TradeSmart sends you back to OpenAlgo.",
+        "there and TradeSmart sends you back to HyperTrade.",
         "redirect_hint": "Register this exact address as the redirect URL in your broker app.",
     },
     "upstox": {
@@ -993,7 +993,7 @@ GUIDES = {
             },
         ),
         "banner": "Login with Upstox takes you to Upstox's login page. Log in there and "
-        "Upstox sends you back to OpenAlgo.",
+        "Upstox sends you back to HyperTrade.",
         "redirect_hint": "Register this exact address as the redirect URL in your Upstox "
         "app; it must match character for character (localhost is not "
         "127.0.0.1).",
@@ -1057,7 +1057,7 @@ GUIDES = {
             },
         ),
         "banner": "Login with Zebu takes you to Zebu's login page. Log in there and Zebu "
-        "sends you back to OpenAlgo.",
+        "sends you back to HyperTrade.",
         "redirect_hint": "Register this exact address as the redirect URL in your broker app.",
     },
     "zerodha": {
@@ -1080,7 +1080,7 @@ GUIDES = {
             },
         ),
         "banner": "Login with Zerodha takes you to Zerodha's Kite login page. Log in "
-        "there and Zerodha sends you back to OpenAlgo. Market data needs an "
+        "there and Zerodha sends you back to HyperTrade. Market data needs an "
         "active Kite Connect subscription.",
         "redirect_hint": "Register this exact address as the redirect URL in your broker app.",
     },

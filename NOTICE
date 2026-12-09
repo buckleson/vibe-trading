@@ -1,0 +1,23 @@
+HyperTrade
+Copyright (c) Buckleson / HyperOx
+
+HyperTrade is a modified version of OpenAlgo and OpenAlgo Desktop.
+
+OpenAlgo
+Copyright (c) marketcalls and the OpenAlgo contributors
+Licensed under the GNU Affero General Public License v3.0
+https://github.com/marketcalls/openalgo
+
+OpenAlgo Desktop
+Copyright (c) marketcalls and the OpenAlgo Desktop contributors
+Licensed under the GNU Affero General Public License v3.0
+https://github.com/marketcalls/openalgo-desktop
+
+Modifications: the product name, logo, visible text and links were changed to
+HyperTrade, and features were added for connecting AI agents and Telegram. Internal
+identifiers (the openalgo Python and npm packages, API paths, .env keys and database
+names) are unchanged.
+
+This program is free software under the terms of the AGPL-3.0; see License.md. The
+complete corresponding source of this modified version is published at
+https://github.com/buckleson/vibe-trading.

@@ -53,7 +53,7 @@ const GONE = 'This code has expired or was already used. Start the sign-in again
 const LOCKED =
   'Device approvals are locked for 15 minutes after five wrong passwords. Try again later.'
 const HTTPS_ONLY =
-  'This OpenAlgo keeps your sign-in only over https, so this page cannot sign you in at this address. Open OpenAlgo at its https domain address, and sign the device in with that address too.'
+  'This HyperTrade keeps your sign-in only over https, so this page cannot sign you in at this address. Open HyperTrade at its https domain address, and sign the device in with that address too.'
 const FAILED = 'That did not work. Try again in a moment.'
 
 /** Where the code that found the request came from. */

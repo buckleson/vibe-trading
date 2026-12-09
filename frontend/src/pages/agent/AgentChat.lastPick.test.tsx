@@ -30,7 +30,7 @@ let models: AgentModel[] = []
 type BotListing = Awaited<ReturnType<typeof listBots>>
 const builtinOnly: BotListing = {
   bots: [],
-  builtin: { id: null, name: 'OpenAlgo' },
+  builtin: { id: null, name: 'HyperTrade' },
   toolkits: [],
 }
 let botListing: () => Promise<BotListing> = async () => builtinOnly
@@ -149,7 +149,7 @@ describe('AgentChat with no default model', () => {
     await userEvent.click(
       await screen.findByRole('button', { name: /^Model Claude Code: Claude Opus 5\.5/ })
     )
-    const follow = await screen.findByRole('menuitemradio', { name: /^Use OpenAlgo's model/ })
+    const follow = await screen.findByRole('menuitemradio', { name: /^Use HyperTrade's model/ })
     expect(follow).not.toHaveTextContent('Claude Opus')
   })
 

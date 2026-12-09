@@ -75,7 +75,7 @@ function catalogue(over: Partial<Catalogue> = {}): Catalogue {
 function pending(over: Partial<PendingRequest> = {}): PendingRequest {
   return {
     client_id: 'openalgo-mobile',
-    client_name: 'OpenAlgo Mobile',
+    client_name: 'HyperTrade Mobile',
     device_name: 'Pixel 8',
     scopes: [
       { name: 'read:market', label: 'Market data', description: 'Quotes.', ticked: true },
@@ -344,7 +344,7 @@ describe('signed in', () => {
     open()
     expect(
       await screen.findByText(
-        "This request says it is OpenAlgo Mobile, and the device calls itself 'Pixel 8'."
+        "This request says it is HyperTrade Mobile, and the device calls itself 'Pixel 8'."
       )
     ).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Sign in a device?' })).toBeInTheDocument()

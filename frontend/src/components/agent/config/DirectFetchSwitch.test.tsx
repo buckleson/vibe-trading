@@ -73,7 +73,7 @@ describe('the direct read switch', () => {
   })
 
   it('says when the change was not saved', async () => {
-    api.updateWebSearchConfig.mockRejectedValue(new Error('Could not reach OpenAlgo'))
+    api.updateWebSearchConfig.mockRejectedValue(new Error('Could not reach HyperTrade'))
     const user = userEvent.setup()
     render(
       <QueryClientProvider client={new QueryClient()}>
@@ -83,7 +83,7 @@ describe('the direct read switch', () => {
 
     await user.click(screen.getByRole('switch', { name: DIRECT_FETCH_LABEL }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach OpenAlgo')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach HyperTrade')
   })
 })
 

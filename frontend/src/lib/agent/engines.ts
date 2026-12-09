@@ -130,21 +130,21 @@ export function useEngineReadiness(enabled: boolean): EngineReadiness {
 function programRefusal(engine: EngineSnapshot): string | null {
   const { title } = engine
   if (engine.checked_at === null) {
-    return `OpenAlgo has not checked ${title} yet. Choose Check again in Agent settings, then try once more.`
+    return `HyperTrade has not checked ${title} yet. Choose Check again in Agent settings, then try once more.`
   }
   if (!engine.available) {
     return engine.unavailable_reason?.trim() || `${title} is not available on this server.`
   }
   if (!engine.installed || engine.version === null) {
-    return `${title} is not installed on the machine running OpenAlgo. Install it, choose Check again in Agent settings, then try once more.`
+    return `${title} is not installed on the machine running HyperTrade. Install it, choose Check again in Agent settings, then try once more.`
   }
   if (engine.needs_update) {
     return (
-      engine.reason?.trim() || `Update ${title} on the machine running OpenAlgo, then try again.`
+      engine.reason?.trim() || `Update ${title} on the machine running HyperTrade, then try again.`
     )
   }
   if (engine.signed_in === false) {
-    return `${title} is signed out on the machine running OpenAlgo. Sign in to it as Agent settings shows, then choose Check again.`
+    return `${title} is signed out on the machine running HyperTrade. Sign in to it as Agent settings shows, then choose Check again.`
   }
   return null
 }
@@ -177,12 +177,12 @@ export function turnRefusal(
   const kind = engineKindOf(model)
   const engine = kind === null ? undefined : readiness.engines.get(kind)
   if (!engine) {
-    return `${model.display_name} does not name an engine OpenAlgo knows. Remove it from the model list and add the engine again from Agent settings.`
+    return `${model.display_name} does not name an engine HyperTrade knows. Remove it from the model list and add the engine again from Agent settings.`
   }
   const { title } = engine
   if (!CHAT_ENGINES.has(engine.kind)) return laterUpdateSentence(title)
   if (engine.confinement === 'cannot_confine') {
-    return `${title} used one of its own tools, so OpenAlgo keeps it switched off for chats.`
+    return `${title} used one of its own tools, so HyperTrade keeps it switched off for chats.`
   }
   if (!engine.enabled) {
     return `${title} is switched off for chats. Turn it on in Agent settings.`

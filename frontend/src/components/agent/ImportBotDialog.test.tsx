@@ -69,7 +69,7 @@ describe('ImportBotDialog', () => {
   })
 
   it('says why a file is refused, and imports nothing', async () => {
-    state.refusal = 'This file was made by a newer OpenAlgo. Update, then import it again.'
+    state.refusal = 'This file was made by a newer HyperTrade. Update, then import it again.'
     renderDialog()
 
     expect(await screen.findByRole('alert')).toHaveTextContent(state.refusal)

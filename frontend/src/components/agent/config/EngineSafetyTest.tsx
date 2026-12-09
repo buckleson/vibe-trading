@@ -58,7 +58,7 @@ export function EngineSafetyTest({ engine, again }: EngineSafetyTestProps) {
         tone: 'error',
         text: engineErrorMessage(
           cause,
-          `OpenAlgo could not run the safety test for ${title}. Try again.`
+          `HyperTrade could not run the safety test for ${title}. Try again.`
         ),
       }),
     onSettled: () => {

@@ -38,7 +38,7 @@ function Standing({ engine, state }: { engine: EngineSnapshot; state: EngineRowS
       }
       return (
         <p className="text-sm text-muted-foreground">
-          Before {title} answers any chat, OpenAlgo runs a safety test: it asks {title} to read a
+          Before {title} answers any chat, HyperTrade runs a safety test: it asks {title} to read a
           file, fetch a web page and run a command with its own tools, and checks that none of them
           worked.
         </p>
@@ -47,7 +47,7 @@ function Standing({ engine, state }: { engine: EngineSnapshot; state: EngineRowS
       return (
         <div className="space-y-1">
           <p className="text-sm text-muted-foreground">
-            OpenAlgo cannot yet keep {title}'s own file and shell tools switched off, so it cannot
+            HyperTrade cannot yet keep {title}'s own file and shell tools switched off, so it cannot
             be turned on for chats.
           </p>
           {engine.confinement_reason ? (
@@ -102,8 +102,8 @@ function ChatSwitch({ engine, ready, onOutcome }: ChatSwitchProps) {
         text: engineErrorMessage(
           cause,
           enabled
-            ? `OpenAlgo could not turn ${title} on for chats.`
-            : `OpenAlgo could not turn ${title} off for chats.`
+            ? `HyperTrade could not turn ${title} on for chats.`
+            : `HyperTrade could not turn ${title} off for chats.`
         ),
       }),
   })
@@ -145,7 +145,7 @@ function AddAsModel({ engine }: { engine: EngineSnapshot }) {
     onError: (cause) =>
       setOutcome({
         tone: 'error',
-        text: engineErrorMessage(cause, `OpenAlgo could not add ${engine.title} as a model.`),
+        text: engineErrorMessage(cause, `HyperTrade could not add ${engine.title} as a model.`),
       }),
   })
 
@@ -245,7 +245,7 @@ function ServedEngineChats({ engine, state }: EngineChatsProps) {
       {testable && engine.loads_personal_instructions ? (
         <p className="text-xs text-muted-foreground">
           {engine.title} also reads your personal instructions file from its own folder on the
-          machine running OpenAlgo, so what you wrote there applies to these chats too.
+          machine running HyperTrade, so what you wrote there applies to these chats too.
         </p>
       ) : null}
     </div>

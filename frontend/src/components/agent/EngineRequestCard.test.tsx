@@ -228,7 +228,7 @@ describe('the engine request card', () => {
     client.post.mockRejectedValueOnce({
       response: {
         status: 500,
-        data: { status: 'error', message: 'OpenAlgo could not record your answer. Try again.' },
+        data: { status: 'error', message: 'HyperTrade could not record your answer. Try again.' },
       },
     })
     client.post.mockResolvedValueOnce({ data: { status: 'success', decision: 'deny' } })
@@ -237,7 +237,7 @@ describe('the engine request card', () => {
     await user.click(approve())
 
     expect(
-      await screen.findByText('OpenAlgo could not record your answer. Try again.')
+      await screen.findByText('HyperTrade could not record your answer. Try again.')
     ).toBeInTheDocument()
     expect(approve()).toBeEnabled()
     expect(reject()).toBeEnabled()
@@ -245,7 +245,7 @@ describe('the engine request card', () => {
     await user.click(reject())
 
     expect(await screen.findByText('Rejected.')).toBeInTheDocument()
-    expect(screen.queryByText('OpenAlgo could not record your answer. Try again.')).toBeNull()
+    expect(screen.queryByText('HyperTrade could not record your answer. Try again.')).toBeNull()
   })
 
   it.each([

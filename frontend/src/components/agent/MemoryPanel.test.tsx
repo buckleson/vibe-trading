@@ -148,7 +148,7 @@ describe('MemoryPanel', () => {
 
   it('undoes the latest change at the current revision, for the built-in bot too', async () => {
     const user = userEvent.setup()
-    renderPanel({ id: null, name: 'OpenAlgo', color: null })
+    renderPanel({ id: null, name: 'HyperTrade', color: null })
 
     await user.click(await screen.findByRole('button', { name: 'Undo' }))
 

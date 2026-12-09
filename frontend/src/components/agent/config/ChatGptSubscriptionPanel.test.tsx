@@ -36,12 +36,12 @@ vi.mock('@/api/agent', async (importOriginal) => ({
 
 // The sentences services/agent/chatgpt_oauth.py answers with, word for word.
 const NOT_REVOKED_MESSAGE =
-  "ChatGPT is disconnected here, but ChatGPT did not confirm that OpenAlgo's access was revoked. Remove OpenAlgo's access in ChatGPT Settings as well."
+  "ChatGPT is disconnected here, but ChatGPT did not confirm that HyperTrade's access was revoked. Remove HyperTrade's access in ChatGPT Settings as well."
 const TRANSFERRED_MESSAGE =
-  "ChatGPT is disconnected here. A sign-in transferred from another computer cannot be revoked from this server, so remove OpenAlgo's access in ChatGPT Settings as well."
-const ACCOUNT_REMOVED_MESSAGE = 'The saved ChatGPT account was removed from OpenAlgo.'
+  "ChatGPT is disconnected here. A sign-in transferred from another computer cannot be revoked from this server, so remove HyperTrade's access in ChatGPT Settings as well."
+const ACCOUNT_REMOVED_MESSAGE = 'The saved ChatGPT account was removed from HyperTrade.'
 const DIFFERENT_ACCOUNT =
-  'ChatGPT returned a different account from the one OpenAlgo is signed in to. Nothing was changed. To switch accounts, disconnect ChatGPT and remove the saved account first.'
+  'ChatGPT returned a different account from the one HyperTrade is signed in to. Nothing was changed. To switch accounts, disconnect ChatGPT and remove the saved account first.'
 
 const STATE_VALUE = 'state-k3J9q'
 const NONCE_VALUE = 'nonce-Z81x'
@@ -200,7 +200,7 @@ describe('loginOutcome', () => {
   })
 })
 
-describe('ChatGptSubscriptionPanel on the machine running OpenAlgo', () => {
+describe('ChatGptSubscriptionPanel on the machine running HyperTrade', () => {
   it('offers Continue with ChatGPT and no key field', async () => {
     wrap(<ChatGptSubscriptionPanel />)
 
@@ -281,7 +281,7 @@ describe('ChatGptSubscriptionPanel on the machine running OpenAlgo', () => {
     expect(await screen.findByText('trader@example.com')).toBeInTheDocument()
     expect(screen.getByText('Plan usage allowed')).toBeInTheDocument()
     expect(screen.getByText("You're using your ChatGPT plan")).toBeInTheDocument()
-    expect(screen.getByText('The machine running OpenAlgo')).toBeInTheDocument()
+    expect(screen.getByText('The machine running HyperTrade')).toBeInTheDocument()
     expect(screen.queryByText('Waiting for you to finish signing in')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Got it' }))
@@ -329,7 +329,7 @@ describe('ChatGptSubscriptionPanel on a remote or Docker install', () => {
 
     expect(await screen.findByText('Sign in on your own computer')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Continue with ChatGPT' })).not.toBeInTheDocument()
-    expect(screen.getByText(/not on the machine running OpenAlgo/)).toBeInTheDocument()
+    expect(screen.getByText(/not on the machine running HyperTrade/)).toBeInTheDocument()
     const download = screen.getByRole('link', { name: 'Download the sign-in tool' })
     expect(download).toHaveAttribute('href', '/agent/api/chatgpt/sign-in-tool')
     expect(download).toHaveAttribute('download', 'chatgpt_sign_in.py')
@@ -451,7 +451,7 @@ describe('ChatGptSubscriptionPanel once signed in', () => {
     statusAnswer = signedIn()
     disconnect.mockImplementation(async () => {
       statusAnswer = status()
-      return { revoked: true, message: "Disconnected. OpenAI withdrew OpenAlgo's access." }
+      return { revoked: true, message: "Disconnected. OpenAI withdrew HyperTrade's access." }
     })
     const user = userEvent.setup()
     wrap(<ChatGptSubscriptionPanel />)
@@ -465,7 +465,7 @@ describe('ChatGptSubscriptionPanel once signed in', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Disconnect' }))
 
     expect(
-      await screen.findByText("Disconnected. OpenAI withdrew OpenAlgo's access.")
+      await screen.findByText("Disconnected. OpenAI withdrew HyperTrade's access.")
     ).toBeInTheDocument()
     expect(screen.queryByText(/ChatGPT Settings/)).not.toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Continue with ChatGPT' })).toBeInTheDocument()
@@ -507,9 +507,9 @@ describe('ChatGptSubscriptionPanel once signed in', () => {
       within(await screen.findByRole('dialog')).getByRole('button', { name: 'Disconnect' })
     )
 
-    const outcome = await screen.findByText(/OpenAlgo deleted its copy of your ChatGPT sign-in/)
+    const outcome = await screen.findByText(/HyperTrade deleted its copy of your ChatGPT sign-in/)
     expect(outcome.closest('output')).toHaveTextContent(
-      "remove OpenAlgo's access in your ChatGPT Settings as well"
+      "remove HyperTrade's access in your ChatGPT Settings as well"
     )
   })
 
@@ -567,7 +567,7 @@ describe('ChatGptSubscriptionPanel and the saved account', () => {
   it('shows the server sentence when the account could not be removed', async () => {
     statusAnswer = status({ account_saved: true })
     disconnect.mockRejectedValue(
-      httpFailure(500, 'OpenAlgo could not save the ChatGPT sign-in. Try again.')
+      httpFailure(500, 'HyperTrade could not save the ChatGPT sign-in. Try again.')
     )
     const user = userEvent.setup()
     wrap(<ChatGptSubscriptionPanel />)
@@ -575,7 +575,7 @@ describe('ChatGptSubscriptionPanel and the saved account', () => {
     await user.click(await screen.findByRole('button', { name: 'Remove saved ChatGPT account' }))
 
     expect(
-      await screen.findByText('OpenAlgo could not save the ChatGPT sign-in. Try again.')
+      await screen.findByText('HyperTrade could not save the ChatGPT sign-in. Try again.')
     ).toBeInTheDocument()
   })
 
@@ -618,7 +618,7 @@ describe('ChatGptSubscriptionPanel notices', () => {
     wrap(<ChatGptSubscriptionPanel />)
 
     expect(
-      await screen.findByText('OpenAlgo could not read whether a ChatGPT plan is signed in.')
+      await screen.findByText('HyperTrade could not read whether a ChatGPT plan is signed in.')
     ).toBeInTheDocument()
     expect(screen.queryByText(/status code/)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()

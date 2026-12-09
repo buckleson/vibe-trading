@@ -376,7 +376,7 @@ describe('signing in before saving', () => {
       headers: {},
       auth_method: 'oauth',
     })
-    expect(within(dialog).getByText(/press Connect on OpenAlgo's last check/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/press Connect on HyperTrade's last check/)).toBeInTheDocument()
     expect(api.addMcpConnector).not.toHaveBeenCalled()
 
     server.approveNewSignIn('flow-1')
@@ -452,7 +452,7 @@ describe('signing in before saving', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Sign in and add' }))
     await waitFor(() => expect(api.startNewMcpSignIn).toHaveBeenCalledTimes(2))
     expect(
-      await within(dialog).findByText(/press Connect on OpenAlgo's last check/)
+      await within(dialog).findByText(/press Connect on HyperTrade's last check/)
     ).toBeInTheDocument()
   })
 

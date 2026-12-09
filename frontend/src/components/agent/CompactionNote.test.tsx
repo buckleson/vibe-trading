@@ -81,7 +81,7 @@ describe('the context reading', () => {
     expect(screen.getByRole('button', { name: COMPACTING })).toBeDisabled()
   })
 
-  it('offers no button where OpenAlgo cannot compact the chat', () => {
+  it('offers no button where HyperTrade cannot compact the chat', () => {
     render(<ContextReadingPill reading={reading} busy={false} pending={false} />)
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument()

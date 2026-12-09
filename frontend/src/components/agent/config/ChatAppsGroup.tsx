@@ -100,7 +100,7 @@ function PairTelegram({ running }: { running: boolean }) {
   if (!running) {
     return (
       <p className="text-sm text-muted-foreground">
-        Start OpenAlgo's Telegram bot on the{' '}
+        Start HyperTrade's Telegram bot on the{' '}
         <Link to="/telegram" className="underline underline-offset-2">
           Telegram page
         </Link>{' '}
@@ -119,7 +119,7 @@ function PairTelegram({ running }: { running: boolean }) {
           </p>
           <p className="text-sm text-muted-foreground">
             Send <span className="font-mono text-foreground">/pair {code.code}</span> to{' '}
-            {code.bot_username ? `@${code.bot_username}` : "OpenAlgo's Telegram bot"} in a private
+            {code.bot_username ? `@${code.bot_username}` : "HyperTrade's Telegram bot"} in a private
             chat. It works once, and expires in {Math.ceil(left / 60)} min.
           </p>
           <CopyButton text={`/pair ${code.code}`} label="Copy the command" />
@@ -149,8 +149,8 @@ function PairedTelegram({ channel }: { channel: ChatChannel }) {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        {channel.label} talks to your bots from its private chat with OpenAlgo's Telegram bot. Send
-        /unpair there, or unpair here.
+        {channel.label} talks to your bots from its private chat with HyperTrade's Telegram bot.
+        Send /unpair there, or unpair here.
       </p>
       <TradingSwitch kind="telegram" trading={channel.trading} />
       <EndButton kind="telegram" label="Unpair" />
@@ -179,7 +179,8 @@ function TurnOnWhatsApp({ device }: { device: ChannelListing['whatsapp'] | null 
   if (!device.yours) {
     return (
       <p className="text-sm text-muted-foreground">
-        WhatsApp is linked to OpenAlgo by another user. Only the user who linked it can turn it on.
+        WhatsApp is linked to HyperTrade by another user. Only the user who linked it can turn it
+        on.
       </p>
     )
   }
@@ -210,7 +211,7 @@ function WhatsAppOn({ channel, running }: { channel: ChatChannel; running: boole
       </p>
       {running ? null : (
         <p className="text-sm text-muted-foreground">
-          OpenAlgo's WhatsApp bot is stopped, so nothing arrives. Start it on the{' '}
+          HyperTrade's WhatsApp bot is stopped, so nothing arrives. Start it on the{' '}
           <Link to="/whatsapp" className="underline underline-offset-2">
             WhatsApp page
           </Link>

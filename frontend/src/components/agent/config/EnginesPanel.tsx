@@ -135,7 +135,7 @@ function modelSourceText(engine: EngineSnapshot, models: EngineModelList): strin
   if (models.source === 'cli') {
     return `As ${engine.title} listed them for the account it is signed in to.`
   }
-  return `OpenAlgo's list: ${engine.title} has no command that lists its models, so your account may not offer every one.`
+  return `HyperTrade's list: ${engine.title} has no command that lists its models, so your account may not offer every one.`
 }
 
 function EngineModels({ engine }: { engine: EngineSnapshot }) {
@@ -178,7 +178,7 @@ function TerminalSignIn({
     <div className="space-y-2">
       <p className="text-sm text-muted-foreground">
         Sign in to {engine.title} yourself, {whereToRun(commandShell)} on the machine running
-        OpenAlgo, then check again. OpenAlgo never signs in to {engine.title} for you.
+        HyperTrade, then check again. HyperTrade never signs in to {engine.title} for you.
       </p>
       <CommandLine command={engine.sign_in_command} />
       <CheckAgain onRescan={onRescan} rescanBusy={rescanBusy} />
@@ -199,9 +199,9 @@ function NotInstalled({
   return (
     <div className="space-y-2">
       <p className="text-sm text-muted-foreground">
-        {engine.title} is not installed on the machine running OpenAlgo, and OpenAlgo never installs
-        it for you. Run the vendor's command {whereToRun(commandShell)} on that machine, then check
-        again.
+        {engine.title} is not installed on the machine running HyperTrade, and HyperTrade never
+        installs it for you. Run the vendor's command {whereToRun(commandShell)} on that machine,
+        then check again.
       </p>
       <InstallHelp engine={engine} />
       <CheckAgain onRescan={onRescan} rescanBusy={rescanBusy} />
@@ -215,7 +215,7 @@ function NeedsAttention({
   rescanBusy,
 }: { engine: EngineSnapshot } & RescanButtonProps) {
   const fallback = engine.needs_update
-    ? `Update ${engine.title} on the machine running OpenAlgo.`
+    ? `Update ${engine.title} on the machine running HyperTrade.`
     : `${engine.title} was found but did not answer when asked for its version.`
   return (
     <div className="space-y-2">
@@ -242,7 +242,7 @@ function RowBody({
       return (
         <>
           <p className="text-sm text-muted-foreground">
-            Checking whether {engine.title} is installed on the machine running OpenAlgo.
+            Checking whether {engine.title} is installed on the machine running HyperTrade.
           </p>
           <EngineChats engine={engine} state={state} />
         </>
@@ -308,7 +308,7 @@ function RowBody({
 function RunAsNote({ runAs }: { runAs: EngineRunAs }) {
   return (
     <p className="text-sm text-muted-foreground">
-      OpenAlgo runs as the user <span className="font-mono">{runAs.user}</span> on this machine,
+      HyperTrade runs as the user <span className="font-mono">{runAs.user}</span> on this machine,
       with its home folder at <span className="font-mono break-all">{runAs.home}</span>. Run the
       commands below exactly as shown, so they install and sign in the program for that user.
     </p>
@@ -361,7 +361,7 @@ export function EngineRows() {
       void queryClient.invalidateQueries({ queryKey: engineQueryKeys.list() })
     },
     onError: (cause) =>
-      setRescanError(engineErrorMessage(cause, 'OpenAlgo could not start a new check.')),
+      setRescanError(engineErrorMessage(cause, 'HyperTrade could not start a new check.')),
   })
 
   const data = listing.data
@@ -384,7 +384,7 @@ export function EngineRows() {
     <>
       {listing.isLoading || (engines.length === 0 && refreshing) ? (
         <div className="space-y-2 px-4 py-3" aria-busy="true">
-          <span className="sr-only">Looking for engines on the machine running OpenAlgo</span>
+          <span className="sr-only">Looking for engines on the machine running HyperTrade</span>
           <Skeleton className="h-4 w-40" />
           <Skeleton className="h-4 w-28" />
         </div>
@@ -393,7 +393,7 @@ export function EngineRows() {
       {listing.isError ? (
         <div role="alert" className="flex flex-wrap items-center gap-3 px-4 py-3">
           <p className="min-w-0 flex-1 text-sm text-destructive">
-            {engineErrorMessage(listing.error, 'OpenAlgo could not list the engines.')}
+            {engineErrorMessage(listing.error, 'HyperTrade could not list the engines.')}
           </p>
           <Button
             type="button"

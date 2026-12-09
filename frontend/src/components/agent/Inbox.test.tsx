@@ -8,7 +8,7 @@ import { InboxList } from './Inbox'
 
 const BOTS = {
   bots: [{ id: 3, name: 'Desk' }],
-  builtin: { id: null, name: 'OpenAlgo' },
+  builtin: { id: null, name: 'HyperTrade' },
   toolkits: [],
 } as unknown as BotListing
 
@@ -67,8 +67,8 @@ describe('InboxList', () => {
     const [approval, failed] = screen.getAllByRole('listitem')
     expect(within(approval).getByText('Waits on you')).toBeInTheDocument()
     expect(within(failed).getByText('Could not start')).toBeInTheDocument()
-    expect(within(failed).getByText('OpenAlgo')).toBeInTheDocument()
-    expect(within(failed).queryByRole('button', { name: /OpenAlgo,/ })).toBeNull()
+    expect(within(failed).getByText('HyperTrade')).toBeInTheDocument()
+    expect(within(failed).queryByRole('button', { name: /HyperTrade,/ })).toBeNull()
   })
 
   it('links a line to the connector page it names, and to nothing else', async () => {

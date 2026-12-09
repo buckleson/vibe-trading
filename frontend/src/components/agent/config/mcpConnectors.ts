@@ -151,7 +151,7 @@ export function notReadyReason(entry: ConnectorEntry): string | null {
   const badge = entryBadge(entry)
   switch (badge.text) {
     case 'Sign-in expired':
-      return 'Reconnect it first: OpenAlgo lost access.'
+      return 'Reconnect it first: HyperTrade lost access.'
     case 'Needs sign-in':
       return 'Sign in first.'
     case 'Off':
@@ -170,7 +170,7 @@ export function notReadyReason(entry: ConnectorEntry): string | null {
 export function connectionSentence(connector: McpConnector): string {
   const sign = signInNeeded(connector)
   if (sign === 'expired')
-    return `OpenAlgo lost access to ${connector.title}: its sign-in stopped working. Reconnect to use it again.`
+    return `HyperTrade lost access to ${connector.title}: its sign-in stopped working. Reconnect to use it again.`
   if (sign === 'needs_sign_in')
     return `${connector.title} needs you to sign in before the agent can use it.`
   if (!connector.enabled) {

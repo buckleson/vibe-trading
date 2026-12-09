@@ -74,7 +74,7 @@ export function McpSignInMethodFields({
         <div className="space-y-1">
           <div className="flex items-center gap-1">
             <Label htmlFor={methodId}>Sign-in method</Label>
-            <InfoTip text="How OpenAlgo proves who it is to the server." />
+            <InfoTip text="How HyperTrade proves who it is to the server." />
           </div>
           <Select
             value={draft.method}
@@ -106,8 +106,8 @@ export function McpSignInMethodFields({
       ) : null}
       {draft.method === 'oauth' && host ? (
         <p className="text-xs text-muted-foreground">
-          You sign in at {host} in a new tab. OpenAlgo keeps the sign-in encrypted and renews it on
-          its own.
+          You sign in at {host} in a new tab. HyperTrade keeps the sign-in encrypted and renews it
+          on its own.
         </p>
       ) : null}
 
@@ -115,7 +115,7 @@ export function McpSignInMethodFields({
         <div className="space-y-1">
           <div className="flex items-center gap-1">
             <Label htmlFor={clientId}>OAuth client</Label>
-            <InfoTip text="The app OpenAlgo signs in as: one it registers on its own, or one you created at the service." />
+            <InfoTip text="The app HyperTrade signs in as: one it registers on its own, or one you created at the service." />
           </div>
           <Select
             value={draft.client}
@@ -135,7 +135,7 @@ export function McpSignInMethodFields({
           {registration ? null : (
             <p className="text-xs text-muted-foreground">
               This server does not let apps register themselves. Create an OAuth client at the
-              service, with OpenAlgo's sign-in return address, and enter it here.
+              service, with HyperTrade's sign-in return address, and enter it here.
             </p>
           )}
         </div>

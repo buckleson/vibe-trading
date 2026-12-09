@@ -38,7 +38,7 @@ vi.mock('@/api/agent', async (importOriginal) => ({
   getSettings: async () => ({ data: { trading_enabled: false } }),
   listModels: async () => [],
   listConversations: async () => [],
-  listBots: async () => ({ bots: [], builtin: { id: null, name: 'OpenAlgo' }, toolkits: [] }),
+  listBots: async () => ({ bots: [], builtin: { id: null, name: 'HyperTrade' }, toolkits: [] }),
 }))
 
 vi.mock('@/lib/agent/useAgentStream', async (importOriginal) => ({

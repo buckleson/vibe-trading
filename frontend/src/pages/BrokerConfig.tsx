@@ -461,7 +461,7 @@ export default function BrokerConfig() {
                   </p>
                 )}
                 <p>
-                  This removes the saved {broker?.name} keys from OpenAlgo. To use {broker?.name}{' '}
+                  This removes the saved {broker?.name} keys from HyperTrade. To use {broker?.name}{' '}
                   again, enter its keys here again.
                 </p>
               </div>

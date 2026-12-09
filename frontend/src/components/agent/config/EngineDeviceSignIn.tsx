@@ -149,8 +149,9 @@ function SignInActions({
     return (
       <div className="space-y-2">
         <p className="text-sm text-muted-foreground">
-          This starts {title}'s own sign-in on the machine running OpenAlgo. OpenAlgo shows only the
-          link and code {title} prints, and never reads what {title} stores once it is signed in.
+          This starts {title}'s own sign-in on the machine running HyperTrade. HyperTrade shows only
+          the link and code {title} prints, and never reads what {title} stores once it is signed
+          in.
         </p>
         <Button type="button" size="sm" disabled={busy} onClick={() => onStart(false)}>
           {starting ? 'Starting' : `Sign in to ${title}`}
@@ -197,8 +198,8 @@ function SignOutDialog({ title, open, onClose, onConfirm }: SignOutDialogProps) 
         <AlertDialogHeader>
           <AlertDialogTitle>Sign {title} out</AlertDialogTitle>
           <AlertDialogDescription>
-            This runs {title}'s own sign-out on the machine running OpenAlgo. {title} is then signed
-            out for that machine's user everywhere it runs, a terminal included.
+            This runs {title}'s own sign-out on the machine running HyperTrade. {title} is then
+            signed out for that machine's user everywhere it runs, a terminal included.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

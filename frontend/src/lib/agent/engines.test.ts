@@ -20,11 +20,11 @@ function readyClaude(overrides: Partial<EngineSnapshot> = {}): EngineSnapshot {
 }
 
 const OUTDATED =
-  'Claude Code 2.0.1 is older than 2.1.0, the version OpenAlgo needs. Update Claude Code on the machine running OpenAlgo.'
+  'Claude Code 2.0.1 is older than 2.1.0, the version HyperTrade needs. Update Claude Code on the machine running HyperTrade.'
 const DOCKER =
-  "Engines do not run inside OpenAlgo's Docker image. Install OpenAlgo directly on the machine to use them."
+  "Engines do not run inside HyperTrade's Docker image. Install HyperTrade directly on the machine to use them."
 const NOT_INSTALLED =
-  'Claude Code is not installed on the machine running OpenAlgo. Install it, choose Check again in Agent settings, then try once more.'
+  'Claude Code is not installed on the machine running HyperTrade. Install it, choose Check again in Agent settings, then try once more.'
 
 describe('turnRefusal', () => {
   it('refuses nothing for an API model, an engine that can answer, or before the listing answers', () => {
@@ -38,7 +38,7 @@ describe('turnRefusal', () => {
     [
       'not checked yet',
       { checked_at: null },
-      'OpenAlgo has not checked Claude Code yet. Choose Check again in Agent settings, then try once more.',
+      'HyperTrade has not checked Claude Code yet. Choose Check again in Agent settings, then try once more.',
     ],
     ['not available on this server', { available: false, unavailable_reason: DOCKER }, DOCKER],
     ['not installed', { installed: false, path: null, version: null }, NOT_INSTALLED],
@@ -47,12 +47,12 @@ describe('turnRefusal', () => {
     [
       'signed out',
       { signed_in: false },
-      'Claude Code is signed out on the machine running OpenAlgo. Sign in to it as Agent settings shows, then choose Check again.',
+      'Claude Code is signed out on the machine running HyperTrade. Sign in to it as Agent settings shows, then choose Check again.',
     ],
     [
       'kept off after it used its own tools',
       { confinement: 'cannot_confine' },
-      'Claude Code used one of its own tools, so OpenAlgo keeps it switched off for chats.',
+      'Claude Code used one of its own tools, so HyperTrade keeps it switched off for chats.',
     ],
     [
       'on without a passed safety test',
@@ -67,7 +67,7 @@ describe('turnRefusal', () => {
     [
       'changed since its safety test and signed out, which the route names first',
       { confinement: 'untested', changed_since_test: true, signed_in: false },
-      'Claude Code is signed out on the machine running OpenAlgo. Sign in to it as Agent settings shows, then choose Check again.',
+      'Claude Code is signed out on the machine running HyperTrade. Sign in to it as Agent settings shows, then choose Check again.',
     ],
     [
       'switched off before its program is looked at',
@@ -79,9 +79,7 @@ describe('turnRefusal', () => {
   it.each(
     vectors
   )('refuses an engine that is %s, in the route sentence', (_name, overrides, sentence) => {
-    expect(
-      turnRefusal(claudeRow, readiness([readyClaude(overrides)]))
-    ).toBe(sentence)
+    expect(turnRefusal(claudeRow, readiness([readyClaude(overrides)]))).toBe(sentence)
   })
 
   it('names an engine whose chats are not in this release before anything else', () => {
@@ -106,10 +104,7 @@ describe('turnRefusal', () => {
       'Run the safety test for Codex in Agent settings, before chatting with it.'
     )
     expect(
-      turnRefusal(
-        codexRow,
-        readiness([codexSnapshot({ enabled: true, confinement: 'confined' })])
-      )
+      turnRefusal(codexRow, readiness([codexSnapshot({ enabled: true, confinement: 'confined' })]))
     ).toBeNull()
   })
 
@@ -120,7 +115,7 @@ describe('turnRefusal', () => {
     })
 
     expect(turnRefusal(stray, readiness([readyClaude()]))).toBe(
-      'Retired: its default model does not name an engine OpenAlgo knows. Remove it from the model list and add the engine again from Agent settings.'
+      'Retired: its default model does not name an engine HyperTrade knows. Remove it from the model list and add the engine again from Agent settings.'
     )
   })
 })

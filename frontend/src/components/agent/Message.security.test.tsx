@@ -90,10 +90,12 @@ describe('Message rendering controls', () => {
   })
 
   it('still renders ordinary prose and links', () => {
-    const { container } = renderAssistant('See [the docs](https://docs.openalgo.in) for more.\n')
+    const { container } = renderAssistant(
+      'See [the docs](https://github.com/buckleson/vibe-trading for more.\n'
+    )
     const link = container.querySelector('a')
     expect(link).not.toBeNull()
-    expect(link?.getAttribute('href')).toBe('https://docs.openalgo.in')
+    expect(link?.getAttribute('href')).toBe('https://github.com/buckleson/vibe-trading')
     expect(link?.getAttribute('rel')).toContain('noopener')
   })
 

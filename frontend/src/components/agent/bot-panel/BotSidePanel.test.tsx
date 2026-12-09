@@ -74,7 +74,7 @@ vi.mock('@/api/agent', async (importOriginal) => ({
   listModels: async () => server.models,
   listBots: async () => ({
     bots: server.bot ? [server.bot] : [],
-    builtin: { id: null, name: 'OpenAlgo' },
+    builtin: { id: null, name: 'HyperTrade' },
     toolkits: TOOLKITS,
   }),
   listConversations: async () => [],
@@ -155,7 +155,7 @@ function Mounted({ botId, ...props }: Partial<BotSidePanelProps> & { botId: numb
   return (
     <BotSidePanel
       bot={bot}
-      builtinName="OpenAlgo"
+      builtinName="HyperTrade"
       toolkits={listing.data.toolkits}
       surface={['chat']}
       activeId={null}
@@ -516,7 +516,7 @@ describe('BotSidePanel', () => {
     await user.click(await screen.findByRole('button', { name: 'Settings' }))
     await user.click(screen.getByRole('button', { name: 'Delete Options desk' }))
     const confirm = screen.getByRole('dialog', { name: 'Delete Options desk?' })
-    expect(confirm).toHaveTextContent('Its chats stay, under OpenAlgo.')
+    expect(confirm).toHaveTextContent('Its chats stay, under HyperTrade.')
     expect(server.deleted).toEqual([])
 
     await user.click(within(confirm).getByRole('button', { name: 'Delete' }))
@@ -528,7 +528,7 @@ describe('BotSidePanel', () => {
     const user = userEvent.setup()
     const { handlers } = renderPanel({ botId: null })
 
-    expect(await screen.findByText('OpenAlgo')).toBeInTheDocument()
+    expect(await screen.findByText('HyperTrade')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Edit avatar' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Settings' })).not.toBeInTheDocument()
     expect(screen.queryByRole('switch')).not.toBeInTheDocument()
@@ -536,7 +536,7 @@ describe('BotSidePanel', () => {
     await user.click(screen.getByRole('button', { name: /Memory/ }))
     expect(handlers.onOpenMemory).toHaveBeenCalledWith({
       id: null,
-      name: 'OpenAlgo',
+      name: 'HyperTrade',
       color: 'steel',
       face_color: null,
       shape: null,

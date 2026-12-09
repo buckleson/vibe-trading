@@ -27,7 +27,7 @@ export function EnginePathOverride({ engine }: { engine: EngineSnapshot }) {
     },
     onError: (cause) =>
       setError(
-        engineErrorMessage(cause, `OpenAlgo could not use that program for ${engine.title}.`)
+        engineErrorMessage(cause, `HyperTrade could not use that program for ${engine.title}.`)
       ),
   })
 
@@ -46,7 +46,7 @@ export function EnginePathOverride({ engine }: { engine: EngineSnapshot }) {
           <p className="text-xs text-muted-foreground">
             {engine.cli_path
               ? 'The automatic search also found:'
-              : `${engine.candidates.length} copies found. OpenAlgo uses the first one unless you choose another.`}
+              : `${engine.candidates.length} copies found. HyperTrade uses the first one unless you choose another.`}
           </p>
           <ul className="space-y-1">
             {otherCopies.map((candidate) => (
@@ -70,7 +70,7 @@ export function EnginePathOverride({ engine }: { engine: EngineSnapshot }) {
       {editing ? (
         <form className="space-y-2" onSubmit={submit}>
           <Label htmlFor={inputId} className="text-xs">
-            Full path to the {engine.title} program on the machine running OpenAlgo
+            Full path to the {engine.title} program on the machine running HyperTrade
           </Label>
           <Input
             id={inputId}
@@ -81,7 +81,7 @@ export function EnginePathOverride({ engine }: { engine: EngineSnapshot }) {
             onChange={(event) => setDraft(event.target.value)}
           />
           <p className="text-xs text-muted-foreground">
-            OpenAlgo asks the program for its version before saving, and refuses one that is not{' '}
+            HyperTrade asks the program for its version before saving, and refuses one that is not{' '}
             {engine.title}. Leave it empty to go back to the automatic search.
           </p>
           <div className="flex flex-wrap gap-2">

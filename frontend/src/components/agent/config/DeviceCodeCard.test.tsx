@@ -163,11 +163,11 @@ describe('DeviceCodeCard', () => {
     ['cancelled', '', 'Sign-in cancelled.'],
     [
       'cancelled',
-      'Sign-in cancelled. Codex stopped on the machine running OpenAlgo.',
+      'Sign-in cancelled. Codex stopped on the machine running HyperTrade.',
       'Codex stopped',
     ],
     ['expired', '', 'The code was not entered in time, so it stopped working.'],
-    ['failed', 'Update Codex on the machine running OpenAlgo.', 'Update Codex on the machine'],
+    ['failed', 'Update Codex on the machine running HyperTrade.', 'Update Codex on the machine'],
     ['failed', '', 'Codex could not be signed in.'],
   ] as const)('reports the final state %s', (state, message, expected) => {
     renderCard({ state, message, user_code: null, verification_url: null })

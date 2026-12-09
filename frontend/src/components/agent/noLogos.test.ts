@@ -221,7 +221,7 @@ describe('connector components show no image but a module logo', () => {
     expect(found).toEqual([])
   })
 
-  it("ConnectorLogo draws one image, and only from OpenAlgo's logo and icon routes", () => {
+  it("ConnectorLogo draws one image, and only from HyperTrade's logo and icon routes", () => {
     const source = readFileSync(join(SRC, CONNECTOR_LOGO), 'utf8')
     expect(source.match(/<img\b/gi)).toHaveLength(1)
     expect(source).toMatch(/\bsrc=\{src\}/)

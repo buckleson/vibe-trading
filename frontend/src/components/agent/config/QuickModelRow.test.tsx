@@ -53,10 +53,10 @@ describe('the quick model switch', () => {
   })
 
   it('says when the setting could not be read, and offers no switch to act on it', async () => {
-    settingsApi.getSettings.mockRejectedValue(new Error('Could not reach OpenAlgo'))
+    settingsApi.getSettings.mockRejectedValue(new Error('Could not reach HyperTrade'))
     renderRow()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach OpenAlgo')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach HyperTrade')
     expect(screen.getByText('Unknown')).toBeInTheDocument()
     expect(screen.getByRole('switch', { name: QUICK_MODEL_TITLE })).toBeDisabled()
   })

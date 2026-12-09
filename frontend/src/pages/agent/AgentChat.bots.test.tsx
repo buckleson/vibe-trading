@@ -17,8 +17,8 @@ import type {
   Conversation,
   ListConversationsParams,
 } from '@/api/agent'
-import type { AgentFrame, AgentStreamRequest } from '@/lib/agent/stream'
 import { SETUP_JOBS } from '@/lib/agent/setup'
+import type { AgentFrame, AgentStreamRequest } from '@/lib/agent/stream'
 import { listing, modelRow } from '@/test/engineFixtures'
 import AgentChat from './AgentChat'
 
@@ -119,7 +119,11 @@ vi.mock('@/api/agent', async (importOriginal) => ({
   listCatalogModels: async () => ({ available: false, provider: null, data: [] }),
   getSettings: async () => ({ data: { trading_enabled: false } }),
   getVoiceConfig: async () => ({ data: {} }),
-  listBots: async () => ({ bots: api.bots, builtin: { id: null, name: 'OpenAlgo' }, toolkits: [] }),
+  listBots: async () => ({
+    bots: api.bots,
+    builtin: { id: null, name: 'HyperTrade' },
+    toolkits: [],
+  }),
   createBot: async (values: BotValues) => {
     if (api.refuseCreate) throw new Error(api.refuseCreate)
     api.created.push(values)
@@ -499,7 +503,7 @@ describe('AgentChat with bots', () => {
     await user.click(screen.getByRole('button', { name: 'Actions for Options desk' }))
     await user.click(screen.getByRole('menuitem', { name: 'Delete' }))
     const confirm = await screen.findByRole('dialog', { name: 'Delete Options desk?' })
-    expect(confirm).toHaveTextContent('Its chats stay, under OpenAlgo.')
+    expect(confirm).toHaveTextContent('Its chats stay, under HyperTrade.')
     expect(api.deleted).toEqual([])
 
     await user.click(within(confirm).getByRole('button', { name: 'Delete' }))
@@ -509,7 +513,7 @@ describe('AgentChat with bots', () => {
       expect(screen.queryByRole('dialog', { name: 'Delete Options desk?' })).toBeNull()
     )
     expect(screen.queryByRole('complementary', { name: 'Options desk' })).toBeNull()
-    expect(heading()).toHaveTextContent('OpenAlgo')
+    expect(heading()).toHaveTextContent('HyperTrade')
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Options desk' })).toBeNull())
   })
 
@@ -527,7 +531,7 @@ describe('AgentChat with bots', () => {
     await waitFor(() => expect(address()).toHaveTextContent(/^\/agent$/))
     expect(api.bots[0]).toMatchObject({ id: 7, archived: true })
     expect(screen.queryByRole('complementary', { name: 'Options desk' })).toBeNull()
-    expect(heading()).toHaveTextContent('OpenAlgo')
+    expect(heading()).toHaveTextContent('HyperTrade')
     expect(await screen.findByRole('button', { name: '1 archived' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Options desk' })).toBeNull()
   })
@@ -551,7 +555,7 @@ describe('AgentChat with bots', () => {
     const alert = await screen.findByRole('alert')
     expect(within(alert).getByText('Conversation not found')).toBeInTheDocument()
     await waitFor(() => expect(address()).toHaveTextContent(/^\/agent$/))
-    expect(heading()).toHaveTextContent('OpenAlgo')
+    expect(heading()).toHaveTextContent('HyperTrade')
   })
 })
 

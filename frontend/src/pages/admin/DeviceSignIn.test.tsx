@@ -95,7 +95,7 @@ describe('Admin, Device sign-in', () => {
     await waitFor(() => expect(api.updateDeviceSignIn).toHaveBeenCalledWith({ enabled: true }))
     expect(await screen.findByText('On')).toBeInTheDocument()
     expect(screen.getByTestId('device-sign-in-status').textContent).toBe(
-      'On. The OpenAlgo mobile and TV apps can sign in with a code. 2 devices of yours are signed in now.'
+      'On. The HyperTrade mobile and TV apps can sign in with a code. 2 devices of yours are signed in now.'
     )
     expect(toast.success).toHaveBeenCalledWith(SAVED, 'admin')
     expect(SAVED).toContain('nothing needs a restart')

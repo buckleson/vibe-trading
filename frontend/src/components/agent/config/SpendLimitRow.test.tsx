@@ -87,11 +87,11 @@ describe('the monthly spend limit', () => {
   })
 
   it('says when the limit could not be read, and offers nothing to change', async () => {
-    api.getSettings.mockRejectedValue(new Error('Could not reach OpenAlgo'))
+    api.getSettings.mockRejectedValue(new Error('Could not reach HyperTrade'))
     api.getUsage.mockResolvedValue(month(0))
     renderRow()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach OpenAlgo')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach HyperTrade')
     expect(screen.getByText('Unknown')).toBeInTheDocument()
     expect(screen.getByLabelText(`${SPEND_LIMIT_TITLE} in US dollars`)).toBeDisabled()
   })

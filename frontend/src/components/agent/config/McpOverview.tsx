@@ -53,13 +53,15 @@ export function useServerActions(connector: McpConnector) {
       void refresh()
     },
     onError: (cause) =>
-      setError(mcpErrorMessage(cause, `OpenAlgo could not test ${connector.title}. Try again.`)),
+      setError(mcpErrorMessage(cause, `HyperTrade could not test ${connector.title}. Try again.`)),
   })
   const toggle = useMutation({
     mutationFn: (enabled: boolean) => patchMcpConnector(connector.key, { enabled }),
     onMutate: () => setError(null),
     onError: (cause) =>
-      setError(mcpErrorMessage(cause, `OpenAlgo could not switch ${connector.title}. Try again.`)),
+      setError(
+        mcpErrorMessage(cause, `HyperTrade could not switch ${connector.title}. Try again.`)
+      ),
     onSettled: () => {
       void refresh()
     },
@@ -201,7 +203,7 @@ function ModuleFacts({ module, reviewed }: { module: McpModule; reviewed: boolea
     <>
       <SideRow label="Developer">{module.vendor || module.name}</SideRow>
       <SideRow label="From">
-        {reviewed ? 'Bundled with OpenAlgo, reviewed by OpenAlgo' : 'Bundled with OpenAlgo'}
+        {reviewed ? 'Bundled with HyperTrade, reviewed by HyperTrade' : 'Bundled with HyperTrade'}
       </SideRow>
       {module.category ? (
         <SideRow label="Category">{CATEGORY[module.category] ?? module.category}</SideRow>

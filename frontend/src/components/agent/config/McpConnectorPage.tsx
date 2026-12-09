@@ -82,7 +82,7 @@ function RemoveDialog({
       navigate(CONNECTORS_PATH)
     },
     onError: (cause) =>
-      setError(mcpErrorMessage(cause, `OpenAlgo could not remove ${connector.title}.`)),
+      setError(mcpErrorMessage(cause, `HyperTrade could not remove ${connector.title}.`)),
   })
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -135,7 +135,7 @@ function useEntrySwitch(entry: ConnectorEntry) {
       ),
     onMutate: () => setError(null),
     onError: (cause) =>
-      setError(mcpErrorMessage(cause, `OpenAlgo could not switch ${entry.title}. Try again.`)),
+      setError(mcpErrorMessage(cause, `HyperTrade could not switch ${entry.title}. Try again.`)),
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: mcpQueryKeys.list() })
     },
@@ -344,7 +344,7 @@ export function McpConnectorPage({ kind, name }: { kind: string; name: string })
       <div className="space-y-3">
         <BackLink />
         <p role="alert" className="text-sm text-destructive">
-          {mcpErrorMessage(listing.error, 'OpenAlgo could not read the connectors.')}
+          {mcpErrorMessage(listing.error, 'HyperTrade could not read the connectors.')}
         </p>
       </div>
     )
@@ -355,7 +355,7 @@ export function McpConnectorPage({ kind, name }: { kind: string; name: string })
       <div className="space-y-3">
         <BackLink />
         <p className="text-sm">
-          There is no connector here. It may have been removed, or the address is not one OpenAlgo
+          There is no connector here. It may have been removed, or the address is not one HyperTrade
           knows.
         </p>
       </div>

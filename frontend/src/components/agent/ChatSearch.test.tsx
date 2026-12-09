@@ -26,7 +26,7 @@ function renderResults() {
       <MessageSearchResults
         query="nifty"
         surface="chat"
-        botName={() => 'OpenAlgo'}
+        botName={() => 'HyperTrade'}
         busy={false}
         onOpen={vi.fn()}
       />

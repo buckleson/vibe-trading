@@ -15,8 +15,8 @@ import {
 } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useSupportedExchanges } from '@/hooks/useSupportedExchanges'
-import { showToast } from '@/utils/toast'
 import { readJsonReply } from '@/lib/jsonReply'
+import { showToast } from '@/utils/toast'
 
 interface SearchResult {
   symbol: string
@@ -171,45 +171,48 @@ export default function TradingView() {
     setShowResults(false)
   }
 
-  const generateJson = useCallback((showError = true) => {
-    if (!symbol || !exchange) {
-      if (showError) {
-        showToast.error('Please select a symbol and exchange', 'clipboard')
+  const generateJson = useCallback(
+    (showError = true) => {
+      if (!symbol || !exchange) {
+        if (showError) {
+          showToast.error('Please select a symbol and exchange', 'clipboard')
+        }
+        return
       }
-      return
-    }
 
-    let json: Record<string, unknown>
+      let json: Record<string, unknown>
 
-    if (alertMode === 'strategy') {
-      // Strategy Alert mode - uses {{strategy.order.action}} placeholder
-      json = {
-        apikey: apiKey || 'YOUR_API_KEY',
-        strategy: 'TradingView Strategy',
-        symbol: symbol,
-        exchange: exchange,
-        action: '{{strategy.order.action}}',
-        product: product,
-        pricetype: 'MARKET',
-        quantity: '{{strategy.order.contracts}}',
-        position_size: '{{strategy.position_size}}',
+      if (alertMode === 'strategy') {
+        // Strategy Alert mode - uses {{strategy.order.action}} placeholder
+        json = {
+          apikey: apiKey || 'YOUR_API_KEY',
+          strategy: 'TradingView Strategy',
+          symbol: symbol,
+          exchange: exchange,
+          action: '{{strategy.order.action}}',
+          product: product,
+          pricetype: 'MARKET',
+          quantity: '{{strategy.order.contracts}}',
+          position_size: '{{strategy.position_size}}',
+        }
+      } else {
+        // Line Alert mode - uses fixed action and quantity
+        json = {
+          apikey: apiKey || 'YOUR_API_KEY',
+          strategy: 'TradingView Line Alert',
+          symbol: symbol,
+          exchange: exchange,
+          action: action,
+          product: product,
+          pricetype: 'MARKET',
+          quantity: quantity,
+        }
       }
-    } else {
-      // Line Alert mode - uses fixed action and quantity
-      json = {
-        apikey: apiKey || 'YOUR_API_KEY',
-        strategy: 'TradingView Line Alert',
-        symbol: symbol,
-        exchange: exchange,
-        action: action,
-        product: product,
-        pricetype: 'MARKET',
-        quantity: quantity,
-      }
-    }
 
-    setGeneratedJson(JSON.stringify(json, null, 2))
-  }, [symbol, exchange, apiKey, alertMode, product, action, quantity])
+      setGeneratedJson(JSON.stringify(json, null, 2))
+    },
+    [symbol, exchange, apiKey, alertMode, product, action, quantity]
+  )
 
   // Auto-generate JSON when values change
   useEffect(() => {
@@ -243,7 +246,7 @@ export default function TradingView() {
             <strong>Webhook URL not accessible!</strong> TradingView cannot send alerts to
             localhost. Use <strong>ngrok</strong>, <strong>Cloudflare Tunnel</strong>,{' '}
             <strong>VS Code Dev Tunnel</strong>, or a <strong>custom domain</strong> to expose your
-            OpenAlgo instance to the internet. Update <code>HOST_SERVER</code> in your{' '}
+            HyperTrade instance to the internet. Update <code>HOST_SERVER</code> in your{' '}
             <code>.env</code> file with your external URL.
           </AlertDescription>
         </Alert>
@@ -456,7 +459,7 @@ export default function TradingView() {
               </p>
               <Button asChild variant="default">
                 <a
-                  href="https://docs.openalgo.in/trading-platform/tradingview"
+                  href="https://github.com/buckleson/vibe-trading"
                   target="_blank"
                   rel="noopener noreferrer"
                 >

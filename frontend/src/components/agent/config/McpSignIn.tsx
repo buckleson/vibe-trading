@@ -63,7 +63,7 @@ export function useMcpSignIn(connector: SignInTarget, onSignedIn: () => void) {
         setError(
           mcpErrorMessage(
             cause,
-            'OpenAlgo lost track of this sign-in. Press Sign in to start again.'
+            'HyperTrade lost track of this sign-in. Press Sign in to start again.'
           )
         )
         return null
@@ -91,7 +91,7 @@ export function useMcpSignIn(connector: SignInTarget, onSignedIn: () => void) {
     },
     onSuccess: (started) => {
       if (started.state !== 'waiting' || !started.authorization_url) {
-        setError('OpenAlgo did not get a sign-in page back, so nothing was opened. Try again.')
+        setError('HyperTrade did not get a sign-in page back, so nothing was opened. Try again.')
         if (started.flow_id) cancel.mutate(started.flow_id)
         return
       }
@@ -100,7 +100,7 @@ export function useMcpSignIn(connector: SignInTarget, onSignedIn: () => void) {
     },
     onError: (cause) => {
       setError(
-        mcpErrorMessage(cause, `OpenAlgo could not start signing in to ${title}. Try again.`)
+        mcpErrorMessage(cause, `HyperTrade could not start signing in to ${title}. Try again.`)
       )
       void refreshList()
     },
@@ -116,7 +116,7 @@ export function useMcpSignIn(connector: SignInTarget, onSignedIn: () => void) {
       void refreshList()
     },
     onError: (cause) =>
-      setError(mcpErrorMessage(cause, `OpenAlgo could not sign out of ${title}. Try again.`)),
+      setError(mcpErrorMessage(cause, `HyperTrade could not sign out of ${title}. Try again.`)),
   })
 
   return { flow, error, start, cancel, signOut }
@@ -136,8 +136,8 @@ function Waiting({
   return (
     <div className="space-y-2 rounded-md border border-border bg-muted/40 p-3">
       <p className="text-sm">
-        {title}'s sign-in page opened in a new tab. Sign in there, allow OpenAlgo, then press
-        Connect on OpenAlgo's last check; this page notices on its own.
+        {title}'s sign-in page opened in a new tab. Sign in there, allow HyperTrade, then press
+        Connect on HyperTrade's last check; this page notices on its own.
         {flow.authorization_url ? (
           <>
             {' '}
@@ -213,7 +213,7 @@ export function McpSignInSection({
       <div className="flex flex-wrap items-center gap-2">
         <p className="min-w-0 flex-1 text-sm">
           {state === 'expired'
-            ? 'OpenAlgo lost access. Reconnect to continue.'
+            ? 'HyperTrade lost access. Reconnect to continue.'
             : `Sign-in required. ${connector.title}'s sign-in page opens in a new tab.`}
         </p>
         <Button type="button" size="sm" disabled={busy} onClick={() => signIn.start.mutate()}>
@@ -226,7 +226,7 @@ export function McpSignInSection({
     return (
       <div className="flex flex-wrap items-center gap-2">
         <p className="min-w-0 flex-1 text-xs text-muted-foreground">
-          Signed in. OpenAlgo keeps the sign-in encrypted on this server and renews it on its own.
+          Signed in. HyperTrade keeps the sign-in encrypted on this server and renews it on its own.
         </p>
         <Button
           type="button"

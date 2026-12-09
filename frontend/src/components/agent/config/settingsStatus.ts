@@ -107,7 +107,7 @@ export function telegramStatus(listing: ChannelListing | undefined, failed: bool
   const paired = listing.channels.find((channel) => channel.kind === 'telegram')
   if (paired) return { tone: 'ready', text: `Paired · ${paired.label}` }
   if (!listing.telegram.running)
-    return { tone: 'attention', text: "Not paired · Start OpenAlgo's Telegram bot first" }
+    return { tone: 'attention', text: "Not paired · Start HyperTrade's Telegram bot first" }
   return { tone: null, text: 'Not paired' }
 }
 
@@ -120,7 +120,7 @@ export function whatsappStatus(listing: ChannelListing | undefined, failed: bool
   if (paired && yours) {
     return running
       ? { tone: 'ready', text: `On · ${paired.label}` }
-      : { tone: 'attention', text: "On · OpenAlgo's WhatsApp bot is stopped" }
+      : { tone: 'attention', text: "On · HyperTrade's WhatsApp bot is stopped" }
   }
   if (!linked) return { tone: null, text: 'Off · Link WhatsApp first' }
   if (!yours) return { tone: null, text: 'Off · Linked by another user' }

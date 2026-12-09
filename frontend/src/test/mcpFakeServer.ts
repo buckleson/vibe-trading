@@ -222,7 +222,7 @@ export class FakeMcpServer {
   changeSignIn(key: string, body: McpSignInChange): McpConnector {
     const row = this.find(key)
     if (row.source !== 'custom')
-      throw serverRefusal(409, `${row.title} signs in as OpenAlgo set it up.`)
+      throw serverRefusal(409, `${row.title} signs in as HyperTrade set it up.`)
     const oauth = body.auth_method === 'oauth'
     const names = body.headers
       ? Object.keys(body.headers)
@@ -242,7 +242,7 @@ export class FakeMcpServer {
 
   update(key: string, body: McpConnectorEdit): McpConnector {
     const row = this.find(key)
-    if (row.source !== 'custom') throw serverRefusal(409, 'That connector is part of OpenAlgo.')
+    if (row.source !== 'custom') throw serverRefusal(409, 'That connector is part of HyperTrade.')
     for (const [name, value] of Object.entries(body.headers)) {
       const saved = row.headers.some((header) => header.name.toLowerCase() === name.toLowerCase())
       if (value === true && !saved)
@@ -300,7 +300,7 @@ export class FakeMcpServer {
 
   remove(key: string): void {
     const row = this.find(key)
-    if (row.source !== 'custom') throw serverRefusal(409, 'That connector is part of OpenAlgo.')
+    if (row.source !== 'custom') throw serverRefusal(409, 'That connector is part of HyperTrade.')
     this.rows = this.rows.filter((item) => item.key !== key)
   }
 

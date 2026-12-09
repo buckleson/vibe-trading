@@ -118,7 +118,7 @@ export default function AlertsIndex() {
       <div>
         <h1 className="text-2xl font-bold">Alerts</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Choose where OpenAlgo tells you about your orders and your bots, and which events each
+          Choose where HyperTrade tells you about your orders and your bots, and which events each
           channel hears about. An order that fails on its own is never sent as an alert; a basket,
           split or options alert lists any of its orders that were rejected.
         </p>

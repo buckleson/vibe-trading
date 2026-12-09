@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@/test/test-utils'
 import { ConnectorLogo } from './ConnectorLogo'
 
 describe('ConnectorLogo', () => {
-  it("shows a module's own logo from OpenAlgo's route, square, named for the connector", () => {
+  it("shows a module's own logo from HyperTrade's route, square, named for the connector", () => {
     render(<ConnectorLogo connector={moduleConnector()} />)
 
     const logo = screen.getByRole('img', { name: 'Example Data end-of-day' })
@@ -20,7 +20,7 @@ describe('ConnectorLogo', () => {
     expect(container.innerHTML).toBe('')
   })
 
-  it("shows the icon a custom server sent from OpenAlgo's own icon route", () => {
+  it("shows the icon a custom server sent from HyperTrade's own icon route", () => {
     const connector = customConnector({
       server_info: {
         name: 'acme',

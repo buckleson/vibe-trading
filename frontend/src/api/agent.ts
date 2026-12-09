@@ -1493,7 +1493,7 @@ export async function createChatGptImportCode(): Promise<ChatGptImportCode> {
   const code = text(raw.code).trim()
   const expiresAt = unixSeconds(raw.expires_at)
   if (!code || expiresAt === null) {
-    throw new Error('OpenAlgo did not return an import code. Try again.')
+    throw new Error('HyperTrade did not return an import code. Try again.')
   }
   return { code, expires_at: expiresAt }
 }

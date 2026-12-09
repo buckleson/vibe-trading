@@ -23,7 +23,7 @@ export function ConnectorBadgeView({ badge }: { badge: ConnectorBadge }) {
 export function ReviewedBadge() {
   return (
     <span className="shrink-0 rounded border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">
-      Reviewed by OpenAlgo
+      Reviewed by HyperTrade
     </span>
   )
 }

@@ -1,6 +1,7 @@
 import { BookOpen, ChevronDown, Menu } from 'lucide-react'
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import { Link, useLocation } from 'react-router'
+import { Wordmark } from '@/components/brand/Wordmark'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -103,8 +104,9 @@ export function Navbar({ fluid = false }: NavbarProps = {}) {
                 className="flex items-center gap-2 px-2"
                 onClick={() => setMobileOpen(false)}
               >
-                <img src="/logo.png" alt="OpenAlgo" className="h-8 w-8" />
-                <span className="font-semibold">OpenAlgo</span>
+                <span className="font-semibold">
+                  <Wordmark />
+                </span>
               </Link>
 
               {/* Secondary nav items (not in bottom nav) */}
@@ -174,7 +176,7 @@ export function Navbar({ fluid = false }: NavbarProps = {}) {
                   )
                 })}
                 <a
-                  href="https://docs.openalgo.in"
+                  href="https://github.com/buckleson/vibe-trading"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm transition-colors min-h-[44px] touch-manipulation hover:bg-muted active:bg-muted"
@@ -190,8 +192,9 @@ export function Navbar({ fluid = false }: NavbarProps = {}) {
 
         {/* Logo */}
         <Link to="/dashboard" className="flex items-center gap-2 mr-6">
-          <img src="/logo.png" alt="OpenAlgo" className="h-8 w-8" />
-          <span className="hidden font-semibold sm:inline-block">OpenAlgo</span>
+          <span className="hidden font-semibold sm:inline-block">
+            <Wordmark />
+          </span>
         </Link>
 
         {/* Desktop Navigation: text tabs, the current page underlined on the

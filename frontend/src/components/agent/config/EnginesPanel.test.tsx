@@ -186,7 +186,7 @@ describe('EnginesPanel', () => {
     const codex = await row('Codex')
     expect(within(codex).getByText('Not installed')).toBeInTheDocument()
     expect(within(codex).getByText('npm install -g @openai/codex')).toBeInTheDocument()
-    expect(within(codex).getByText(/on the machine running OpenAlgo/)).toBeInTheDocument()
+    expect(within(codex).getByText(/on the machine running HyperTrade/)).toBeInTheDocument()
     expect(within(codex).queryByRole('button', { name: /Sign in/ })).not.toBeInTheDocument()
 
     const docs = within(codex).getByRole('link', { name: 'Codex install instructions' })
@@ -221,7 +221,7 @@ describe('EnginesPanel', () => {
       codexSnapshot({
         version: '0.140.0',
         needs_update: true,
-        reason: 'Update Codex on the machine running OpenAlgo: 0.140.0 is older than 0.146.0.',
+        reason: 'Update Codex on the machine running HyperTrade: 0.140.0 is older than 0.146.0.',
         models_note: 'Update Codex to see its models.',
       }),
     ])
@@ -246,9 +246,11 @@ describe('EnginesPanel', () => {
     const claude = await row('Claude Code')
     expect(within(claude).getByText('Not signed in')).toBeInTheDocument()
     expect(within(claude).getByText(command)).toBeInTheDocument()
-    expect(within(claude).getByText(/OpenAlgo never signs in to Claude Code for you/)).toBeVisible()
+    expect(
+      within(claude).getByText(/HyperTrade never signs in to Claude Code for you/)
+    ).toBeVisible()
     expect(within(claude).queryByRole('button', { name: /sign in/i })).not.toBeInTheDocument()
-    expect(screen.getByText(/OpenAlgo runs as the user/)).toHaveTextContent('openalgo')
+    expect(screen.getByText(/HyperTrade runs as the user/)).toHaveTextContent('openalgo')
 
     await user.click(within(claude).getByRole('button', { name: 'Copy command' }))
     expect(await navigator.clipboard.readText()).toBe(command)
@@ -427,7 +429,7 @@ describe('EnginesPanel', () => {
     expect(within(codex).getByText(/as Codex listed them for the account/i)).toBeVisible()
   })
 
-  it("shows OpenAlgo's list for Claude Code and says the account decides", async () => {
+  it("shows HyperTrade's list for Claude Code and says the account decides", async () => {
     served = listing([
       claudeSnapshot({
         models: {
@@ -450,7 +452,7 @@ describe('EnginesPanel', () => {
         .map((item) => item.textContent)
     ).toEqual(['Claude Opus 5.5', 'Claude Sonnet 5.5'])
     expect(within(claude).getByText(/your account may not offer every one/)).toHaveTextContent(
-      "OpenAlgo's list: Claude Code has no command that lists its models"
+      "HyperTrade's list: Claude Code has no command that lists its models"
     )
   })
 
@@ -508,7 +510,7 @@ describe('EnginesPanel', () => {
 
   it('says why an engine cannot be confined, offers the test again and no Enable', async () => {
     const reason =
-      'Claude Code used one of its own tools, which OpenAlgo does not allow. It has been switched off'
+      'Claude Code used one of its own tools, which HyperTrade does not allow. It has been switched off'
     served = listing([
       claudeSnapshot({ confinement: 'cannot_confine', confinement_reason: reason }),
     ])
@@ -518,7 +520,7 @@ describe('EnginesPanel', () => {
     expect(within(claude).getByText('Kept off for chats')).toBeInTheDocument()
     expect(
       within(claude).getByText(
-        "OpenAlgo cannot yet keep Claude Code's own file and shell tools switched off, so it cannot be turned on for chats."
+        "HyperTrade cannot yet keep Claude Code's own file and shell tools switched off, so it cannot be turned on for chats."
       )
     ).toBeVisible()
     expect(within(claude).getByText(reason)).toBeVisible()
@@ -680,7 +682,7 @@ describe('EnginesPanel', () => {
     )
     const { container } = renderPanel()
 
-    expect(await screen.findByText('OpenAlgo could not list the engines.')).toBeInTheDocument()
+    expect(await screen.findByText('HyperTrade could not list the engines.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
     expect(container.textContent).not.toMatch(/404|status code/)
   })
@@ -950,7 +952,7 @@ describe('EnginesPanel chats', () => {
 
   it.each([
     'Claude Code changed since its safety test. Run Test again',
-    'Claude Code is signed out on the machine running OpenAlgo. Sign in to it as Agent settings shows, then choose Check again.',
+    'Claude Code is signed out on the machine running HyperTrade. Sign in to it as Agent settings shows, then choose Check again.',
   ])("shows the server's refusal when a ready engine cannot be turned on: %s", async (refusal) => {
     served = listing([claudeSnapshot({ confinement: 'confined' })])
     api.setEngineEnabled.mockRejectedValue(serverRefusal(refusal))
@@ -1027,7 +1029,7 @@ describe('EnginesPanel chats', () => {
       {
         available: false,
         unavailable_reason:
-          "Engines do not run inside OpenAlgo's Docker image. Install OpenAlgo directly on the machine to use them.",
+          "Engines do not run inside HyperTrade's Docker image. Install HyperTrade directly on the machine to use them.",
       },
     ],
     ['not installed', { installed: false, path: null, candidates: [], version: null }],

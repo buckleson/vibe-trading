@@ -322,12 +322,12 @@ describe('Broker Configuration', () => {
     expect(await screen.findByText(/Automatic: your Host Server URL\./)).toBeInTheDocument()
   })
 
-  it('says forgetting removes the keys from OpenAlgo', async () => {
+  it('says forgetting removes the keys from HyperTrade', async () => {
     serve()
     renderPage('fyers')
     fireEvent.click(await screen.findByRole('button', { name: 'Forget this broker' }))
     expect(
-      await screen.findByText(/This removes the saved Fyers keys from OpenAlgo\./)
+      await screen.findByText(/This removes the saved Fyers keys from HyperTrade\./)
     ).toBeInTheDocument()
   })
 

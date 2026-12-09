@@ -197,7 +197,7 @@ describe('ModelPicker providers', () => {
       </QueryClientProvider>
     )
     const signedOut =
-      'Claude Code is signed out on the machine running OpenAlgo. Sign in to it as Agent settings shows, then choose Check again.'
+      'Claude Code is signed out on the machine running HyperTrade. Sign in to it as Agent settings shows, then choose Check again.'
 
     const trigger = await screen.findByRole('button', { name: /^Model Claude Code/ })
     await waitFor(() => expect(trigger).toHaveAttribute('title', signedOut))

@@ -84,7 +84,7 @@ vi.mock('@/api/agent', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/agent')>()),
   listBots: async () => ({
     bots: [OPTIONS_DESK, ...shelf.bots],
-    builtin: { id: null, name: 'OpenAlgo' },
+    builtin: { id: null, name: 'HyperTrade' },
     toolkits: [],
   }),
   listConversations: async (params?: ListConversationsParams) => {
@@ -146,7 +146,7 @@ describe('ConversationSidebar bots', () => {
     const user = userEvent.setup()
     renderSidebar()
 
-    const builtin = await screen.findByRole('button', { name: 'OpenAlgo' })
+    const builtin = await screen.findByRole('button', { name: 'HyperTrade' })
     const desk = screen.getByRole('button', { name: 'Options desk' })
     expect(builtin.compareDocumentPosition(desk) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(builtin).toHaveAttribute('aria-expanded', 'true')
@@ -192,7 +192,7 @@ describe('ConversationSidebar bots', () => {
     await user.click(await screen.findByRole('button', { name: 'New chat with Options desk' }))
     expect(handlers.onNewChat).toHaveBeenLastCalledWith(OPTIONS_DESK.id)
 
-    await user.click(screen.getByRole('button', { name: 'New chat with OpenAlgo' }))
+    await user.click(screen.getByRole('button', { name: 'New chat with HyperTrade' }))
     expect(handlers.onNewChat).toHaveBeenLastCalledWith(null)
 
     await user.click(screen.getByRole('button', { name: 'Actions for Options desk' }))
@@ -202,7 +202,7 @@ describe('ConversationSidebar bots', () => {
     await user.click(screen.getByRole('button', { name: 'New bot' }))
     expect(handlers.onEditBot).toHaveBeenLastCalledWith(null)
 
-    expect(screen.queryByRole('button', { name: 'Actions for OpenAlgo' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Actions for HyperTrade' })).toBeNull()
   })
 
   it("opens a bot's actions from its row with a right-click, and asks to delete it", async () => {
@@ -225,8 +225,8 @@ describe('ConversationSidebar bots', () => {
     await user.click(within(menu).getByRole('menuitem', { name: 'Delete' }))
     expect(onDeleteBot).toHaveBeenCalledWith(OPTIONS_DESK)
 
-    const builtin = screen.getByRole('region', { name: 'OpenAlgo' })
-    await user.click(within(builtin).getByRole('button', { name: 'Actions for OpenAlgo' }))
+    const builtin = screen.getByRole('region', { name: 'HyperTrade' })
+    await user.click(within(builtin).getByRole('button', { name: 'Actions for HyperTrade' }))
     expect(
       within(await screen.findByRole('menu'))
         .getAllByRole('menuitem')
@@ -239,7 +239,7 @@ describe('ConversationSidebar bots', () => {
 
     const desk = await screen.findByRole('button', { name: 'Options desk' })
     expect(desk.querySelector('[data-mascot-shape]')).toHaveAttribute('data-mascot-shape', 'star')
-    const builtin = screen.getByRole('button', { name: 'OpenAlgo' })
+    const builtin = screen.getByRole('button', { name: 'HyperTrade' })
     expect(builtin.querySelector('[data-mascot-shape]')).toHaveAttribute(
       'data-mascot-shape',
       'candle'
@@ -262,10 +262,10 @@ describe('ConversationSidebar bots', () => {
         shape: 'star',
       })
     )
-    await user.click(screen.getByRole('button', { name: 'Actions for OpenAlgo' }))
+    await user.click(screen.getByRole('button', { name: 'Actions for HyperTrade' }))
     await user.click(screen.getByRole('menuitem', { name: 'Journal' }))
     expect(onOpenJournal).toHaveBeenLastCalledWith(
-      expect.objectContaining({ id: null, name: 'OpenAlgo' })
+      expect.objectContaining({ id: null, name: 'HyperTrade' })
     )
     await user.click(screen.getByRole('button', { name: 'Actions for Options desk' }))
     await user.click(screen.getByRole('menuitem', { name: 'Memory' }))
@@ -282,10 +282,10 @@ describe('ConversationSidebar bots', () => {
     expect(onExportBot).toHaveBeenLastCalledWith(
       expect.objectContaining({ id: OPTIONS_DESK.id, name: 'Options desk' })
     )
-    await user.click(screen.getByRole('button', { name: 'Actions for OpenAlgo' }))
+    await user.click(screen.getByRole('button', { name: 'Actions for HyperTrade' }))
     await user.click(screen.getByRole('menuitem', { name: 'Export' }))
     expect(onExportBot).toHaveBeenLastCalledWith(
-      expect.objectContaining({ id: null, name: 'OpenAlgo' })
+      expect.objectContaining({ id: null, name: 'HyperTrade' })
     )
   })
 

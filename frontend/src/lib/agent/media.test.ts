@@ -92,7 +92,7 @@ describe('the server a picture loads from', () => {
     return import('./media')
   }
 
-  it("is the page's own server when the page comes from OpenAlgo", async () => {
+  it("is the page's own server when the page comes from HyperTrade", async () => {
     const media = await served('')
     const [one] = media.readMedia([item()])
     expect(one.url).toBe(`/agent/api/media/7/${ID}`)
