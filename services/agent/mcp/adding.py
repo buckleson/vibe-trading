@@ -222,7 +222,7 @@ def _draft(body: Mapping[str, Any], method: str) -> store.CustomDraft:
 def _method(body: Mapping[str, Any]) -> str:
     method = body.get("auth_method")
     if method not in store.AUTH_METHODS:
-        raise StoreError("Choose how OpenAlgo signs in: oauth, header or none.")
+        raise StoreError("Choose how HyperTrade signs in: oauth, header or none.")
     return str(method)
 
 
@@ -270,7 +270,7 @@ def add(body: Mapping[str, Any]) -> store.ConnectorRow:
         found, meta = look(draft.url)
         if found["detected"] != store.AUTH_OAUTH or meta is None:
             raise StoreError(
-                "This server did not ask for a sign-in OpenAlgo can start, so it cannot be "
+                "This server did not ask for a sign-in HyperTrade can start, so it cannot be "
                 "saved to sign in later. Choose another sign-in method.",
                 409,
             )
@@ -289,7 +289,7 @@ def add(body: Mapping[str, Any]) -> store.ConnectorRow:
         except (StoreUnavailable, TimeoutError):
             store.delete_custom(draft.key)
             raise StoreError(
-                "OpenAlgo could not save the connector just now. Try again.", 503
+                "HyperTrade could not save the connector just now. Try again.", 503
             ) from None
         registry.invalidate()
         row = store.get_row(draft.key)

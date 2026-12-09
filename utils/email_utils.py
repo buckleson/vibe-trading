@@ -35,7 +35,7 @@ MAIL_SERVER_UNREACHABLE_MESSAGE = (
 #: An SMTP host entered as an IP address is the cause an operator can check for
 #: themselves, because a certificate names the server, never its address.
 CERTIFICATE_UNVERIFIED_MESSAGE = (
-    "The mail server's security certificate could not be verified, so OpenAlgo did "
+    "The mail server's security certificate could not be verified, so HyperTrade did "
     "not connect. Enter the SMTP host by its name, for example smtp.gmail.com, not "
     "by an IP address. If it is your own mail server, it needs a certificate from a "
     "recognised authority."
@@ -48,7 +48,7 @@ CERTIFICATE_UNVERIFIED_MESSAGE = (
 GMAIL_RELAY_DENIED_MESSAGE = (
     "Google refused to relay this email. In the Google Admin console, open the "
     "SMTP relay settings for Gmail and allow the public IP address of your "
-    "OpenAlgo server. Or use smtp.gmail.com on port 587 with an app password "
+    "HyperTrade server. Or use smtp.gmail.com on port 587 with an app password "
     "instead."
 )
 
@@ -105,7 +105,7 @@ class EmailSendError(Exception):
     pass
 
 
-def send_test_email(recipient_email, sender_name="OpenAlgo Admin"):
+def send_test_email(recipient_email, sender_name="HyperTrade Admin"):
     """
     Send a test email to verify SMTP configuration.
 
@@ -141,7 +141,7 @@ def send_test_email(recipient_email, sender_name="OpenAlgo Admin"):
             }
 
         # Create test email content
-        subject = "OpenAlgo - SMTP Test Successful"
+        subject = "HyperTrade - SMTP Test Successful"
 
         # Create modern minimalistic HTML email
         html_content = f"""
@@ -211,7 +211,7 @@ def send_test_email(recipient_email, sender_name="OpenAlgo Admin"):
                                 {datetime.now().strftime("%B %d, %Y at %H:%M UTC")}
                             </p>
                             <p style="margin: 16px 0 0 0; font-size: 12px; color: #3f3f46;">
-                                Sent by <span style="color: #a1a1aa;">OpenAlgo</span>
+                                Sent by <span style="color: #a1a1aa;">HyperTrade</span>
                             </p>
                         </td>
                     </tr>
@@ -227,7 +227,7 @@ def send_test_email(recipient_email, sender_name="OpenAlgo Admin"):
         text_content = f"""
 SMTP Configuration Test - Success
 
-Your OpenAlgo SMTP configuration is working correctly.
+Your HyperTrade SMTP configuration is working correctly.
 
 Server: {smtp_settings["smtp_server"]}:{smtp_settings["smtp_port"]}
 Security: {"TLS/SSL Enabled" if smtp_settings.get("smtp_use_tls") else "No Encryption"}
@@ -236,7 +236,7 @@ Sent to: {recipient_email}
 Date: {datetime.now().strftime("%B %d, %Y at %H:%M UTC")}
 
 --
-Sent by OpenAlgo
+Sent by HyperTrade
         """
 
         # Send the email
@@ -280,7 +280,7 @@ def send_password_reset_email(recipient_email, reset_link, user_name="User"):
         if not smtp_settings:
             return {"success": False, "message": "SMTP not configured"}
 
-        subject = "Reset your OpenAlgo password"
+        subject = "Reset your HyperTrade password"
 
         html_content = f"""
 <!DOCTYPE html>
@@ -361,7 +361,7 @@ def send_password_reset_email(recipient_email, reset_link, user_name="User"):
                                 Didn't request this? You can safely ignore this email.
                             </p>
                             <p style="margin: 16px 0 0 0; font-size: 12px; color: #3f3f46;">
-                                Sent by <span style="color: #a1a1aa;">OpenAlgo</span>
+                                Sent by <span style="color: #a1a1aa;">HyperTrade</span>
                             </p>
                         </td>
                     </tr>
@@ -378,7 +378,7 @@ Reset your password
 
 Hi {user_name},
 
-We received a request to reset your OpenAlgo password. Click the link below to set a new password:
+We received a request to reset your HyperTrade password. Click the link below to set a new password:
 
 {reset_link}
 
@@ -387,7 +387,7 @@ This link expires in 1 hour. Never share this link with anyone.
 If you didn't request this, you can safely ignore this email.
 
 --
-Sent by OpenAlgo
+Sent by HyperTrade
         """
 
         return send_email(

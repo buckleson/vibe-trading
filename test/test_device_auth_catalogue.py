@@ -180,8 +180,8 @@ def test_first_party_clients():
     assert set(clients.FIRST_PARTY_CLIENTS) == {"openalgo-mobile", "openalgo-tv"}
     mobile = clients.get_client("openalgo-mobile")
     tv = clients.get_client("openalgo-tv")
-    assert mobile.display_name == "OpenAlgo Mobile"
-    assert tv.display_name == "OpenAlgo TV"
+    assert mobile.display_name == "HyperTrade Mobile"
+    assert tv.display_name == "HyperTrade TV"
     assert mobile.default_scopes == ("read:market", "read:account", "write:orders", "read:charts")
     assert tv.default_scopes == ("read:market", "read:account", "read:charts")
     assert clients.get_client("openalgo-desktop") is None
@@ -197,14 +197,14 @@ def test_first_party_clients():
         ("Sam's TV-1_a.b", "Sam's TV-1_a.b"),
         ("A" * 60, "A" * 40),
         # Cyrillic "і" looks like a Latin "i".
-        ("Pіxel 8", "OpenAlgo Mobile"),
-        ("Pixel \U0001f600", "OpenAlgo Mobile"),
-        ("Pixel\x008", "OpenAlgo Mobile"),
-        ("Pixel\x1b[31m", "OpenAlgo Mobile"),
-        ("Pixel<script>", "OpenAlgo Mobile"),
-        ("     ", "OpenAlgo Mobile"),
-        ("", "OpenAlgo Mobile"),
-        (None, "OpenAlgo Mobile"),
+        ("Pіxel 8", "HyperTrade Mobile"),
+        ("Pixel \U0001f600", "HyperTrade Mobile"),
+        ("Pixel\x008", "HyperTrade Mobile"),
+        ("Pixel\x1b[31m", "HyperTrade Mobile"),
+        ("Pixel<script>", "HyperTrade Mobile"),
+        ("     ", "HyperTrade Mobile"),
+        ("", "HyperTrade Mobile"),
+        (None, "HyperTrade Mobile"),
     ],
 )
 def test_clean_device_name(raw, expected):

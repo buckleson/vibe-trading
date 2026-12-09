@@ -1052,7 +1052,7 @@ class McpClient:
         if breaker["open"]:
             return (
                 "unavailable",
-                f"{self.spec.title} has not been answering, so OpenAlgo is not calling it for "
+                f"{self.spec.title} has not been answering, so HyperTrade is not calling it for "
                 f"about {int(breaker['retry_after_s']) + 1} seconds. {self._side()}",
             )
         if outage:
@@ -1251,7 +1251,7 @@ class McpClient:
                     type(exc).__name__,
                 )
                 raise McpBusy(
-                    f"OpenAlgo could not read the saved key for {self.spec.title}. Nothing was "
+                    f"HyperTrade could not read the saved key for {self.spec.title}. Nothing was "
                     "sent; try again in a moment.",
                     server=self.spec.key,
                     detail="header values unreadable",
@@ -1499,7 +1499,7 @@ class McpClient:
         if 300 <= reply.status < 400:
             raise McpProtocolError(
                 f"{self.spec.title} tried to send this platform to a different address, which "
-                f"OpenAlgo never follows. {self._side()} Try again later.",
+                f"HyperTrade never follows. {self._side()} Try again later.",
                 server=self.spec.key,
                 detail=f"HTTP {reply.status} redirect not followed",
                 status=reply.status,
@@ -1597,7 +1597,7 @@ class McpClient:
     def _unanswered(self, detail: str) -> McpUnanswered:
         return McpUnanswered(
             f"{self.spec.title} took the request and did not answer within "
-            f"{int(self.spec.call_deadline_s)} seconds. It may still be running it, so OpenAlgo "
+            f"{int(self.spec.call_deadline_s)} seconds. It may still be running it, so HyperTrade "
             "did not send it again.",
             server=self.spec.key,
             detail=detail,
@@ -1606,7 +1606,7 @@ class McpClient:
     def _lost(self, detail: str) -> McpUnreachable:
         return McpUnreachable(
             f"{self.spec.title} failed after it received the request, so it may have run it "
-            f"anyway. OpenAlgo did not send it again. {self._side()}",
+            f"anyway. HyperTrade did not send it again. {self._side()}",
             server=self.spec.key,
             detail=detail,
             may_have_run=True,
@@ -1692,7 +1692,7 @@ def _stored_headers(spec: McpServerSpec) -> HeadersFn:
 def _sign_in_needed(spec: McpServerSpec, *, expired: bool = False) -> McpSignInNeeded:
     if expired:
         message = (
-            f"OpenAlgo lost access to {spec.title}: its sign-in stopped working, so nothing "
+            f"HyperTrade lost access to {spec.title}: its sign-in stopped working, so nothing "
             f"was sent. Reconnect {spec.title} on its page in Agent settings, Connectors."
         )
     else:
@@ -1724,7 +1724,7 @@ def _oauth_sign_in(spec: McpServerSpec) -> SignIn:
                 "Could not read the sign-in of MCP connector %s: %s", spec.key, type(exc).__name__
             )
             raise McpBusy(
-                f"OpenAlgo could not read the saved sign-in for {spec.title}. Nothing was sent; "
+                f"HyperTrade could not read the saved sign-in for {spec.title}. Nothing was sent; "
                 "try again in a moment.",
                 server=spec.key,
                 detail="sign-in unreadable",

@@ -289,26 +289,26 @@ def _ready_argv(spec: EngineSpec, *, signing_in: bool) -> tuple[str, ...]:
     if state is None:
         raise SignInRefused(
             "not_checked",
-            f"OpenAlgo has not checked {title} yet. Choose Check again, then try once more.",
+            f"HyperTrade has not checked {title} yet. Choose Check again, then try once more.",
         )
     if not state.available:
         raise SignInRefused("unavailable", state.reason or discovery.DOCKER_REASON)
     if state.installed is not True or not state.argv:
         if state.installed is False:
             sentence = (
-                f"{title} is not installed on the machine running OpenAlgo. Install it, "
+                f"{title} is not installed on the machine running HyperTrade. Install it, "
                 "choose Check again, then try once more."
             )
         else:
             sentence = state.reason or (
-                f"OpenAlgo could not check {title}. Choose Check again, then try once more."
+                f"HyperTrade could not check {title}. Choose Check again, then try once more."
             )
         raise SignInRefused("not_installed", sentence)
     if signing_in and state.outdated:
         raise SignInRefused(
             "outdated",
-            f"{title} {state.version} is older than {spec.min_version}, the version OpenAlgo "
-            f"needs. Update {title} on the machine running OpenAlgo, then try again.",
+            f"{title} {state.version} is older than {spec.min_version}, the version HyperTrade "
+            f"needs. Update {title} on the machine running HyperTrade, then try again.",
         )
     return tuple(state.argv)
 
@@ -323,7 +323,7 @@ def _check_room_locked(spec: EngineSpec) -> None:
         if previous is not None and previous.done.is_set() and previous.child_running():
             raise SignInRefused(
                 "busy",
-                f"{title}'s previous sign-in is still stopping on the machine running OpenAlgo. "
+                f"{title}'s previous sign-in is still stopping on the machine running HyperTrade. "
                 "Try again in a moment.",
             )
     running = sum(op.busy() for op in (*_sign_ins.values(), *_sign_outs.values()))
@@ -341,7 +341,7 @@ def _launch(op: _Op, body: Callable[[_Op], None]) -> None:
         thread.start()
     except RuntimeError:
         logger.exception(f"Could not start the {op.spec.title} {op.operation} thread")
-        _fail(op, f"OpenAlgo could not start {op.spec.title}'s {_verb(op)}. Try again.")
+        _fail(op, f"HyperTrade could not start {op.spec.title}'s {_verb(op)}. Try again.")
         op.shown.set()
         op.done.set()
 
@@ -375,7 +375,7 @@ def start(
     if not spec.sign_in.started_by_openalgo:
         raise SignInRefused(
             "not_supported",
-            f"{spec.title} is signed in only in a terminal on the machine running OpenAlgo. "
+            f"{spec.title} is signed in only in a terminal on the machine running HyperTrade. "
             "Run the sign-in command shown for it there.",
             status_code=400,
         )
@@ -408,7 +408,7 @@ def start(
     if op is None:
         raise SignInRefused(
             "busy",
-            f"{spec.title}'s previous sign-in is still stopping on the machine running OpenAlgo. "
+            f"{spec.title}'s previous sign-in is still stopping on the machine running HyperTrade. "
             "Try again in a moment.",
         )
     logger.info(f"Starting {spec.title}'s own sign-in")
@@ -471,8 +471,8 @@ def sign_out(
     if not spec.sign_in.started_by_openalgo or not spec.sign_in.logout_args:
         raise SignInRefused(
             "not_supported",
-            f"OpenAlgo cannot sign {title} out. Sign out in a terminal on the machine "
-            "running OpenAlgo.",
+            f"HyperTrade cannot sign {title} out. Sign out in a terminal on the machine "
+            "running HyperTrade.",
             status_code=400,
         )
     paths = dict(cli_paths) if cli_paths is not None else _saved_paths()
@@ -619,7 +619,7 @@ def _spawn(op: _Op, args: tuple[str, ...], purpose: str, cwd: Path, tmp: Path) -
     except PermissionError:
         _fail(
             op,
-            f"OpenAlgo is not allowed to run {spec.title}. Check that program's permissions, "
+            f"HyperTrade is not allowed to run {spec.title}. Check that program's permissions, "
             "then try again.",
         )
         return None
@@ -627,8 +627,8 @@ def _spawn(op: _Op, args: tuple[str, ...], purpose: str, cwd: Path, tmp: Path) -
         logger.exception(f"Could not start {spec.title}'s {_verb(op)}")
         _fail(
             op,
-            f"OpenAlgo could not start {spec.title}. Check that it starts in a terminal on "
-            "the machine running OpenAlgo, then try again.",
+            f"HyperTrade could not start {spec.title}. Check that it starts in a terminal on "
+            "the machine running HyperTrade, then try again.",
         )
         return None
     with _lock:
@@ -691,7 +691,7 @@ def _stop(proc: Any, outcome: str) -> str:
 
 def _could_not_stop(spec: EngineSpec, what: str) -> str:
     return (
-        f"OpenAlgo could not stop {spec.title}'s {what} on the machine running OpenAlgo. "
+        f"HyperTrade could not stop {spec.title}'s {what} on the machine running HyperTrade. "
         "Stop it there, then try again."
     )
 
@@ -705,18 +705,18 @@ def _sign_in_outcome(spec: EngineSpec, outcome: str) -> tuple[str, str]:
     if outcome == "no_prompt":
         return "failed", (
             f"{title} did not show a sign-in code within {int(PROMPT_TIMEOUT_S)} seconds. Check "
-            f"that the machine running OpenAlgo can reach {account}, update {title}, then try "
+            f"that the machine running HyperTrade can reach {account}, update {title}, then try "
             "again."
         )
     if outcome == "refused":
         return "failed", (
-            f"{title} showed a sign-in page that is not one of {account}'s own, so OpenAlgo did "
-            f"not show it. Update {title} on the machine running OpenAlgo, then try again."
+            f"{title} showed a sign-in page that is not one of {account}'s own, so HyperTrade did "
+            f"not show it. Update {title} on the machine running HyperTrade, then try again."
         )
     if outcome == "overflow":
         return "failed", (
             f"{title} answered its sign-in with more output than expected. Update {title} on "
-            "the machine running OpenAlgo, then try again."
+            "the machine running HyperTrade, then try again."
         )
     return "failed", _could_not_stop(spec, "sign-in")
 
@@ -731,7 +731,7 @@ def _login_failure(spec: EngineSpec, output: str) -> str:
         except Exception:
             logger.exception(f"Reading {spec.title}'s sign-in failure failed")
     return (
-        f"{spec.title}'s sign-in did not finish. Check that the machine running OpenAlgo can "
+        f"{spec.title}'s sign-in did not finish. Check that the machine running HyperTrade can "
         f"reach {_account(spec)}, then try again."
     )
 
@@ -799,7 +799,7 @@ def _run_sign_out(op: _Op) -> None:
         _end_sign_out(
             op,
             False,
-            f"OpenAlgo could not confirm {title}'s sign-in, so it did not sign it out. Choose "
+            f"HyperTrade could not confirm {title}'s sign-in, so it did not sign it out. Choose "
             "Check again, then try once more.",
         )
         return
@@ -830,7 +830,7 @@ def _run_sign_out(op: _Op) -> None:
         _end_sign_out(
             op,
             False,
-            f"{title} could not remove its sign-in on the machine running OpenAlgo. Check "
+            f"{title} could not remove its sign-in on the machine running HyperTrade. Check "
             f"{title} there, then try again.",
             True,
         )
@@ -843,14 +843,14 @@ def _run_sign_out(op: _Op) -> None:
             op,
             False,
             f"{title} still reports a sign-in after signing out. Update {title} on the machine "
-            "running OpenAlgo, then try again.",
+            "running HyperTrade, then try again.",
             True,
         )
     else:
         _end_sign_out(
             op,
             False,
-            f"{title} ran its sign-out, but OpenAlgo could not confirm it. Choose Check again.",
+            f"{title} ran its sign-out, but HyperTrade could not confirm it. Choose Check again.",
         )
 
 

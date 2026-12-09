@@ -34,11 +34,11 @@ class DeviceClient:
 FIRST_PARTY_CLIENTS: dict[str, DeviceClient] = {
     "openalgo-mobile": DeviceClient(
         "openalgo-mobile",
-        "OpenAlgo Mobile",
+        "HyperTrade Mobile",
         (READ_MARKET, READ_ACCOUNT, WRITE_ORDERS, READ_CHARTS),
     ),
     "openalgo-tv": DeviceClient(
-        "openalgo-tv", "OpenAlgo TV", (READ_MARKET, READ_ACCOUNT, READ_CHARTS)
+        "openalgo-tv", "HyperTrade TV", (READ_MARKET, READ_ACCOUNT, READ_CHARTS)
     ),
 }
 

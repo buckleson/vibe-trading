@@ -43,7 +43,7 @@ def login_failure(output: str) -> str:
     if _OLD_LOGIN.search(output):
         return (
             "This copy of Codex is too old to sign in with a code. Update Codex on the machine "
-            "running OpenAlgo, then try again."
+            "running HyperTrade, then try again."
         )
     if _DEVICE_REFUSED.search(output):
         return (

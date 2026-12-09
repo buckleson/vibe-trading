@@ -36,8 +36,8 @@ METHOD_NOT_FOUND = -32601
 INVALID_PARAMS = -32602
 INTERNAL_ERROR = -32603
 
-TOOLS_GONE = "OpenAlgo's tools are no longer available for this reply."
-CALL_GONE = "OpenAlgo has closed the tools of this reply, so the call did not run."
+TOOLS_GONE = "HyperTrade's tools are no longer available for this reply."
+CALL_GONE = "HyperTrade has closed the tools of this reply, so the call did not run."
 
 _HEADER = struct.Struct(">I")
 

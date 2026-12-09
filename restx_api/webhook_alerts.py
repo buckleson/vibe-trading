@@ -49,7 +49,7 @@ def build_namespace(channel_name: str) -> Namespace:
     notify_model = api.model(
         f"{channel.label}Notification",
         {
-            "apikey": fields.String(required=True, description="OpenAlgo API key"),
+            "apikey": fields.String(required=True, description="HyperTrade API key"),
             "message": fields.String(
                 required=True,
                 description=f"Text to post, at most {channel.max_length} characters.",

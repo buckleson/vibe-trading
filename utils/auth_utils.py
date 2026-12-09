@@ -795,7 +795,7 @@ def _commit_refusal(username, broker):
         if revoked is not None and revoked >= started:
             return (
                 "signed_out",
-                "Your OpenAlgo sign-in ended while this broker login was in progress. "
+                "Your HyperTrade sign-in ended while this broker login was in progress. "
                 "Sign in and log in to the broker again.",
             )
     if session.get("user"):
@@ -806,7 +806,7 @@ def _commit_refusal(username, broker):
         if sign_in_revoked():
             return (
                 "signed_out",
-                "Your OpenAlgo sign-in ended while this broker login was in progress. "
+                "Your HyperTrade sign-in ended while this broker login was in progress. "
                 "Sign in and log in to the broker again.",
             )
     refusal = refusal_for_login(broker, username)

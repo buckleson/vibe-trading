@@ -103,19 +103,19 @@ BUSY = "A reply is still running in this conversation"
 SLOTS_FULL = "Two engine replies are already running. Try again when one finishes."
 TURN_TOO_LONG = "This reply ran past 15 minutes and was stopped."
 PAGE_STALLED = (
-    "The page stopped reading this reply, so OpenAlgo stopped it. Send your message again."
+    "The page stopped reading this reply, so HyperTrade stopped it. Send your message again."
 )
 
 
 def breach_sentence(title: str) -> str:
     return (
-        f"{title} used one of its own tools, which OpenAlgo does not allow. "
+        f"{title} used one of its own tools, which HyperTrade does not allow. "
         "It has been switched off."
     )
 
 
 def kept_off_sentence(title: str) -> str:
-    return f"{title} used one of its own tools, so OpenAlgo keeps it switched off for chats."
+    return f"{title} used one of its own tools, so HyperTrade keeps it switched off for chats."
 
 
 class TurnRefused(Exception):
@@ -273,20 +273,20 @@ def _program(spec: EngineSpec) -> tuple[str, ...]:
     title = spec.title
     if state is None:
         raise EngineUnavailable(
-            f"OpenAlgo has not checked {title} yet. Choose Check again in Agent settings, "
+            f"HyperTrade has not checked {title} yet. Choose Check again in Agent settings, "
             "then try once more."
         )
     if not state.available:
         raise EngineUnavailable(state.reason or discovery.DOCKER_REASON)
     if state.installed is not True or not state.argv:
         raise EngineUnavailable(
-            f"{title} is not installed on the machine running OpenAlgo. Install it, choose "
+            f"{title} is not installed on the machine running HyperTrade. Install it, choose "
             "Check again in Agent settings, then try once more."
         )
     if state.outdated:
         raise EngineUnavailable(
-            f"{title} {state.version} is older than {spec.min_version}, the version OpenAlgo "
-            f"needs. Update {title} on the machine running OpenAlgo, then try again."
+            f"{title} {state.version} is older than {spec.min_version}, the version HyperTrade "
+            f"needs. Update {title} on the machine running HyperTrade, then try again."
         )
     return tuple(state.argv)
 
@@ -298,7 +298,7 @@ def unavailable_sentence(spec: EngineSpec) -> str | None:
     Sign-in is not part of it: the turn itself reports a signed-out CLI.
     """
     if spec.protocol not in PROTOCOLS:
-        return f"OpenAlgo cannot run {spec.title} replies yet."
+        return f"HyperTrade cannot run {spec.title} replies yet."
     try:
         _program(spec)
     except EngineUnavailable as exc:
@@ -338,7 +338,7 @@ def claim_turn(
     spec = get_spec(request.engine_kind)
     factory = PROTOCOLS.get(spec.protocol)
     if factory is None:
-        raise EngineUnavailable(f"OpenAlgo cannot run {spec.title} replies yet.")
+        raise EngineUnavailable(f"HyperTrade cannot run {spec.title} replies yet.")
     program = _program(spec)
     run = EngineRun(
         spec,
@@ -717,7 +717,7 @@ class EngineRun:
         )
 
     def _failed_sentence(self) -> str:
-        return f"{self.spec.title}'s reply failed in OpenAlgo. Try again."
+        return f"{self.spec.title}'s reply failed in HyperTrade. Try again."
 
     def _failed(self) -> list[Frame]:
         return [
@@ -825,7 +825,7 @@ class EngineRun:
             self._end(
                 [
                     Error(
-                        message=f"OpenAlgo could not open the web guard {self.spec.title} "
+                        message=f"HyperTrade could not open the web guard {self.spec.title} "
                         "searches through. Try again, or turn web search off for this chat.",
                         kind=ErrorKind.INTERNAL,
                     ),
@@ -842,8 +842,8 @@ class EngineRun:
         self._end(
             [
                 Error(
-                    message=f"OpenAlgo could not prepare a private folder for {title}. "
-                    "Check the disk on the machine running OpenAlgo, then try again.",
+                    message=f"HyperTrade could not prepare a private folder for {title}. "
+                    "Check the disk on the machine running HyperTrade, then try again.",
                     kind=ErrorKind.CONFIG,
                 ),
                 _incomplete(),
@@ -878,14 +878,14 @@ class EngineRun:
             )
         except PermissionError:
             sentence = (
-                f"OpenAlgo is not allowed to run {title}. Check that program's permissions, "
+                f"HyperTrade is not allowed to run {title}. Check that program's permissions, "
                 "then try again."
             )
         except (OSError, procs.ArgvRefused):
             logger.exception(f"Could not start {title} for a reply")
             sentence = (
-                f"OpenAlgo could not start {title}. Check that it starts in a terminal on the "
-                "machine running OpenAlgo, then try again."
+                f"HyperTrade could not start {title}. Check that it starts in a terminal on the "
+                "machine running HyperTrade, then try again."
             )
         if sentence is not None:
             self._end([Error(message=sentence, kind=ErrorKind.CONFIG), _incomplete()])
@@ -915,7 +915,7 @@ class EngineRun:
             except OutputOverflow:
                 self._stop_with(
                     Error(
-                        message=f"{self.spec.title} wrote more than OpenAlgo keeps for one "
+                        message=f"{self.spec.title} wrote more than HyperTrade keeps for one "
                         "reply, so it was stopped.",
                         kind=ErrorKind.INTERNAL,
                     )

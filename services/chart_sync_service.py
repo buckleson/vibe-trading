@@ -95,7 +95,7 @@ CONFLICT_MESSAGE = (
     "The chart setup was saved from another window at the same moment. "
     "It will be saved again with your next change."
 )
-UNAVAILABLE_MESSAGE = "Chart setup cannot be saved yet. Restart OpenAlgo to finish its update."
+UNAVAILABLE_MESSAGE = "Chart setup cannot be saved yet. Restart HyperTrade to finish its update."
 
 #: Log-once gates. ``setdefault`` runs under the cache's lock, so of several
 #: callers at once exactly one logs; an entry expires with its period.

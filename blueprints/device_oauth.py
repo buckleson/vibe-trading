@@ -75,7 +75,7 @@ UNPLACED_HTTPS = (
 UNREADABLE = "The app sent a request this server cannot read. Update the app and try again."
 INCOMPLETE = "The app's sign-in request is incomplete. Update the app and try again."
 UNKNOWN_CLIENT = "This app is not one that can sign in here."
-BAD_HOST = "This server's address could not be read. Use the address you open OpenAlgo with."
+BAD_HOST = "This server's address could not be read. Use the address you open HyperTrade with."
 TOO_MANY = "Too many sign-in requests. Wait a minute and try again."
 SERVER_TROUBLE = "The server could not answer the sign-in. Try again in a moment."
 

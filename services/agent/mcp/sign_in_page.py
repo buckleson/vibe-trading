@@ -71,11 +71,11 @@ _CHECK = """<!DOCTYPE html>
 <main>
   <h1>One last check</h1>
   <table>
-    <tr><th scope="row">OpenAlgo account</th><td>{{ account }}</td></tr>
+    <tr><th scope="row">HyperTrade account</th><td>{{ account }}</td></tr>
     <tr><th scope="row">Connector</th><td>{{ connector }}</td></tr>
     <tr><th scope="row">Sign-in provider</th><td>{{ provider }}</td></tr>
   </table>
-  <p>Continue only if you started this sign-in in OpenAlgo and this OpenAlgo account is yours.
+  <p>Continue only if you started this sign-in in HyperTrade and this HyperTrade account is yours.
   Otherwise, close this tab.</p>
   <form method="post" action="{{ action }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

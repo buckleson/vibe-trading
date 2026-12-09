@@ -102,7 +102,7 @@ def check_tmp_noexec() -> None:
                         print("WARNING: /tmp is mounted with 'noexec' flag")
                         print("   This can cause issues with Python libraries like numba/llvmlite.")
                         print("")
-                        print("   OpenAlgo has auto-configured alternative paths:")
+                        print("   HyperTrade has auto-configured alternative paths:")
                         print(f"   - NUMBA_CACHE_DIR={os.environ.get('NUMBA_CACHE_DIR', 'not set')}")
                         print(f"   - LLVMLITE_TMPDIR={os.environ.get('LLVMLITE_TMPDIR', 'not set')}")
                         print("")
@@ -597,7 +597,7 @@ def _warn_fernet_write_failed(
     See marketcalls/openalgo#1394.
     """
     sys.stderr.write(
-        "\n\033[93m\033[1m[OpenAlgo Fernet salt]\033[0m "
+        "\n\033[93m\033[1m[HyperTrade Fernet salt]\033[0m "
         f"\033[93m{reason}: {error}\n"
         f"{in_effect}"
         "\n"
@@ -798,7 +798,7 @@ def _ensure_fernet_salt(env_path: str) -> None:
             )
             if not decryptable:
                 sys.stderr.write(
-                    "\n\033[91m\033[1m[OpenAlgo Fernet salt]\033[0m\n"
+                    "\n\033[91m\033[1m[HyperTrade Fernet salt]\033[0m\n"
                     "\033[91mFERNET_SALT is missing from .env, but stored ciphertext\n"
                     "in the database does not decrypt with the legacy static salt\n"
                     "either. The salt was rotated previously and the value has been\n"
@@ -1026,7 +1026,7 @@ def _migrate_fernet_db(env_path: str, pepper: str, new_salt: str) -> None:
             conn.commit()
     except sqlite3.Error as e:
         sys.stderr.write(
-            "\n\033[93m\033[1m[OpenAlgo Fernet salt]\033[0m "
+            "\n\033[93m\033[1m[HyperTrade Fernet salt]\033[0m "
             f"\033[93mDB error during salt migration: {e}.\n"
             "FERNET_SALT was already persisted; rows that did not get\n"
             "re-encrypted will fail decrypt under the new key and trigger\n"
@@ -1038,7 +1038,7 @@ def _migrate_fernet_db(env_path: str, pepper: str, new_salt: str) -> None:
     is_reloader_parent = flask_debug and os.environ.get("WERKZEUG_RUN_MAIN") != "true"
     if not is_reloader_parent and (migrated or skipped):
         print(
-            "\n\033[92m\033[1m[OpenAlgo Fernet salt rotation]\033[0m "
+            "\n\033[92m\033[1m[HyperTrade Fernet salt rotation]\033[0m "
             f"\033[92mGenerated per-install FERNET_SALT and re-encrypted\n"
             f"{migrated} stored secret(s). {skipped} row(s) could not be\n"
             "decrypted with the legacy static salt and were left as-is\n"
@@ -1133,7 +1133,7 @@ def _generate_keys_on_first_run(env_path: str) -> None:
                 # rotation requires re-encryption + password reset via the
                 # dedicated upgrade/rotate_pepper.py script.
                 sys.stderr.write(
-                    "\n\033[91m\033[1m[OpenAlgo security]\033[0m\n"
+                    "\n\033[91m\033[1m[HyperTrade security]\033[0m\n"
                     "\033[91mDetected publicly-known APP_KEY in .env, but could not\n"
                     f"rewrite the file ({e}).\n"
                     "\n"
@@ -1153,7 +1153,7 @@ def _generate_keys_on_first_run(env_path: str) -> None:
             else:
                 # Fresh DB (no users yet): both can be safely regenerated.
                 sys.stderr.write(
-                    "\n\033[91m\033[1m[OpenAlgo security]\033[0m\n"
+                    "\n\033[91m\033[1m[HyperTrade security]\033[0m\n"
                     "\033[91mDetected publicly-known APP_KEY/API_KEY_PEPPER in .env, but\n"
                     f"could not rewrite the file ({e}).\n"
                     "\n"
@@ -1171,7 +1171,7 @@ def _generate_keys_on_first_run(env_path: str) -> None:
 
     if rotated_names and not db_populated and not is_reloader_parent:
         print(
-            "\n\033[92m\033[1m[OpenAlgo first-run setup]\033[0m "
+            "\n\033[92m\033[1m[HyperTrade first-run setup]\033[0m "
             f"\033[92mGenerated fresh {' and '.join(rotated_names)} and saved\n"
             f"to {env_path}. The .sample.env placeholder values have been replaced\n"
             "with cryptographically random secrets. This message will not appear\n"
@@ -1180,7 +1180,7 @@ def _generate_keys_on_first_run(env_path: str) -> None:
         )
     elif "APP_KEY" in rotated_names and db_populated and not is_reloader_parent:
         print(
-            "\n\033[93m\033[1m[OpenAlgo security]\033[0m "
+            "\n\033[93m\033[1m[HyperTrade security]\033[0m "
             "\033[93mYour APP_KEY in .env was the public sample value. It has been\n"
             "rotated to a fresh random value. Active browser sessions will need\n"
             "to log in again.\033[0m\n",
@@ -1205,7 +1205,7 @@ def _generate_keys_on_first_run(env_path: str) -> None:
     #      in the app explains why. See issue #1660.
     if pepper_compromised and db_populated and not is_reloader_parent:
         sys.stderr.write(
-            "\n\033[91m\033[1m[OpenAlgo security] API_KEY_PEPPER is the public sample value\033[0m\n"
+            "\n\033[91m\033[1m[HyperTrade security] API_KEY_PEPPER is the public sample value\033[0m\n"
             "\033[91mYour .env still carries the API_KEY_PEPPER placeholder from\n"
             ".sample.env, and this database already has a user account.\n"
             "\n"
@@ -1299,7 +1299,7 @@ def create_env_from_sample(env_path: str, sample_path: str) -> bool:
     )
     if existing:
         print("\nError: .env file not found, but this install already has a database.")
-        print("OpenAlgo will not create a new .env: new security keys would make your")
+        print("HyperTrade will not create a new .env: new security keys would make your")
         print("saved password, API key and broker sessions unreadable.")
         print("\nSolution: restore your .env from a backup, or copy .sample.env to .env")
         print("and put back the APP_KEY, API_KEY_PEPPER and FERNET_SALT you used before.")
@@ -1340,7 +1340,7 @@ def create_env_from_sample(env_path: str, sample_path: str) -> bool:
 
     print("Created .env from .sample.env with new security keys (APP_KEY, API_KEY_PEPPER,")
     print("FERNET_SALT). Keep it private and back it up: those keys protect your data.")
-    print("No broker is set in it. Sign in to OpenAlgo and add your broker keys in Broker Configuration.")
+    print("No broker is set in it. Sign in to HyperTrade and add your broker keys in Broker Configuration.")
     return True
 
 
@@ -1449,7 +1449,7 @@ def load_and_check_env_variables() -> None:
     env_sets_broker = bool(redirect_url.strip()) and "<broker>" not in redirect_url
     if not env_sets_broker:
         print(
-            "No broker is set in .env. Sign in to OpenAlgo and add your broker keys "
+            "No broker is set in .env. Sign in to HyperTrade and add your broker keys "
             "in Broker Configuration."
         )
 

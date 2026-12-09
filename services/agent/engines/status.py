@@ -142,10 +142,10 @@ def _unknown(spec: EngineSpec, out: ProbeOutput, limit: float) -> SignInStatus:
             "sign-in. The machine may be busy; check again."
         )
     elif out.error is not None:
-        detail = f"OpenAlgo could not ask {spec.title} about its sign-in. Check again."
+        detail = f"HyperTrade could not ask {spec.title} about its sign-in. Check again."
     else:
         detail = (
-            f"{spec.title} gave an answer about its sign-in that OpenAlgo could not read. "
+            f"{spec.title} gave an answer about its sign-in that HyperTrade could not read. "
             f"Update {spec.title}, then check again."
         )
     return SignInStatus(None, detail=detail)

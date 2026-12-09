@@ -52,13 +52,13 @@ MAX_RESPONSE_BYTES = 1_048_576
 MAX_MODELS = 200
 
 _SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")
-_UNREACHABLE = "OpenAlgo could not fetch the models of your ChatGPT plan, so it shows its own list."
+_UNREACHABLE = "HyperTrade could not fetch the models of your ChatGPT plan, so it shows its own list."
 _REFUSED = (
-    "ChatGPT did not allow OpenAlgo to list your plan's models, so it shows its own list. "
+    "ChatGPT did not allow HyperTrade to list your plan's models, so it shows its own list. "
     "Check plan usage in ChatGPT Settings."
 )
 _UNEXPECTED = (
-    "ChatGPT answered the model list in an unexpected form, so OpenAlgo shows its own list."
+    "ChatGPT answered the model list in an unexpected form, so HyperTrade shows its own list."
 )
 
 _live: LockedTTLCache = LockedTTLCache(maxsize=4, ttl=LIVE_TTL_SECONDS)

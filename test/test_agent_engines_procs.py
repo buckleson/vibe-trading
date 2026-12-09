@@ -239,7 +239,7 @@ def test_a_project_marker_above_the_root_is_refused_by_name(monkeypatch, bounded
     with pytest.raises(ScratchRootError) as refused:
         procs.conversation_dir(42)
     assert str(project / "CLAUDE.md") in refused.value.sentence
-    assert refused.value.sentence.startswith("OpenAlgo cannot run engines in ")
+    assert refused.value.sentence.startswith("HyperTrade cannot run engines in ")
 
     cwd, _ = procs.probe_dirs()
     assert cwd.is_dir()

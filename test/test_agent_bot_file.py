@@ -254,10 +254,10 @@ class TestImport:
         ("document", "message"),
         [
             (b"not json", "This is not a bot file: it is not JSON."),
-            ({"format": "other", "version": 1, "bot": {}}, "This is not an OpenAlgo bot file."),
+            ({"format": "other", "version": 1, "bot": {}}, "This is not an HyperTrade bot file."),
             (
                 {"format": bot_file.FORMAT, "version": 2, "bot": {"name": "Scout"}},
-                "This file was made by a newer OpenAlgo. Update, then import it again.",
+                "This file was made by a newer HyperTrade. Update, then import it again.",
             ),
             ({"format": bot_file.FORMAT, "version": 1}, "The file has no bot in it."),
             (bot_document(name=""), "The bot's name is required."),

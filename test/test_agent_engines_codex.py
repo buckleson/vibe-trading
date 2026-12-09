@@ -560,7 +560,7 @@ class TestTurns:
 
         frames, _ = play(request(session_id=first.session_id, system_prompt="Trading is enabled."))
 
-        assert "could not take OpenAlgo's updated instructions" in error_of(frames)
+        assert "could not take HyperTrade's updated instructions" in error_of(frames)
         assert methods(engines.home).count("turn/start") == 1
 
     def test_the_instructions_given_are_remembered_for_the_latest_threads_only(self, monkeypatch):
@@ -585,7 +585,7 @@ class TestTurns:
         frames, _ = play(request())
 
         assert error_of(frames).startswith(
-            "Codex is not signed in on the machine running OpenAlgo."
+            "Codex is not signed in on the machine running HyperTrade."
         )
         assert "Agent settings" in error_of(frames)
 
@@ -736,7 +736,7 @@ class TestConfigCheck:
 
         frames, run = play(request())
 
-        assert error_of(frames) == "Codex's reply failed in OpenAlgo. Try again."
+        assert error_of(frames) == "Codex's reply failed in HyperTrade. Try again."
         assert len(starts(engines.home)) == engine_run.MAX_LAUNCHES
         assert process_gone(run.pid)
 

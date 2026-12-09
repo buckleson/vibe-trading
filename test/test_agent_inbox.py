@@ -173,7 +173,7 @@ class TestStartsThatFailed:
 
         (row,) = lines()
         assert (row["kind"], row["conversation_id"]) == ("failed", chat)
-        assert row["text"].startswith("Missed: OpenAlgo was not running")
+        assert row["text"].startswith("Missed: HyperTrade was not running")
 
     def test_a_routine_run_that_could_not_start_says_why_with_no_chat(
         self, monkeypatch: pytest.MonkeyPatch

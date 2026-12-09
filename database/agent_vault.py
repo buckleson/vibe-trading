@@ -109,7 +109,7 @@ def unreadable_sentence(what: str) -> str:
         One sentence that says what to do.
     """
     return (
-        f"{what} is saved, but OpenAlgo can't read it on this install. "
+        f"{what} is saved, but HyperTrade can't read it on this install. "
         "Enter it again in Agent settings."
     )
 

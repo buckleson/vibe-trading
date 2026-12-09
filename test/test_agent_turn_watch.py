@@ -117,7 +117,7 @@ class TestTheSilenceWatchdog:
 
         assert watch.silenced(100.0 + limit - 1) is None
         assert watch.silenced(100.0 + limit) == (
-            "This reply sent nothing for 10 minutes, so OpenAlgo stopped it. "
+            "This reply sent nothing for 10 minutes, so HyperTrade stopped it. "
             "Send your message again to try once more."
         )
 

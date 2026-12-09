@@ -112,7 +112,7 @@ class TestSentences:
         message = _provider(["APIConnectionError"], "Connection error.", provider="anthropic")
         assert (
             message
-            == "OpenAlgo could not reach Anthropic. Check that the server is online, then try again."
+            == "HyperTrade could not reach Anthropic. Check that the server is online, then try again."
         )
 
     def test_an_overloaded_provider(self):

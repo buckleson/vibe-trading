@@ -155,7 +155,7 @@ def update_credentials():
         except Exception:
             logger.exception("Error writing .env file")
             return _error(
-                "Could not write the .env file. Check that OpenAlgo can write to it, "
+                "Could not write the .env file. Check that HyperTrade can write to it, "
                 "then try again.",
                 500,
             )

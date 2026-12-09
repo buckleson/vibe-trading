@@ -112,7 +112,7 @@ class Directory:
         lines = [f"- {name}: {_summary(function)}" for name, function in self._functions.items()]
         return (
             "Answers the full description and JSON Schema of up to "
-            f"{MAX_DESCRIBED} of OpenAlgo's other tools. Call it before your first "
+            f"{MAX_DESCRIBED} of HyperTrade's other tools. Call it before your first "
             "call_tool to one of them. The other tools:\n" + "\n".join(lines)
         )
 

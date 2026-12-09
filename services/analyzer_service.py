@@ -41,10 +41,10 @@ MODE_BUSY_MESSAGE = "Another mode change is still in progress. Try again in a mo
 
 ANALYZER_TOGGLE_SEMI_AUTO_MESSAGE = (
     "Analyzer mode cannot be switched through the API while Semi-Auto mode is on. "
-    "Switch it yourself from the top bar in OpenAlgo."
+    "Switch it yourself from the top bar in HyperTrade."
 )
 ANALYZER_TOGGLE_UNREADABLE_MESSAGE = (
-    "OpenAlgo could not read whether this account needs your approval for orders, "
+    "HyperTrade could not read whether this account needs your approval for orders, "
     "so analyzer mode was not changed. Try again in a moment."
 )
 

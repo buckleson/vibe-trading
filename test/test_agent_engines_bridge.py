@@ -542,7 +542,7 @@ def test_a_tool_that_fails_inside_openalgo_answers_an_error_not_a_traceback(brid
     assert result["isError"] is True
     assert (
         result["content"][0]["text"]
-        == "get_quote failed inside OpenAlgo. Answer without it, or try it once more."
+        == "get_quote failed inside HyperTrade. Answer without it, or try it once more."
     )
 
 

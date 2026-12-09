@@ -3,7 +3,7 @@
 The engine is saved as having passed its safety test (the Test itself is in
 ``test_agent_engines_confinement.py``), switched on, added as a model, and
 asked through ``POST /agent/api/chat/stream`` like any model, with the
-OpenAlgo bridge mounted. Every agent
+HyperTrade bridge mounted. Every agent
 table lives in a temporary SQLite file; ``claude`` is
 ``test/fixtures/engines/fake_claude.py`` behind its launcher, on a temporary
 PATH with a temporary HOME. No test runs the real CLI.
@@ -709,7 +709,7 @@ def test_a_question_that_cannot_be_stored_starts_no_turn(client, engines, ready,
     status, _response, text = send(client, ready["id"])
 
     assert status == 500
-    assert json.loads(text)["message"] == "OpenAlgo could not save your message. Try again."
+    assert json.loads(text)["message"] == "HyperTrade could not save your message. Try again."
     assert turn_dumps(engines.home) == []
     assert engine_run.running() == [] and open_streams() == 0
     assert agent_db.list_conversations(USER) == []
@@ -869,7 +869,7 @@ def _changed(client, engines):
     "make,kind,expected",
     [
         (_off, "config", "Claude Code is switched off for chats. Turn it on in Agent settings."),
-        (_signed_out, "signed_out", "Claude Code is signed out on the machine running OpenAlgo."),
+        (_signed_out, "signed_out", "Claude Code is signed out on the machine running HyperTrade."),
         (_outdated, "config", "Claude Code 1.0.0 is older than"),
         (
             _untested,

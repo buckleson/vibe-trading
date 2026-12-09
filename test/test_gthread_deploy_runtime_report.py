@@ -184,7 +184,7 @@ def test_a_change_made_after_start_is_pending(report, monkeypatch):
     env_file.write_text("OPENALGO_WORKER_CLASS = 'eventlet'\n", encoding="utf-8")
     _register(runtime, "gunicorn.workers.gthread", _Cfg(threads=64))
     info = admin._runtime_info()
-    assert any("Restart OpenAlgo after 23:30 IST" in note for note in info["notes"]), info["notes"]
+    assert any("Restart HyperTrade after 23:30 IST" in note for note in info["notes"]), info["notes"]
 
 
 def test_the_default_eventlet_server_gets_no_notes(report):

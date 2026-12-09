@@ -144,8 +144,8 @@ CONTENT_TYPES = {
 }
 
 #: The sentences a device shows, in the API's error shape.
-CHANGED_MESSAGE = "This indicator changed on OpenAlgo. Open the chart again to fetch it."
-NOT_ON_OPENALGO_MESSAGE = "This indicator is not on OpenAlgo."
+CHANGED_MESSAGE = "This indicator changed on HyperTrade. Open the chart again to fetch it."
+NOT_ON_OPENALGO_MESSAGE = "This indicator is not on HyperTrade."
 UNAVAILABLE_MESSAGE = "The chart setup could not be saved or read. Try again in a minute."
 
 _MODULE_CACHE_CONTROL = "private, max-age=31536000, immutable"

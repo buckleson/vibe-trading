@@ -124,7 +124,7 @@ def test_signs_in_through_the_browser_and_returns_a_working_token(fake) -> None:
     assert params["resource"] == fake.url
     assert params["scope"] == "mcp:tools offline_access"
     assert "code_verifier" not in params
-    assert fake.registrations[0]["client_name"] == "OpenAlgo"
+    assert fake.registrations[0]["client_name"] == "HyperTrade"
     assert fake.registrations[0]["redirect_uris"] == [f"{ORIGIN}{CALLBACK_PATH}"]
     assert fake.registrations[0]["token_endpoint_auth_method"] == "none"
 
@@ -235,7 +235,7 @@ def test_shows_the_servers_reason_when_it_refuses_to_register(db) -> None:
         with pytest.raises(SignInError) as refused:
             start(server)
         assert str(refused.value) == (
-            "This server would not register OpenAlgo for sign-in (HTTP 429): Too many "
+            "This server would not register HyperTrade for sign-in (HTTP 429): Too many "
             "registrations. It asked to wait: Retry-After 3600 seconds. Try again later."
         )
 
@@ -246,7 +246,7 @@ def test_keeps_the_plain_refusal_when_the_server_gives_no_reason(db) -> None:
         with pytest.raises(SignInError) as refused:
             start(server)
         assert str(refused.value) == (
-            "This server would not register OpenAlgo for sign-in. Try again later."
+            "This server would not register HyperTrade for sign-in. Try again later."
         )
 
 

@@ -66,8 +66,8 @@ AUDIO_SENTENCE = (
     "agent settings."
 )
 STREAM_ONLY_SENTENCE = "A ChatGPT plan answers only streamed turns. Try again from the chat."
-_WRONG_ADDRESS = "OpenAlgo stopped a ChatGPT plan request to an unexpected address. Try again."
-_UNREADABLE = "OpenAlgo could not prepare this ChatGPT plan request. Try again."
+_WRONG_ADDRESS = "HyperTrade stopped a ChatGPT plan request to an unexpected address. Try again."
+_UNREADABLE = "HyperTrade could not prepare this ChatGPT plan request. Try again."
 
 
 class ChatGptPlanRequestError(ValueError):

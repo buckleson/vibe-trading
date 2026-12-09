@@ -536,7 +536,7 @@ def poll(*, device_code, client_id, ip: str) -> dict:
     session.commit()
 
     if status == db.STATUS_DENIED:
-        raise DeviceFlowError("access_denied", "The sign-in was denied on the OpenAlgo web.")
+        raise DeviceFlowError("access_denied", "The sign-in was denied on the HyperTrade web.")
     if expires_at <= now or status == db.STATUS_EXPIRED:
         raise DeviceFlowError("expired_token", "The sign-in code expired. Start again.")
     if status == db.STATUS_PENDING:

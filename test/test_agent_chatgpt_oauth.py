@@ -471,7 +471,7 @@ def test_a_different_client_id_on_reauthorization_is_refused(issuer, store):
     done, _callback = sign_in(issuer, callback_client_id="app_someone_else")
 
     assert done.state == oauth.LOGIN_FAILED
-    assert "different OpenAlgo registration" in done.message
+    assert "different HyperTrade registration" in done.message
     assert issuer.token_posts("authorization_code") == []
     assert store.record() == record
 
@@ -1409,14 +1409,14 @@ def test_the_forget_route_can_remove_the_account(issuer, store, client):
 
 def test_a_start_that_cannot_open_a_port_is_a_500_with_the_sentence(store, client, monkeypatch):
     def refuse():
-        raise oauth.ChatGptOAuthError("OpenAlgo could not open a local port. Try again.")
+        raise oauth.ChatGptOAuthError("HyperTrade could not open a local port. Try again.")
 
     monkeypatch.setattr(oauth, "_bind_listener", refuse)
 
     response = client.post("/agent/api/chatgpt/login", json={})
 
     assert response.status_code == 500
-    assert response.get_json()["message"] == "OpenAlgo could not open a local port. Try again."
+    assert response.get_json()["message"] == "HyperTrade could not open a local port. Try again."
     assert response.get_json()["data"]["state"] == oauth.LOGIN_FAILED
 
 

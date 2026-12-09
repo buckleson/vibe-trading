@@ -174,7 +174,7 @@ def start_broker_login():
     still runs Live automation (utils/broker_switch.py).
     """
     if "user" not in session:
-        return jsonify({"status": "error", "message": "Sign in to OpenAlgo first."}), 401
+        return jsonify({"status": "error", "message": "Sign in to HyperTrade first."}), 401
 
     from utils.broker_keys import BrokerKeysRefused, enabled_brokers, keys_for_login
     from utils.broker_login import start_broker_login as begin_login
@@ -231,7 +231,7 @@ def resume_broker_session():
     A CSRF-checked POST.
     """
     if "user" not in session:
-        return jsonify({"status": "error", "message": "Sign in to OpenAlgo first."}), 401
+        return jsonify({"status": "error", "message": "Sign in to HyperTrade first."}), 401
     if session.get("logged_in"):
         if _browser_session_live():
             return jsonify({"status": "success", "redirect": "/dashboard"})
@@ -1428,7 +1428,7 @@ def get_app_info():
     """Return app information including version for React SPA."""
     from utils.version import get_version
 
-    return jsonify({"status": "success", "version": get_version(), "name": "OpenAlgo"})
+    return jsonify({"status": "success", "version": get_version(), "name": "HyperTrade"})
 
 
 @auth_bp.route("/analyzer-mode", methods=["GET"])
@@ -1677,7 +1677,7 @@ def end_broker_session_for_switch(username, live, chosen, after=None):
         socketio.emit(
             "force_logout",
             {
-                "message": f"OpenAlgo was logged out of {broker_title(live)} because a login to "
+                "message": f"HyperTrade was logged out of {broker_title(live)} because a login to "
                 f"{broker_title(chosen)} completed."
             },
         )

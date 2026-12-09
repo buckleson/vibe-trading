@@ -31,9 +31,9 @@ TRIES = 5
 TRY_WINDOW = timedelta(minutes=5)
 LOCKED_FOR = timedelta(minutes=5)
 
-WRONG = "That code is not right, or it has expired. Make a new one in OpenAlgo, then send it here."
+WRONG = "That code is not right, or it has expired. Make a new one in HyperTrade, then send it here."
 LOCKED = "Too many wrong codes. Wait five minutes, then send a new one."
-NOT_STORED = "OpenAlgo could not save the pairing. Try again in a moment."
+NOT_STORED = "HyperTrade could not save the pairing. Try again in a moment."
 
 
 @dataclass(frozen=True)

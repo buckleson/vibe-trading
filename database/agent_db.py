@@ -1856,7 +1856,7 @@ def ready_engine_fingerprints() -> dict[str, str | None]:
 
 #: Shown when a key cannot be saved because its key store did not answer.
 VAULT_DOWN = (
-    "OpenAlgo can't reach the place it keeps the agent's key right now, so "
+    "HyperTrade can't reach the place it keeps the agent's key right now, so "
     "nothing was saved. Try again in a moment."
 )
 
@@ -5683,7 +5683,7 @@ def set_engine_cli_path(kind: str, cli_path: str | None) -> tuple[bool, str | No
         or not cli_path.strip()
         or len(cli_path) > MAX_ENGINE_CLI_PATH_CHARS
     ):
-        return False, "Enter the full path to the program on the machine running OpenAlgo."
+        return False, "Enter the full path to the program on the machine running HyperTrade."
     value = cli_path.strip() if cli_path is not None else None
 
     for attempt in range(2):
@@ -5713,7 +5713,7 @@ def set_engine_cli_path(kind: str, cli_path: str | None) -> tuple[bool, str | No
             db_session.rollback()
             logger.exception("Could not save the program path for engine %s", kind)
             break
-    return False, "OpenAlgo could not save the program path. Try again."
+    return False, "HyperTrade could not save the program path. Try again."
 
 
 SKILL_CHANGED = "The skill changed since it was read"

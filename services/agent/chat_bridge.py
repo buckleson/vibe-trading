@@ -46,22 +46,22 @@ ARGS_CHARS = 1500
 MAX_MEDIA_SENT = 4
 
 BUSY = "Your bot is still answering. Wait for its answer, or send /stop to stop it."
-NOT_CONNECTED = "OpenAlgo is still starting. Send it again in a moment."
+NOT_CONNECTED = "HyperTrade is still starting. Send it again in a moment."
 NO_ANSWER = "The bot ended without an answer."
-FAILED = "OpenAlgo could not answer this message. Try again in a moment."
+FAILED = "HyperTrade could not answer this message. Try again in a moment."
 ASKS = "Your bot asks to:\n{what}\n\nApprove it?"
 LACKS = (
     "Your bot asks to:\n{what}\n\nIt lacks {missing}, so it cannot be approved. "
-    "Deny it, or answer it in the chat in OpenAlgo."
+    "Deny it, or answer it in the chat in HyperTrade."
 )
 TOO_LONG = (
     "Your bot asks to:\n{what}\n\nIt is too long to show here in full, so it cannot be "
-    "approved here. Deny it, or answer it in the chat in OpenAlgo."
+    "approved here. Deny it, or answer it in the chat in HyperTrade."
 )
-MORE_MEDIA = "More images or videos from this answer are in the chat in OpenAlgo."
+MORE_MEDIA = "More images or videos from this answer are in the chat in HyperTrade."
 MEDIA_NOT_SENT = (
     "Some images or videos from this answer could not be sent here. "
-    "They are in the chat in OpenAlgo."
+    "They are in the chat in HyperTrade."
 )
 APPROVED = "Approved. Your bot goes on."
 DENIED = "Denied. Your bot is told."

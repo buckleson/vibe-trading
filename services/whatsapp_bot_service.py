@@ -122,7 +122,7 @@ SEND_ABANDONED_ERROR = "WhatsApp disconnected before this message was sent."
 #: server log, the /whatsapp page, the send endpoints and Flow's WhatsApp node.
 LOGGED_OUT_MESSAGE = (
     "WhatsApp logged this device out, so alerts cannot be sent. "
-    "Pair it again from the /whatsapp page in OpenAlgo."
+    "Pair it again from the /whatsapp page in HyperTrade."
 )
 #: Seconds a start or stop waits for the previous bot thread to finish.
 BOT_JOIN_SECONDS = 10.0
@@ -1716,7 +1716,7 @@ class WhatsAppBotService:
     def _cmd_help(self, wa, msg, chat, sender_jid, args) -> None:
         self.send_sync(
             chat,
-            "OpenAlgo WhatsApp Bot\n"
+            "HyperTrade WhatsApp Bot\n"
             "/status - connection + paired status\n"
             "/orderbook - today's orders\n"
             "/tradebook - today's trades\n"
@@ -1760,7 +1760,7 @@ class WhatsAppBotService:
         if not owner_username:
             return None, (
                 "No owner recorded for this paired device. Re-pair from the "
-                "/whatsapp page while logged in to OpenAlgo."
+                "/whatsapp page while logged in to HyperTrade."
             )
         try:
             from database.auth_db import get_api_key_for_tradingview
@@ -1768,7 +1768,7 @@ class WhatsAppBotService:
             api_key = get_api_key_for_tradingview(owner_username)
         except Exception:
             logger.exception("Failed to load owner api_key from auth_db")
-            return None, "Could not load OpenAlgo API key for the owner."
+            return None, "Could not load HyperTrade API key for the owner."
         if not api_key:
             return None, (
                 "No API key on file for the owner. Generate one at /apikey "

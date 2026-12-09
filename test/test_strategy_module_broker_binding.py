@@ -251,7 +251,7 @@ def test_a_stop_after_switching_brokers_sends_nothing_to_the_new_broker(session,
     assert result["ok"] is False
     assert result["stop_pending"] is True
     assert result["error"] == (
-        "OpenAlgo is logged in to Fyers, but this strategy's run trades on Zerodha, so "
+        "HyperTrade is logged in to Fyers, but this strategy's run trades on Zerodha, so "
         "nothing was sent to Fyers. Log in to Zerodha to manage it."
     )
     # Asked before any exit row is written: nothing pretends an exit was tried.
@@ -390,7 +390,7 @@ def test_a_refused_close_releases_its_claim_and_the_leg_can_be_closed_later(sess
     assert broker[1:] == []
     [refused] = _exit_rows(run_id)
     assert refused["status"] == "rejected"
-    assert refused["reject_reason"].startswith("OpenAlgo is logged in to Fyers")
+    assert refused["reject_reason"].startswith("HyperTrade is logged in to Fyers")
     rejected = _events(sid, run_id, "leg_exit_rejected")
     assert any("Log in to Zerodha" in event["message"] for event in rejected)
     _assert_still_managed(sid, run_id)
@@ -449,7 +449,7 @@ def test_another_account_at_the_same_broker_is_refused_when_both_are_known(sessi
     assert broker[1:] == []
     assert result["stop_pending"] is True
     assert result["error"] == (
-        "OpenAlgo is logged in to Zerodha account XY9876, but this strategy's run trades "
+        "HyperTrade is logged in to Zerodha account XY9876, but this strategy's run trades "
         "on Zerodha account AB1234, so nothing was sent. Log in to Zerodha with account "
         "AB1234 to manage it."
     )
@@ -809,7 +809,7 @@ def test_a_correction_cancel_is_not_sent_to_another_broker(session, broker):
     import_broker.assert_not_called()
     notices = [event["message"] for event in _events(sid, run_id, "leg_exit_rejected")]
     assert any(
-        "could not be cancelled because OpenAlgo is logged in to Fyers" in message
+        "could not be cancelled because HyperTrade is logged in to Fyers" in message
         and "manage it. Its position remains managed" in message
         for message in notices
     )

@@ -107,7 +107,7 @@ _STATUS = {
 
 APPROVED = "Done. Go back to your device; it signs in within a few seconds."
 DENIED = "Denied. That device cannot sign in with this code."
-SIGNED_OUT = "Signed out. That device has to sign in again to use OpenAlgo."
+SIGNED_OUT = "Signed out. That device has to sign in again to use HyperTrade."
 
 
 def _user_key() -> str:

@@ -55,11 +55,11 @@ USER = "mode-trader"
 KEY = "mode-fails-closed-api-key"
 
 UNREADABLE = (
-    "OpenAlgo could not read whether this account needs your approval for orders, "
+    "HyperTrade could not read whether this account needs your approval for orders, "
     "so nothing was sent. Try again in a moment."
 )
 UNREADABLE_TOGGLE = (
-    "OpenAlgo could not read whether this account needs your approval for orders, "
+    "HyperTrade could not read whether this account needs your approval for orders, "
     "so analyzer mode was not changed. Try again in a moment."
 )
 QUEUED = "Order queued for approval in Action Center"
@@ -241,7 +241,7 @@ ANALYZER_TOGGLE = OrderPath(
     lambda: analyzer_service.toggle_analyzer_mode({"mode": True}, api_key=KEY),
     semi_auto=(
         "Analyzer mode cannot be switched through the API while Semi-Auto mode is on. "
-        "Switch it yourself from the top bar in OpenAlgo."
+        "Switch it yourself from the top bar in HyperTrade."
     ),
     unreadable=UNREADABLE_TOGGLE,
 )

@@ -208,7 +208,7 @@ _CLIENT_ID_PATTERN = re.compile(r"[A-Za-z0-9_.~:-]{1,256}")
 
 SIGN_IN_SENTENCE = "Sign in with ChatGPT in agent settings to use your ChatGPT plan."
 CONSENT_SENTENCE = (
-    "ChatGPT plan usage is not allowed for OpenAlgo. Sign in with ChatGPT again in agent "
+    "ChatGPT plan usage is not allowed for HyperTrade. Sign in with ChatGPT again in agent "
     "settings and allow plan usage."
 )
 SIGN_IN_AGAIN_SENTENCE = "ChatGPT ended this sign-in. Sign in with ChatGPT again in agent settings."
@@ -216,23 +216,23 @@ UNREADABLE_SENTENCE = (
     "The saved ChatGPT sign-in could not be read. Sign in with ChatGPT again in agent settings."
 )
 LOOPBACK_ONLY_SENTENCE = (
-    "Sign in with ChatGPT can only start from a browser on the computer running OpenAlgo. "
-    "For a remote server or a Docker install, sign in on your own computer with the OpenAlgo "
+    "Sign in with ChatGPT can only start from a browser on the computer running HyperTrade. "
+    "For a remote server or a Docker install, sign in on your own computer with the HyperTrade "
     "sign-in tool, then transfer the sign-in to this server."
 )
 
 _PREPARING = "Preparing the ChatGPT sign-in..."
 _START_FAILED = "The ChatGPT sign-in could not start. Try again."
 _LISTENER_FAILED = (
-    "OpenAlgo could not open a local port for the ChatGPT sign-in. Close other programs that "
+    "HyperTrade could not open a local port for the ChatGPT sign-in. Close other programs that "
     "are signing in to ChatGPT and try again."
 )
 _EXPIRED = "The ChatGPT sign-in expired before it finished. Start again."
 _CANCELLED = "Sign-in cancelled."
 _NOT_APPROVED = "ChatGPT sign-in was not approved. You can start again from agent settings."
-_REGISTRATION_INCOMPLETE = "ChatGPT did not finish registering OpenAlgo. Start the sign-in again."
+_REGISTRATION_INCOMPLETE = "ChatGPT did not finish registering HyperTrade. Start the sign-in again."
 _REGISTRATION_MISMATCH = (
-    "ChatGPT answered for a different OpenAlgo registration. Start the sign-in again."
+    "ChatGPT answered for a different HyperTrade registration. Start the sign-in again."
 )
 _EXCHANGE_FAILED = "ChatGPT could not finish this sign-in. Start again."
 _INCOMPLETE = "ChatGPT returned an incomplete sign-in. Start again."
@@ -240,14 +240,14 @@ _UNVERIFIED = (
     "ChatGPT's account details could not be verified. Nothing was changed. Start the sign-in again."
 )
 _DIFFERENT_ACCOUNT = (
-    "ChatGPT returned a different account from the one OpenAlgo is signed in to. Nothing was "
+    "ChatGPT returned a different account from the one HyperTrade is signed in to. Nothing was "
     "changed. To switch accounts, disconnect ChatGPT and remove the saved account first."
 )
 _CHANGED_DURING = (
     "The saved ChatGPT sign-in changed while this sign-in was in progress. Start again."
 )
 _UNREACHABLE = (
-    "OpenAlgo could not reach ChatGPT securely. Check this server's internet connection and "
+    "HyperTrade could not reach ChatGPT securely. Check this server's internet connection and "
     "try again; the saved sign-in is kept."
 )
 _KEYS_UNAVAILABLE = (
@@ -261,16 +261,16 @@ _RENEW_UNVERIFIED = (
     "ChatGPT's renewed sign-in could not be verified. Sign in with ChatGPT again in agent settings."
 )
 _REGISTRATION_REFUSED = (
-    "ChatGPT no longer accepts OpenAlgo's registration for this sign-in. Disconnect ChatGPT, "
+    "ChatGPT no longer accepts HyperTrade's registration for this sign-in. Disconnect ChatGPT, "
     "remove the saved account and sign in again."
 )
 _RENEW_SLOW = "ChatGPT is taking too long to renew access. Try again shortly."
 _SLOW_ANSWER = "ChatGPT is taking too long to answer. Try again."
-_SAVE_FAILED = "OpenAlgo could not save the ChatGPT sign-in. Try again."
-_READ_FAILED = "OpenAlgo could not read the saved ChatGPT sign-in. Try again."
-_HOST_ID_FAILED = "OpenAlgo could not save this server's ChatGPT identity. Try again."
+_SAVE_FAILED = "HyperTrade could not save the ChatGPT sign-in. Try again."
+_READ_FAILED = "HyperTrade could not read the saved ChatGPT sign-in. Try again."
+_HOST_ID_FAILED = "HyperTrade could not save this server's ChatGPT identity. Try again."
 _UNEXPECTED = "The ChatGPT sign-in failed unexpectedly. Try again."
-_IMPORT_INVALID = "This file is not a ChatGPT sign-in made by the OpenAlgo sign-in tool."
+_IMPORT_INVALID = "This file is not a ChatGPT sign-in made by the HyperTrade sign-in tool."
 _IMPORT_NO_PLAN = (
     "This sign-in does not allow ChatGPT plan usage. Run the sign-in tool again and allow plan "
     "usage."
@@ -285,28 +285,28 @@ _IMPORT_CHECK_LATER = (
 )
 _IMPORT_SLOW = (
     "ChatGPT is taking too long to check this sign-in. In a minute, look at ChatGPT in "
-    "OpenAlgo's agent settings: if it shows as connected, the sign-in arrived. If not, get a new "
+    "HyperTrade's agent settings: if it shows as connected, the sign-in arrived. If not, get a new "
     "import code and try again."
 )
 
-_REVOKED_MESSAGE = "ChatGPT is disconnected and OpenAlgo's access to your plan was revoked."
+_REVOKED_MESSAGE = "ChatGPT is disconnected and HyperTrade's access to your plan was revoked."
 _NOT_REVOKED_MESSAGE = (
-    "ChatGPT is disconnected here, but ChatGPT did not confirm that OpenAlgo's access was "
-    "revoked. Remove OpenAlgo's access in ChatGPT Settings as well."
+    "ChatGPT is disconnected here, but ChatGPT did not confirm that HyperTrade's access was "
+    "revoked. Remove HyperTrade's access in ChatGPT Settings as well."
 )
 _TRANSFERRED_MESSAGE = (
     "ChatGPT is disconnected here. A sign-in transferred from another computer cannot be revoked "
-    "from this server, so remove OpenAlgo's access in ChatGPT Settings as well."
+    "from this server, so remove HyperTrade's access in ChatGPT Settings as well."
 )
 _NOTHING_MESSAGE = "ChatGPT was not connected."
-_ACCOUNT_REMOVED_MESSAGE = "The saved ChatGPT account was removed from OpenAlgo."
+_ACCOUNT_REMOVED_MESSAGE = "The saved ChatGPT account was removed from HyperTrade."
 
 _PAGE_FINISHING = (
-    "OpenAlgo is finishing your ChatGPT sign-in. You can close this tab and return to OpenAlgo."
+    "HyperTrade is finishing your ChatGPT sign-in. You can close this tab and return to HyperTrade."
 )
-_PAGE_DENIED = "ChatGPT sign-in was not approved. You can close this tab and return to OpenAlgo."
+_PAGE_DENIED = "ChatGPT sign-in was not approved. You can close this tab and return to HyperTrade."
 _PAGE_INVALID = (
-    "This sign-in link is not valid or has expired. Return to OpenAlgo and start the sign-in again."
+    "This sign-in link is not valid or has expired. Return to HyperTrade and start the sign-in again."
 )
 
 _TRANSIENT_SENTENCES = frozenset(
@@ -2033,7 +2033,7 @@ def _reply(conn: Any, status: int, text: str) -> None:
     reason = {200: "OK", 400: "Bad Request", 404: "Not Found", 405: "Method Not Allowed"}[status]
     page = (
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
-        "<title>OpenAlgo</title></head><body><p>"
+        "<title>HyperTrade</title></head><body><p>"
         f"{escape(text)}</p></body></html>"
     ).encode()
     head = (

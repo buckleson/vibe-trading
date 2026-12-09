@@ -162,7 +162,7 @@ WEB_CALLS: Mapping[str, tuple[str, str]] = {
 
 def tools_missing(title: str) -> str:
     """The launch check's refusal when OpenAlgo's tools did not reach the CLI."""
-    return f"OpenAlgo's tools did not start for {title}, so this reply was stopped. Try again."
+    return f"HyperTrade's tools did not start for {title}, so this reply was stopped. Try again."
 
 
 # Claude Code 2.1.296 refuses a signed-out turn with an api-error assistant frame
@@ -1088,7 +1088,7 @@ class ClaudeStream:
         )
         return Error(
             message=(
-                f"{title} is not signed in on the machine running OpenAlgo. Run {command} in a "
+                f"{title} is not signed in on the machine running HyperTrade. Run {command} in a "
                 "terminal there, as Agent settings shows, then send your message again."
             ),
             kind=ErrorKind.SIGNED_OUT,

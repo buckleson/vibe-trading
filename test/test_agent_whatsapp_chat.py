@@ -504,7 +504,7 @@ class TestRoutes:
         ("config", "words"),
         [
             ({"is_paired": False}, "Link WhatsApp on the WhatsApp page first."),
-            ({"owner_username": OTHER}, "WhatsApp is linked to OpenAlgo by another user."),
+            ({"owner_username": OTHER}, "WhatsApp is linked to HyperTrade by another user."),
         ],
     )
     def test_nobody_else_can_turn_it_on(

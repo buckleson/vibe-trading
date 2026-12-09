@@ -2125,7 +2125,7 @@ def test_a_check_that_cannot_run_refuses_the_switch(monkeypatch):
     monkeypatch.setattr(broker_switch, "_blockers", broken)
 
     assert broker_switch.switch_refusal("zerodha", USER) == (
-        "OpenAlgo could not check whether anything still runs on Zerodha. "
+        "HyperTrade could not check whether anything still runs on Zerodha. "
         "Nothing was changed. Try again."
     )
 

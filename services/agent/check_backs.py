@@ -35,7 +35,7 @@ REFUSED_FOR = timedelta(hours=1)
 SECTION_KEY = "check_backs"
 ORIGIN = "check_back"
 WATCH_ORIGIN = "watch"
-INTERRUPTED = "OpenAlgo stopped while starting this check-back."
+INTERRUPTED = "HyperTrade stopped while starting this check-back."
 
 _CLOCK = re.compile(r"^(\d{1,2}):(\d{2})$")
 _DAY_AND_CLOCK = re.compile(r"^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})$")
@@ -165,7 +165,7 @@ def _failed(row: agent_db.DueCheckBack, origin: str, reason: str) -> None:
 def _start(row: agent_db.DueCheckBack, start_turn: TurnStarter, now: datetime) -> bool:
     origin = ORIGIN if row.watch_id is None else WATCH_ORIGIN
     if now - row.due_at > LATE_LIMIT:
-        _failed(row, origin, f"Missed: OpenAlgo was not running at {label(row.due_at)}.")
+        _failed(row, origin, f"Missed: HyperTrade was not running at {label(row.due_at)}.")
         events.check_backs_changed(row.conversation_id)
         return False
     try:

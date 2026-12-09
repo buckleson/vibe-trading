@@ -884,7 +884,7 @@ def test_missing_tables_are_unavailable_and_logged_once(db, service, monkeypatch
             _first_run(service)
         assert caught.value.reason == "unavailable"
         assert caught.value.message == (
-            "Chart setup cannot be saved yet. Restart OpenAlgo to finish its update."
+            "Chart setup cannot be saved yet. Restart HyperTrade to finish its update."
         )
     with pytest.raises(chart_sync_service.ChartSyncUnavailable):
         service.summary(USER)

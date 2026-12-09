@@ -1,6 +1,6 @@
 """Discovery finds each engine's CLI where its installer puts it, starts it
 directly (never through ``cmd.exe``), refuses a program that answers as
-something else, and shows commands that work on the machine running OpenAlgo.
+something else, and shows commands that work on the machine running HyperTrade.
 
 HOME, PATH and the scratch root are the test's own; the CLIs are the offline
 fakes in ``test/fixtures/engines``.
@@ -762,7 +762,7 @@ def test_an_unknown_shim_is_refused_with_the_sentence(tmp_path):
     with pytest.raises(CommandRefused) as refused:
         resolve(shim)
     assert refused.value.sentence == (
-        "OpenAlgo cannot start this copy of `claude` safely; point it at the program itself."
+        "HyperTrade cannot start this copy of `claude` safely; point it at the program itself."
     )
 
 

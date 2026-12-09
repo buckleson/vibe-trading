@@ -36,11 +36,11 @@ UPLOAD_TIMEOUT_S = 120.0
 
 PRIVATE_ONLY = "Pair in a private chat with this bot, not in a group."
 HOW = (
-    "Send /pair and the code from OpenAlgo (Agent, Settings, Chat apps), "
+    "Send /pair and the code from HyperTrade (Agent, Settings, Chat apps), "
     "such as /pair ABCD-EFGH-JKMN."
 )
 PAIRED = (
-    "Paired with OpenAlgo as {user}. Messages you send here go to your bots. "
+    "Paired with HyperTrade as {user}. Messages you send here go to your bots. "
     "/unpair ends the pairing."
 )
 UNPAIRED = "Unpaired. This account no longer reaches your bots."
@@ -50,14 +50,14 @@ NOTHING_RUNS = "Nothing is running."
 PICK_BOT = "Which bot do you want to talk to? Your next message starts a new chat with it."
 SWITCHED = "Now talking to {bot}. Your next message starts a new chat with it."
 NO_SUCH_BOT = "That bot is not there any more. Send /bots to pick again."
-NOT_READ = "OpenAlgo could not read this pairing. Try again in a moment."
-NOT_DECIDED = "OpenAlgo could not take that answer. Answer it in the chat in OpenAlgo."
+NOT_READ = "HyperTrade could not read this pairing. Try again in a moment."
+NOT_DECIDED = "HyperTrade could not take that answer. Answer it in the chat in HyperTrade."
 NOT_PAIRED = "This account is not paired."
 PART_LOST = (
     "Part of this request did not reach you, so it cannot be approved here. "
-    "Deny it, or answer it in the chat in OpenAlgo."
+    "Deny it, or answer it in the chat in HyperTrade."
 )
-NOT_UNPAIRED = "OpenAlgo could not unpair this account. Try again in a moment."
+NOT_UNPAIRED = "HyperTrade could not unpair this account. Try again in a moment."
 
 
 def label_of(username: str | None, full_name: str | None, user_id: int) -> str:

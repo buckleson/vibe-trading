@@ -44,19 +44,19 @@ def login_failure(output: str) -> str:
     if _OLD_LOGIN.search(output):
         return (
             "This copy of Grok Build is too old to sign in with a code. Update Grok Build on the "
-            "machine running OpenAlgo, then try again."
+            "machine running HyperTrade, then try again."
         )
     if _NO_DEVICE_LOGIN.search(output):
         return (
             "This Grok account cannot sign in with a code. Run grok login in a terminal on the "
-            "machine running OpenAlgo instead."
+            "machine running HyperTrade instead."
         )
     if _EXPIRED.search(output):
         return "The Grok sign-in code expired. Start sign-in again for a new code."
     if _DECLINED.search(output):
         return "Grok sign-in was declined in the browser. Start sign-in again to try once more."
     return (
-        "Grok sign-in did not finish. Check that the machine running OpenAlgo can reach Grok, "
+        "Grok sign-in did not finish. Check that the machine running HyperTrade can reach Grok, "
         "then try again."
     )
 

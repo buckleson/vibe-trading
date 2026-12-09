@@ -389,7 +389,7 @@ class Connector:
             )
         if self.source != SOURCE_CUSTOM and tool not in self.read_tools:
             return (
-                "OpenAlgo's review of this connector marks it as a tool that changes "
+                "HyperTrade's review of this connector marks it as a tool that changes "
                 "something, so it always asks you first."
             )
         return None

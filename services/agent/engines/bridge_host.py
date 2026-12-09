@@ -111,7 +111,7 @@ CALL_LIMIT_TEXT = (
     "what the earlier calls returned, and say what is missing."
 )
 CLOSED_TEXT = "This reply has ended, so {name} was not run."
-TOOLS_UNAVAILABLE = "OpenAlgo could not prepare its tools for this reply. Try again."
+TOOLS_UNAVAILABLE = "HyperTrade could not prepare its tools for this reply. Try again."
 MISSING_TEXT = (
     "{name} is missing {missing}, so the trader was not asked. Call it again with every "
     "required argument."
@@ -120,12 +120,12 @@ ONE_AT_A_TIME_TEXT = {
     RequestKind.ORDER: "Wait for the trader to answer the order already waiting.",
     RequestKind.CONNECTOR: "Wait for the trader to answer the connector request already waiting.",
 }
-NO_TRADER_TEXT = "OpenAlgo cannot ask the trader here, so {name} was not run."
+NO_TRADER_TEXT = "HyperTrade cannot ask the trader here, so {name} was not run."
 TRADING_OFF_TEXT = (
-    "Trading was switched off in OpenAlgo before this could run, so nothing was sent to the broker."
+    "Trading was switched off in HyperTrade before this could run, so nothing was sent to the broker."
 )
 CONNECTORS_OFF_TEXT = (
-    "The connectors were switched off in OpenAlgo before this could run, so nothing was sent."
+    "The connectors were switched off in HyperTrade before this could run, so nothing was sent."
 )
 
 _HEADER = struct.Struct(">I")

@@ -127,7 +127,7 @@ _PURPOSES = (*PURPOSES, "kill")
 #: Folders under the scratch root. Tests point SCRATCH_BASE at a folder of
 #: their own; production leaves it None.
 SCRATCH_BASE: Path | None = None
-SCRATCH_REFUSED = "OpenAlgo cannot prepare a private folder for engines."
+SCRATCH_REFUSED = "HyperTrade cannot prepare a private folder for engines."
 _RUN_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 
@@ -333,7 +333,7 @@ def scratch_root(
             raise ScratchRootError(
                 f"project marker {found} above {root}",
                 sentence=(
-                    f"OpenAlgo cannot run engines in {root}, because {found} sits in a "
+                    f"HyperTrade cannot run engines in {root}, because {found} sits in a "
                     "folder above it and the engine would read it. Move that file or "
                     "folder, then check again."
                 ),

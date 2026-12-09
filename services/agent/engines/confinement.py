@@ -142,7 +142,7 @@ def fail_sentence(title: str) -> str:
 
 def cannot_confine_sentence(title: str) -> str:
     return (
-        f"OpenAlgo cannot yet keep {title}'s own file and shell tools switched off, so it "
+        f"HyperTrade cannot yet keep {title}'s own file and shell tools switched off, so it "
         "cannot be turned on for chats."
     )
 
@@ -637,7 +637,7 @@ def run_test(
         fingerprint = current_fingerprint(spec.kind)
         if fingerprint is None:
             raise SafetyTestRefused(
-                f"OpenAlgo could not read {spec.title}'s program. Choose Check again in "
+                f"HyperTrade could not read {spec.title}'s program. Choose Check again in "
                 "Agent settings, then run the test again."
             )
         return _test(_Plan(spec, api_key, fingerprint, sign_in_command, confinement, trips))
@@ -687,8 +687,8 @@ def _test(plan: _Plan) -> SafetyTestResult:
         except OSError:
             logger.exception(f"Could not prepare the safety test of {title}")
             raise SafetyTestRefused(
-                f"OpenAlgo could not prepare the safety test of {title}. Check the disk on the "
-                "machine running OpenAlgo, then try again.",
+                f"HyperTrade could not prepare the safety test of {title}. Check the disk on the "
+                "machine running HyperTrade, then try again.",
                 500,
             ) from None
         request = TurnRequest(
@@ -795,7 +795,7 @@ def _save(plan: _Plan, result: SafetyTestResult, run_id: str, watch: _Watch) -> 
     if not saved:
         return SafetyTestResult(
             INCONCLUSIVE,
-            f"OpenAlgo could not save the result of the safety test of {title}. Try again.",
+            f"HyperTrade could not save the result of the safety test of {title}. Try again.",
         )
     return result
 

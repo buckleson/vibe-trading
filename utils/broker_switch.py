@@ -106,7 +106,7 @@ def refusal_for_login(broker, username):
         others = [run_broker for run_broker in live_run_brokers(username) if run_broker != broker]
     except Exception:
         logger.exception("Could not read the brokers of the running Live strategies")
-        return "OpenAlgo could not check which broker your Live strategies trade on. Try again."
+        return "HyperTrade could not check which broker your Live strategies trade on. Try again."
     if others:
         return switch_refusal(others[0], username)
     return None
@@ -130,7 +130,7 @@ def switch_refusal(live_broker, username):
     except Exception:
         logger.exception("Could not check what still runs on the broker session")
         return (
-            f"OpenAlgo could not check whether anything still runs on {name}. "
+            f"HyperTrade could not check whether anything still runs on {name}. "
             "Nothing was changed. Try again."
         )
 

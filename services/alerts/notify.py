@@ -71,7 +71,7 @@ def notify(
     if not settings_for(channel).enabled:
         return NotifyResult(
             False,
-            f"{channel.label} alerts are turned off. Turn them on from the Alerts page in OpenAlgo.",
+            f"{channel.label} alerts are turned off. Turn them on from the Alerts page in HyperTrade.",
             409,
         )
 

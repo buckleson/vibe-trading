@@ -264,7 +264,7 @@ def save_broker(broker):
         except Exception:
             logger.exception("Could not write the .env broker keys")
             return _error(
-                "Could not write the .env file. Check that OpenAlgo can write to it, then try again.",
+                "Could not write the .env file. Check that HyperTrade can write to it, then try again.",
                 500,
             )
     else:
@@ -282,7 +282,7 @@ def save_broker(broker):
         from blueprints.auth import end_broker_session_keeping_this_browser
 
         end_broker_session_keeping_this_browser(
-            session["user"], f"OpenAlgo was logged out of {name}: new keys were saved for it."
+            session["user"], f"HyperTrade was logged out of {name}: new keys were saved for it."
         )
         signed_out = True
 
@@ -338,7 +338,7 @@ def forget_broker(broker):
         from blueprints.auth import end_broker_session_keeping_this_browser
 
         end_broker_session_keeping_this_browser(
-            session["user"], f"OpenAlgo was logged out of {name}: its keys were forgotten."
+            session["user"], f"HyperTrade was logged out of {name}: its keys were forgotten."
         )
         signed_out = True
 

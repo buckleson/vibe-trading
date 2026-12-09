@@ -86,12 +86,12 @@ def _document(raw: bytes) -> dict[str, Any]:
     except (UnicodeDecodeError, json.JSONDecodeError):
         raise FileRefusal("This is not a bot file: it is not JSON.") from None
     if not isinstance(document, dict) or document.get("format") != FORMAT:
-        raise FileRefusal("This is not an OpenAlgo bot file.")
+        raise FileRefusal("This is not an HyperTrade bot file.")
     version = document.get("version")
     if isinstance(version, bool) or not isinstance(version, int) or version < 1:
         raise FileRefusal("The file's version is not a whole number.")
     if version > VERSION:
-        raise FileRefusal("This file was made by a newer OpenAlgo. Update, then import it again.")
+        raise FileRefusal("This file was made by a newer HyperTrade. Update, then import it again.")
     bot = document.get("bot")
     if not isinstance(bot, dict):
         raise FileRefusal("The file has no bot in it.")

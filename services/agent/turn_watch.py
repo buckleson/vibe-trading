@@ -90,12 +90,12 @@ class TurnWatch:
             name = min(self._tools.values(), key=lambda tool: tool[1])[0]
             return (
                 f"This reply waited {_minutes(quiet)} on {name} with nothing back, so "
-                "OpenAlgo stopped it. Send your message again to try once more."
+                "HyperTrade stopped it. Send your message again to try once more."
             )
         if quiet < SILENT_LIMIT_SECONDS:
             return None
         return (
-            f"This reply sent nothing for {_minutes(quiet)}, so OpenAlgo stopped it. "
+            f"This reply sent nothing for {_minutes(quiet)}, so HyperTrade stopped it. "
             "Send your message again to try once more."
         )
 

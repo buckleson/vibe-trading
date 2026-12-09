@@ -433,7 +433,7 @@ def test_list_devices(clock):
     (row,) = listing["active"]
     assert row["device_id"] == body["device_id"]
     assert row["device_name"] == "Pixel 8"
-    assert row["client_name"] == "OpenAlgo Mobile"
+    assert row["client_name"] == "HyperTrade Mobile"
     assert row["scopes"] == ["read:market", "write:orders"]
     assert row["scope_labels"] == ["Market data", "Trading"]
     assert row["new"] is True

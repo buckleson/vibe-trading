@@ -20,7 +20,7 @@ from events.alert_events import AlertRaisedEvent
 
 #: The text of every test message, whichever channel sends it.
 TEST_MESSAGE = (
-    "OpenAlgo test alert. If you can read this, alerts from your OpenAlgo reach this channel."
+    "HyperTrade test alert. If you can read this, alerts from your HyperTrade reach this channel."
 )
 
 

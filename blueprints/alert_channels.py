@@ -161,7 +161,7 @@ def _describe(channel: AlertChannel) -> dict[str, Any]:
         status = {
             "configured": False,
             "ready": False,
-            "detail": f"OpenAlgo could not check {channel.label}. Open its page for details.",
+            "detail": f"HyperTrade could not check {channel.label}. Open its page for details.",
         }
     return {
         "name": channel.name,

@@ -533,7 +533,7 @@ def _checked_permissions(connector: Connector, raw: Any) -> dict[str, str | None
         if tool_rules.is_trading_action(tool):
             raise StoreError(
                 f"{tool[:64]} looks like an order or money action. Orders go only through "
-                "OpenAlgo's own order tools, so a connector's tool of that kind is never offered.",
+                "HyperTrade's own order tools, so a connector's tool of that kind is never offered.",
                 409,
             )
         if tool not in known:
@@ -572,7 +572,7 @@ def patch(key: str, body: Mapping[str, Any]) -> dict[str, Any]:
         )
     if connector.source == SOURCE_BUILTIN and "header_value" in fields:
         raise StoreError(
-            f"{connector.title} is part of OpenAlgo. You can switch it off or on and set its "
+            f"{connector.title} is part of HyperTrade. You can switch it off or on and set its "
             "tools' permissions, nothing else.",
             409,
         )
@@ -615,8 +615,8 @@ def patch(key: str, body: Mapping[str, Any]) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 NO_CALLBACK_ORIGIN = (
-    "Signing in needs OpenAlgo opened over https, or at 127.0.0.1 on this computer. Set "
-    "HOST_SERVER to that address, restart OpenAlgo, and open it there."
+    "Signing in needs HyperTrade opened over https, or at 127.0.0.1 on this computer. Set "
+    "HOST_SERVER to that address, restart HyperTrade, and open it there."
 )
 
 
@@ -678,7 +678,7 @@ def sign_in_origin(browser_origin: str | None) -> str:
     browser = oauth_discovery.origin_of(browser_origin) if browser_origin else None
     if browser is not None and browser != origin:
         raise StoreError(
-            f"Signing in comes back to OpenAlgo at {origin}. Open OpenAlgo at that address, then "
+            f"Signing in comes back to HyperTrade at {origin}. Open HyperTrade at that address, then "
             "press Sign in again.",
             409,
         )
@@ -741,10 +741,10 @@ def change_auth(key: str, body: Mapping[str, Any]) -> dict[str, Any]:
     connector = _require(key)
     row = connector.row
     if connector.source != SOURCE_CUSTOM or row is None:
-        raise StoreError(f"{connector.title} signs in as OpenAlgo set it up.", 409)
+        raise StoreError(f"{connector.title} signs in as HyperTrade set it up.", 409)
     method = body.get("auth_method")
     if method not in store.AUTH_METHODS:
-        raise StoreError("Choose how OpenAlgo signs in: oauth, header or none.")
+        raise StoreError("Choose how HyperTrade signs in: oauth, header or none.")
     store.check_address(row.url)
     if method == store.AUTH_OAUTH:
         return _switch_to_oauth(connector, body)
@@ -801,7 +801,7 @@ def _switch_to_oauth(connector: Connector, body: Mapping[str, Any]) -> dict[str,
     found, meta = adding.look(row.url)
     if found["detected"] != store.AUTH_OAUTH or meta is None:
         raise StoreError(
-            f"{connector.title} did not ask for a sign-in OpenAlgo can start. Keep its key or "
+            f"{connector.title} did not ask for a sign-in HyperTrade can start. Keep its key or "
             "choose No sign-in.",
             409,
         )
@@ -834,7 +834,7 @@ def _switch_to_oauth(connector: Connector, body: Mapping[str, Any]) -> dict[str,
                 token_endpoint=meta.token_endpoint,
             )
     except (StoreUnavailable, TimeoutError):
-        raise StoreError("OpenAlgo could not save the sign-in just now. Try again.", 503) from None
+        raise StoreError("HyperTrade could not save the sign-in just now. Try again.", 503) from None
     return _fresh(connector.key)
 
 
@@ -846,7 +846,7 @@ def _forget_sign_in(connector: Connector) -> None:
         oauth.sign_out(connector.key, connector.spec.url)
         oauth.forget(connector.key)
     except (StoreUnavailable, TimeoutError):
-        raise StoreError("OpenAlgo could not sign out just now. Try again.", 503) from None
+        raise StoreError("HyperTrade could not sign out just now. Try again.", 503) from None
 
 
 def sign_in_status(key: str, flow_id: str, owner: str) -> dict[str, Any]:
@@ -881,5 +881,5 @@ def sign_out(key: str) -> dict[str, Any]:
     try:
         oauth.sign_out(connector.key, connector.spec.url)
     except (StoreUnavailable, TimeoutError):
-        raise StoreError("OpenAlgo could not sign out just now. Try again.", 503) from None
+        raise StoreError("HyperTrade could not sign out just now. Try again.", 503) from None
     return _fresh(connector.key)

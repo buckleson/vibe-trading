@@ -130,7 +130,7 @@ FLIGHT_WAIT_S = 30.0
 HUB_CALL_TIMEOUT_S = 60.0
 MAX_CODE_CHARS = 4096
 MAX_CHALLENGE_CHARS = 4096
-CLIENT_NAME = "OpenAlgo"
+CLIENT_NAME = "HyperTrade"
 
 _TOKEN_CHARS = re.compile(r"[\x21-\x7e]{1,16384}")
 _CLIENT_ID_CHARS = re.compile(r"[\x21-\x7e]{1,1024}")
@@ -145,13 +145,13 @@ NO_REGISTRATION = (
 )
 NO_REGISTRATION_CIMD = (
     "This server signs in apps by a published app ID (a client ID metadata document), which "
-    "OpenAlgo does not support yet."
+    "HyperTrade does not support yet."
 )
 UNREACHABLE_START = "Could not reach the sign-in server. Try again."
 FLOW_GONE = "This sign-in is no longer available in this browser. Start again."
-INVALID_CALLBACK = "Invalid sign-in callback. Return to OpenAlgo and try again."
-INVALID_OR_EXPIRED = "Invalid or expired sign-in. Return to OpenAlgo and try again."
-NOT_COMPLETED = "OpenAlgo could not complete this sign-in. Start again."
+INVALID_CALLBACK = "Invalid sign-in callback. Return to HyperTrade and try again."
+INVALID_OR_EXPIRED = "Invalid or expired sign-in. Return to HyperTrade and try again."
+NOT_COMPLETED = "HyperTrade could not complete this sign-in. Start again."
 SIGNED_IN_PAGE = "Connected. You can close this tab."
 
 
@@ -479,10 +479,10 @@ def _registration_refusal(answer: oauth_http.Answer) -> str:
         shown = f"{retry_after} seconds" if retry_after.isdigit() else retry_after
         wait = f" It asked to wait: Retry-After {shown}."
     if not reason and not wait:
-        return "This server would not register OpenAlgo for sign-in. Try again later."
+        return "This server would not register HyperTrade for sign-in. Try again later."
     said = f": {reason}" if reason else "."
     return (
-        f"This server would not register OpenAlgo for sign-in (HTTP {answer.status}){said}{wait} "
+        f"This server would not register HyperTrade for sign-in (HTTP {answer.status}){said}{wait} "
         "Try again later."
     )
 
@@ -965,7 +965,7 @@ def _complete(flow: _Flow, args: Mapping[str, Sequence[str]]) -> tuple[str | Non
         _revoke(
             flow.meta.revocation_endpoint, tokens.refresh or tokens.access, flow.client, flow.url
         )
-        return "OpenAlgo could not save this sign-in. Start again.", False
+        return "HyperTrade could not save this sign-in. Start again.", False
     if not saved:
         _revoke(
             flow.meta.revocation_endpoint, tokens.refresh or tokens.access, flow.client, flow.url

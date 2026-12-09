@@ -69,7 +69,7 @@ PAUSED = (
     "Generate the API key again or log in to the broker again."
 )
 NOT_ON_DEVICES = (
-    "Custom JavaScript indicators are not sent to devices yet. They run on the OpenAlgo web."
+    "Custom JavaScript indicators are not sent to devices yet. They run on the HyperTrade web."
 )
 
 
@@ -471,9 +471,9 @@ def test_a_stale_or_malformed_hash_is_a_json_404_never_counted(app, saved, monke
     malformed = _get(client, MODULES + "NOT-A-HASH", headers=headers)
 
     _assert_error(
-        stale, 404, None, "This indicator changed on OpenAlgo. Open the chart again to fetch it."
+        stale, 404, None, "This indicator changed on HyperTrade. Open the chart again to fetch it."
     )
-    _assert_error(malformed, 404, None, "This indicator is not on OpenAlgo.")
+    _assert_error(malformed, 404, None, "This indicator is not on HyperTrade.")
 
 
 # --- refused ------------------------------------------------------------------------

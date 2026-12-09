@@ -178,7 +178,7 @@ def broker_display_name(broker: str) -> str:
 def position_read_failed_message(broker: str) -> str:
     """Return the sentence a trader reads when a smart order is refused."""
     return (
-        f"OpenAlgo could not read your open position from {broker_display_name(broker)}, "
+        f"HyperTrade could not read your open position from {broker_display_name(broker)}, "
         "so no order was sent. Check your positions and try again."
     )
 

@@ -86,10 +86,10 @@ PAUSED_LOG_EVERY_S = 3_600
 CSRF_MESSAGE = "Your session's form token expired. The chart setup will be saved again in a moment."
 RATE_LIMITED_MESSAGE = "Too many chart setup requests. Try again in a minute."
 SERVER_MESSAGE = "The chart setup could not be saved or read. Try again in a minute."
-NOT_FOUND_MESSAGE = "This chart setup address does not exist. Update OpenAlgo or the app."
+NOT_FOUND_MESSAGE = "This chart setup address does not exist. Update HyperTrade or the app."
 METHOD_MESSAGE = "This chart setup address does not take that kind of request."
 DEVICE_INDICATOR_MESSAGE = (
-    "Custom JavaScript indicators are not sent to devices yet. They run on the OpenAlgo web."
+    "Custom JavaScript indicators are not sent to devices yet. They run on the HyperTrade web."
 )
 SYMBOL_MESSAGE = "Pick a symbol from the search to read its details."
 EXCHANGE_MESSAGE = "Pick the symbol again from the search, so its exchange comes with it."

@@ -143,7 +143,7 @@ def test_unknown_client_and_bad_scope_are_refused():
 
 def test_device_name_is_cleaned():
     start = _start(name="Pіxel")
-    assert _row(start).device_name == "OpenAlgo Mobile"
+    assert _row(start).device_name == "HyperTrade Mobile"
 
 
 def test_the_21st_pending_request_is_refused():
@@ -205,7 +205,7 @@ def test_lookup_on_the_same_network(audit_path, clock):
     start = _start()
     clock.advance(seconds=20)
     page = svc.lookup_request(user_code=start.user_code, viewer="trader", viewer_ip=LAN_BROWSER)
-    assert page["client_name"] == "OpenAlgo Mobile"
+    assert page["client_name"] == "HyperTrade Mobile"
     assert page["device_name"] == "Pixel 8"
     assert page["request_ip"] == LAN_DEVICE
     assert page["request_network"] == "local network"

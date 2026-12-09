@@ -33,13 +33,13 @@ DENY = "deny"
 REPLY_EITHER = "Reply approve or deny."
 REPLY_DENY = "Reply deny."
 CANNOT_APPROVE = (
-    "That one cannot be approved from WhatsApp. Reply deny, or answer it in the chat in OpenAlgo."
+    "That one cannot be approved from WhatsApp. Reply deny, or answer it in the chat in HyperTrade."
 )
 PART_LOST = (
     "Part of this request did not reach you, so it cannot be approved from WhatsApp. "
-    "Reply deny, or answer it in the chat in OpenAlgo."
+    "Reply deny, or answer it in the chat in HyperTrade."
 )
-NOT_ON = "Your bots are not on WhatsApp. Turn them on in OpenAlgo: Agent, Settings, Chat apps."
+NOT_ON = "Your bots are not on WhatsApp. Turn them on in HyperTrade: Agent, Settings, Chat apps."
 NEW_CHAT = "Your next message starts a new chat with {bot}."
 STOPPED = "Stopped."
 NOTHING_RUNS = "Nothing is running."
@@ -49,8 +49,8 @@ PICK_BOT = (
 SWITCHED = "Now talking to {bot}. Your next message starts a new chat with it."
 NO_SUCH_BOT = "There is no bot {number}. Send /bots for the list."
 HOW_TO_PICK = "Send /bot and a number from /bots, such as /bot 2."
-NOT_READ = "OpenAlgo could not read your bots. Try again in a moment."
-NOT_DECIDED = "OpenAlgo could not take that answer. Answer it in the chat in OpenAlgo."
+NOT_READ = "HyperTrade could not read your bots. Try again in a moment."
+NOT_DECIDED = "HyperTrade could not take that answer. Answer it in the chat in HyperTrade."
 
 
 def label_of(phone: str | None) -> str:

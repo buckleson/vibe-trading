@@ -159,7 +159,7 @@ def broker_callback(broker, para=None):
         logger.warning(f"Refused a {broker} login answer that no login started from this browser")
         return _refuse_login(
             LOGIN_NOT_STARTED,
-            "This broker login was not started from OpenAlgo, or it took longer than "
+            "This broker login was not started from HyperTrade, or it took longer than "
             "10 minutes. Start the broker login again.",
         )
     finally:
@@ -1357,7 +1357,7 @@ def _dhan_initiate_oauth():
     if not has_pending_login("dhan"):
         return _refuse_login(
             LOGIN_NOT_STARTED,
-            "This broker login was not started from OpenAlgo, or it took longer than "
+            "This broker login was not started from HyperTrade, or it took longer than "
             "10 minutes. Start the broker login again.",
         )
     try:

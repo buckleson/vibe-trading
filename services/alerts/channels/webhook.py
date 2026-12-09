@@ -214,7 +214,7 @@ class WebhookChannel(AlertChannel):
             return DeliveryResult(
                 delivered=False,
                 message=f"No {self.label} webhook is saved. Add one on the {self.label} "
-                "page in OpenAlgo.",
+                "page in HyperTrade.",
             )
         rendered = self.render_text(text)
         if wait:
@@ -271,7 +271,7 @@ class WebhookChannel(AlertChannel):
             logger.warning(f"{self.label} alert not delivered: {type(error).__name__}")
             return DeliveryResult(
                 delivered=False,
-                message=f"OpenAlgo could not reach {self.label}. Check this server's internet "
+                message=f"HyperTrade could not reach {self.label}. Check this server's internet "
                 "connection.",
             )
         except Exception:
@@ -299,7 +299,7 @@ class WebhookChannel(AlertChannel):
             return f"{self.label} is limiting how fast messages are posted. Try again in a minute."
         if status_code >= 500:
             return f"{self.label} is having trouble right now. Try again later."
-        return f"{self.label} refused the message. The OpenAlgo log has the details."
+        return f"{self.label} refused the message. The HyperTrade log has the details."
 
     def _fit(self, text: str) -> str:
         """Cut an alert to the provider's length limit. Only alerts ever reach it."""

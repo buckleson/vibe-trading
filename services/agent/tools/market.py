@@ -985,7 +985,7 @@ def normalise_interval(
 
     alias = _interval_alias(cleaned)
     alias_notice = (
-        f"The interval was read as {alias!r} rather than {cleaned!r}. OpenAlgo writes "
+        f"The interval was read as {alias!r} rather than {cleaned!r}. HyperTrade writes "
         "minutes as 'm', hours as 'h', and days, weeks and months as 'D', 'W' and 'M'."
         if alias
         else None

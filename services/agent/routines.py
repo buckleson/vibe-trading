@@ -35,7 +35,7 @@ LATE_LIMIT = timedelta(hours=12)
 FAILURES_BEFORE_SPACING = 3
 FIRST_SPACING = timedelta(hours=1)
 LATER_SPACING = timedelta(hours=4)
-INTERRUPTED = "OpenAlgo stopped while starting this run."
+INTERRUPTED = "HyperTrade stopped while starting this run."
 EXCHANGE = "NSE"
 
 
@@ -308,7 +308,7 @@ def _held_back(
 ) -> tuple[str, str] | None:
     """The status and reason a due time is recorded with instead of a run, if any."""
     if now - due > LATE_LIMIT:
-        return "missed", f"Missed: OpenAlgo was not running at {_ist_label(due)}."
+        return "missed", f"Missed: HyperTrade was not running at {_ist_label(due)}."
     if routine.last_chat is not None and live_turns.busy(routine.last_chat, routine.user_id):
         return "skipped", "Skipped: the run before it was still answering."
     return None

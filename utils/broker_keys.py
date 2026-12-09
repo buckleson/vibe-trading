@@ -687,7 +687,7 @@ def publish_broker_keys(keys, if_generation=None):
             broker=keys.broker, values={var: _process_value(var) for var in ENV_VARS.values()}
         )
     if changed:
-        where = "the .env file" if keys.source == "env" else "the keys saved in OpenAlgo"
+        where = "the .env file" if keys.source == "env" else "the keys saved in HyperTrade"
         logger.info(f"Using {where} for {broker_title(keys.broker)}")
     return True
 

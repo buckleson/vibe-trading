@@ -1510,7 +1510,7 @@ class TestNoTradingThroughAConnector:
         status, body = ask(
             client, "POST", f"{MCP}/servers", {"key": "acme", "title": "Acme", "url": url}
         )
-        assert status == 400 and "OpenAlgo's own MCP server" in body["message"]
+        assert status == 400 and "HyperTrade's own MCP server" in body["message"]
 
     @pytest.mark.parametrize(
         "url", ["http://127.0.0.1:8123/mcp", "http://127.0.0.1:5000/api/mcp-notes"]

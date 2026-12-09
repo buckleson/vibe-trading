@@ -164,7 +164,7 @@ def binding_refusal(
     """
     if binding is None or not binding.known:
         return (
-            "OpenAlgo could not confirm which broker this strategy's run trades on, so "
+            "HyperTrade could not confirm which broker this strategy's run trades on, so "
             "nothing was sent. Try again; if this repeats, check the run's positions at "
             "your broker."
         )
@@ -172,7 +172,7 @@ def binding_refusal(
     if _broker_key(binding.broker) != _broker_key(broker):
         current = _broker_name(_broker_key(broker))
         return (
-            f"OpenAlgo is logged in to {current}, but this strategy's run trades on "
+            f"HyperTrade is logged in to {current}, but this strategy's run trades on "
             f"{bound}, so nothing was sent to {current}. Log in to {bound} to manage it."
         )
     if binding.account and not account:
@@ -180,13 +180,13 @@ def binding_refusal(
         # records no account, or a read that failed, does not show the session
         # is still that account's.
         return (
-            f"OpenAlgo could not confirm which {bound} account is logged in, so nothing was "
+            f"HyperTrade could not confirm which {bound} account is logged in, so nothing was "
             f"sent. This strategy's run trades on {bound} account {binding.account}. Log in "
             f"to {bound} with that account to manage it."
         )
     if binding.account and _account_key(binding.account) != _account_key(account):
         return (
-            f"OpenAlgo is logged in to {bound} account {account}, but this strategy's run "
+            f"HyperTrade is logged in to {bound} account {account}, but this strategy's run "
             f"trades on {bound} account {binding.account}, so nothing was sent. Log in to "
             f"{bound} with account {binding.account} to manage it."
         )

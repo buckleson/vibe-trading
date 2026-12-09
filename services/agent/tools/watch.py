@@ -22,7 +22,7 @@ logger = get_logger(__name__)
 NO_CHAT = "This turn has no chat to come back to."
 ROUTINE_REFUSAL = "A routine's run sets no watches: the routine runs again on its schedule."
 NO_UPDATES = (
-    "The broker sends OpenAlgo no order updates, so nothing would bring you back when it "
+    "The broker sends HyperTrade no order updates, so nothing would bring you back when it "
     "ends. Use check_back to look at it again at a set time."
 )
 

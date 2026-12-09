@@ -37,7 +37,7 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 
 logger = get_logger(__name__)
 
-UNKNOWN_TOOL = "OpenAlgo offers no tool named {name} in this conversation."
+UNKNOWN_TOOL = "HyperTrade offers no tool named {name} in this conversation."
 #: Claude Code 2.1.285 and later keep an MCP tool behind ToolSearch when its
 #: ``tools/list`` entry carries this ``_meta`` key set to False (checked on 2.1.337).
 ALWAYS_LOAD_META = "anthropic/alwaysLoad"
@@ -66,7 +66,7 @@ ALWAYS_LOADED: frozenset[str] = frozenset(
         "profile_update",
     }
 )
-TOOL_FAILED = "{name} failed inside OpenAlgo. Answer without it, or try it once more."
+TOOL_FAILED = "{name} failed inside HyperTrade. Answer without it, or try it once more."
 
 
 @dataclass(frozen=True)

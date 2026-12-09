@@ -175,7 +175,7 @@ _PLAN_ANOTHER_MODEL = (
     "for it."
 )
 _PLAN_LIMIT = (
-    "Your ChatGPT plan has reached its usage limit for OpenAlgo. Check Usage in ChatGPT "
+    "Your ChatGPT plan has reached its usage limit for HyperTrade. Check Usage in ChatGPT "
     "Settings, or wait for the limit to reset."
 )
 
@@ -191,7 +191,7 @@ _PLAN_MARKERS: tuple[tuple[str, str], ...] = (
     ),
     (
         "subscription_sharing_user_not_eligible",
-        "This ChatGPT account's plan cannot be used from OpenAlgo. Check the plan in ChatGPT "
+        "This ChatGPT account's plan cannot be used from HyperTrade. Check the plan in ChatGPT "
         "Settings, or choose a model with an API key in agent settings.",
     ),
     ("subscription_sharing_unsupported_capability", _PLAN_ANOTHER_MODEL),
@@ -298,7 +298,7 @@ def _sentence(category: str | None, label: str | None) -> str:
         _RATE: f"{Who} is limiting requests right now. Wait a minute, then try again.",
         _CONTENT: f"{Who} declined to answer this request. Rephrase it and try again.",
         _TIMEOUT: f"{Who} took too long to answer. Try again.",
-        _CONNECTION: f"OpenAlgo could not reach {who}. Check that the server is online, then try again.",
+        _CONNECTION: f"HyperTrade could not reach {who}. Check that the server is online, then try again.",
         _UNAVAILABLE: f"{Who} is having trouble right now. Try again in a few minutes.",
         _BAD_REQUEST: (
             f"{Who} could not process this request. Try again, or choose another model in agent settings."

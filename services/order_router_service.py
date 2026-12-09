@@ -13,7 +13,7 @@ from utils.logging import get_logger
 logger = get_logger(__name__)
 
 ORDER_MODE_UNREADABLE_MESSAGE = (
-    "OpenAlgo could not read whether this account needs your approval for orders, "
+    "HyperTrade could not read whether this account needs your approval for orders, "
     "so nothing was sent. Try again in a moment."
 )
 INVALID_API_KEY_MESSAGE = "Invalid openalgo apikey"

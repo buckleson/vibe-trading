@@ -98,7 +98,7 @@ _PAPER_NOTE = (
 )
 
 _UNEXPECTED_SHAPE_NOTE = (
-    "The broker returned this book in a shape OpenAlgo does not recognise as a row list, so it "
+    "The broker returned this book in a shape HyperTrade does not recognise as a row list, so it "
     "is passed through unchanged. Read it as it is rather than assuming the book is empty."
 )
 

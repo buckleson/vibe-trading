@@ -696,7 +696,7 @@ def _limits(value: Any, where: str) -> Mapping[str, float | int]:
         if not rule.admits(float(raw)):
             low = f"above {rule.low:g}" if rule.low_open else f"at least {rule.low:g}"
             raise ModuleInvalid(
-                f"{where}.{name} must be {low} and at most OpenAlgo's ceiling of {rule.high:g}"
+                f"{where}.{name} must be {low} and at most HyperTrade's ceiling of {rule.high:g}"
             )
         limits[name] = int(raw) if rule.integer else float(raw)
     return MappingProxyType(limits)
@@ -706,7 +706,7 @@ def _check_order_verbs(name: str, access: str, where: str) -> None:
     if tool_rules.is_trading_action(name):
         raise ModuleInvalid(
             f"{where} {name} looks like a trading or money action; orders go only through "
-            "OpenAlgo's own order tools"
+            "HyperTrade's own order tools"
         )
     if tool_rules.is_named_for_action(name) and access != ACCESS_WRITE:
         raise ModuleInvalid(
@@ -807,7 +807,7 @@ def _auth(value: Any, where: str) -> ModuleAuth:
             f"{where}.header_name must be a plain header name of letters, digits and '-'"
         )
     if is_reserved_header(header):
-        raise ModuleInvalid(f"{where}.header_name {header} is a header OpenAlgo sets itself")
+        raise ModuleInvalid(f"{where}.header_name {header} is a header HyperTrade sets itself")
     return ModuleAuth(
         kind=AUTH_HEADER,
         header_name=header,
@@ -1141,7 +1141,7 @@ def _manifest_slug(manifest: Mapping[str, Any], folder: Path) -> str:
             f"{MANIFEST} slug must be 2 to 24 lower-case letters and digits, starting with a letter"
         )
     if slug in _RESERVED_SLUGS:
-        raise ModuleInvalid(f"{MANIFEST} slug {slug} is reserved for OpenAlgo itself")
+        raise ModuleInvalid(f"{MANIFEST} slug {slug} is reserved for HyperTrade itself")
     if slug != folder.name:
         raise ModuleInvalid(f"{MANIFEST} slug {slug} does not match the folder name")
     return slug

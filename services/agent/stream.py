@@ -199,13 +199,13 @@ MAX_TURN_SECONDS = 900.0
 
 #: What a turn cut off by :data:`MAX_TURN_SECONDS` ends with.
 TURN_TOO_LONG_MESSAGE = (
-    "This answer ran longer than OpenAlgo allows for one reply, so it was stopped. "
+    "This answer ran longer than HyperTrade allows for one reply, so it was stopped. "
     "Send a follow-up to continue from here."
 )
 
 #: What a turn cut off because the server is shutting down ends with.
 SERVER_STOPPING_MESSAGE = (
-    "OpenAlgo is restarting, so this answer was stopped. Send it again in a minute."
+    "HyperTrade is restarting, so this answer was stopped. Send it again in a minute."
 )
 
 #: Sentinel put on the queue by the producer's `finally`. Its arrival is the

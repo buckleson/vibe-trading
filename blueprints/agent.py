@@ -214,10 +214,10 @@ MAX_CHATGPT_IMPORT_BYTES = 65_536
 CHATGPT_SIGN_IN_TOOL = Path(__file__).resolve().parents[1] / "scripts" / "chatgpt_sign_in.py"
 CHATGPT_SIGN_IN_TOOL_NAME = "chatgpt_sign_in.py"
 CHATGPT_IMPORT_CODE_REFUSED = (
-    "This import code is wrong, already used or expired. Make a new code in OpenAlgo's agent "
+    "This import code is wrong, already used or expired. Make a new code in HyperTrade's agent "
     "settings and enter it in the sign-in tool."
 )
-CHATGPT_IMPORT_STORED = "ChatGPT is connected. OpenAlgo renews access on its own from now on."
+CHATGPT_IMPORT_STORED = "ChatGPT is connected. HyperTrade renews access on its own from now on."
 
 #: The longest prompt one turn may carry. A model's own context window is the
 #: real limit; this only stops a single request pinning memory before the run
@@ -1106,7 +1106,7 @@ def _test_engine_model(row: agent_db.AgProviderModel, username: str | None) -> t
         ok, message = False, exc.sentence
     except Exception:
         logger.exception("Could not test engine model %s", row.id)
-        return _error("OpenAlgo could not check this engine model. Try again.", 500)
+        return _error("HyperTrade could not check this engine model. Try again.", 500)
     return _ok(
         {
             "ok": ok,
@@ -1501,7 +1501,7 @@ def get_mcp_servers():
         listing = manage.listing()
     except Exception:
         logger.exception("Could not list the MCP connectors")
-        return _error("OpenAlgo could not list the connectors. Try again in a moment.", 500)
+        return _error("HyperTrade could not list the connectors. Try again in a moment.", 500)
     return _ok({"enabled": enabled, **listing})
 
 
@@ -1536,7 +1536,7 @@ def create_mcp_server():
         return _sign_in_refused(exc)
     except Exception:
         logger.exception("Could not add an MCP connector")
-        return _error("OpenAlgo could not save the connector. Try again.", 500)
+        return _error("HyperTrade could not save the connector. Try again.", 500)
     return _ok({"data": data}, 201)
 
 
@@ -1563,7 +1563,7 @@ def update_mcp_server(key: str):
         return _mcp_refused(exc)
     except Exception:
         logger.exception("Could not edit MCP connector %s", key)
-        return _error("OpenAlgo could not save the connector. Try again.", 500)
+        return _error("HyperTrade could not save the connector. Try again.", 500)
     return _ok({"data": data})
 
 
@@ -1590,7 +1590,7 @@ def patch_mcp_server(key: str):
         return _mcp_refused(exc)
     except Exception:
         logger.exception("Could not change MCP connector %s", key)
-        return _error("OpenAlgo could not change the connector. Try again.", 500)
+        return _error("HyperTrade could not change the connector. Try again.", 500)
     return _ok({"data": data})
 
 
@@ -1611,7 +1611,7 @@ def delete_mcp_server(key: str):
         return _mcp_refused(exc)
     except Exception:
         logger.exception("Could not delete MCP connector %s", key)
-        return _error("OpenAlgo could not delete the connector. Try again.", 500)
+        return _error("HyperTrade could not delete the connector. Try again.", 500)
     return _ok()
 
 
@@ -1641,7 +1641,7 @@ def test_mcp_servers():
         return _mcp_refused(exc)
     except Exception:
         logger.exception("The MCP connection test could not be run")
-        return _error("OpenAlgo could not run the test. Try again.", 500)
+        return _error("HyperTrade could not run the test. Try again.", 500)
     return _ok({"results": results})
 
 
@@ -1697,7 +1697,7 @@ def start_mcp_sign_in(key: str) -> ResponseReturnValue:
         return _sign_in_refused(exc)
     except Exception:
         logger.exception("Could not start the sign-in of MCP connector %s", key)
-        return _error("OpenAlgo could not start the sign-in. Try again.", 500)
+        return _error("HyperTrade could not start the sign-in. Try again.", 500)
     return _ok({"data": data})
 
 
@@ -1748,7 +1748,7 @@ def probe_mcp_server() -> ResponseReturnValue:
         return _mcp_refused(exc)
     except Exception:
         logger.exception("Could not look at a new MCP connector's address")
-        return _error("OpenAlgo could not reach that address. Try again.", 500)
+        return _error("HyperTrade could not reach that address. Try again.", 500)
     return _ok({"data": data})
 
 
@@ -1779,7 +1779,7 @@ def start_new_mcp_sign_in() -> ResponseReturnValue:
         return _sign_in_refused(exc)
     except Exception:
         logger.exception("Could not start the sign-in of a new MCP connector")
-        return _error("OpenAlgo could not start the sign-in. Try again.", 500)
+        return _error("HyperTrade could not start the sign-in. Try again.", 500)
     return _ok({"data": data})
 
 
@@ -1806,7 +1806,7 @@ def finish_new_mcp_sign_in(flow_id: str) -> ResponseReturnValue:
         return _mcp_refused(exc)
     except Exception:
         logger.exception("Could not save a new MCP connector after its sign-in")
-        return _error("OpenAlgo could not save the connector. Try again.", 500)
+        return _error("HyperTrade could not save the connector. Try again.", 500)
     return _ok({"data": data}, 201)
 
 
@@ -1835,7 +1835,7 @@ def change_mcp_sign_in_method(key: str) -> ResponseReturnValue:
         return _sign_in_refused(exc)
     except Exception:
         logger.exception("Could not change how MCP connector %s signs in", key)
-        return _error("OpenAlgo could not change the sign-in method. Try again.", 500)
+        return _error("HyperTrade could not change the sign-in method. Try again.", 500)
     return _ok({"data": data})
 
 
@@ -1856,7 +1856,7 @@ def mcp_sign_out(key: str) -> ResponseReturnValue:
         return _mcp_refused(exc)
     except Exception:
         logger.exception("Could not sign MCP connector %s out", key)
-        return _error("OpenAlgo could not sign out just now. Try again.", 500)
+        return _error("HyperTrade could not sign out just now. Try again.", 500)
     return _ok({"data": data})
 
 
@@ -1931,7 +1931,7 @@ def mcp_sign_in_check(flow_id: str) -> Response:
     except oauth.SignInError:
         page = sign_in_page.outcome_page(
             heading="This sign-in has ended",
-            text="It expired or was already used. Return to OpenAlgo and start the sign-in again.",
+            text="It expired or was already used. Return to HyperTrade and start the sign-in again.",
         )
         return _sign_in_page(page, 404)
     except Exception as exc:
@@ -2228,7 +2228,7 @@ def chatgpt_import():
         return _error(str(exc), 503 if exc.transient else 400)
     except Exception as exc:
         logger.error("A ChatGPT sign-in upload failed: %s", type(exc).__name__)
-        return _error("OpenAlgo could not store the ChatGPT sign-in. Try again.", 500)
+        return _error("HyperTrade could not store the ChatGPT sign-in. Try again.", 500)
 
     agent_events.sign_in_moved(agent_events.CHATGPT)
     return _ok(
@@ -2252,7 +2252,7 @@ def chatgpt_sign_in_tool():
         data = CHATGPT_SIGN_IN_TOOL.read_bytes()
     except OSError as exc:
         logger.error("The ChatGPT sign-in tool could not be read: %s", type(exc).__name__)
-        return _error("This OpenAlgo install does not include the ChatGPT sign-in tool.", 404)
+        return _error("This HyperTrade install does not include the ChatGPT sign-in tool.", 404)
     return Response(
         data,
         mimetype="text/x-python",
@@ -2276,7 +2276,7 @@ def chatgpt_sign_in_tool():
 # Every flow it reports is checked again here before it is sent.
 # ---------------------------------------------------------------------------
 
-ENGINE_SETTINGS_UNREADABLE = "OpenAlgo could not read the engine settings. Try again."
+ENGINE_SETTINGS_UNREADABLE = "HyperTrade could not read the engine settings. Try again."
 MAX_SIGN_IN_FLOW_ID_CHARS = 128
 MAX_SIGN_IN_MESSAGE_CHARS = 500
 
@@ -2345,7 +2345,7 @@ def _sign_in_method(row: Mapping[str, Any]) -> str | None:
 def _where_to_run(ctx: Any) -> str:
     """Where a shown command is typed, in the words of a trader's sentence."""
     shell = "PowerShell" if ctx.shell == "powershell" else "a terminal"
-    return f"in {shell} on the machine running OpenAlgo"
+    return f"in {shell} on the machine running HyperTrade"
 
 
 def _engine_models(models: Mapping[str, Any] | None) -> dict[str, Any] | None:
@@ -2554,7 +2554,7 @@ def list_engines():
         listing = _engine_listing(settings)
     except Exception:
         logger.exception("Could not list the agent engines")
-        return _error("OpenAlgo could not list the engines. Try again.", 500)
+        return _error("HyperTrade could not list the engines. Try again.", 500)
     return _ok({"data": listing})
 
 
@@ -2577,7 +2577,7 @@ def refresh_engines():
         engine_discovery.request_refresh(_cli_paths(settings))
     except Exception:
         logger.exception("Could not start an engine refresh")
-        return _error("OpenAlgo could not start a new check. Try again.", 500)
+        return _error("HyperTrade could not start a new check. Try again.", 500)
     return _ok({"data": {"refreshing": True}}, 202)
 
 
@@ -2635,7 +2635,7 @@ def update_engine(kind: str):
 
     saved, failure = agent_db.set_engine_cli_path(kind, new_path)
     if not saved:
-        return _error(failure or "OpenAlgo could not save the program path. Try again.", 500)
+        return _error(failure or "HyperTrade could not save the program path. Try again.", 500)
     logger.info("Engine %s program path %s", kind, "saved" if new_path else "cleared")
 
     settings[kind] = {**settings.get(kind, {}), "cli_path": new_path}
@@ -2645,7 +2645,7 @@ def update_engine(kind: str):
     except Exception:
         logger.exception("Could not refresh the engines after a program path change")
         return _error(
-            "The program path was saved, but OpenAlgo could not check it again. Check again.",
+            "The program path was saved, but HyperTrade could not check it again. Check again.",
             500,
         )
     return _ok({"data": snapshot, "message": message})
@@ -2668,7 +2668,7 @@ def _switch_engine(spec: EngineSpec, enabled: Any) -> tuple[Response, int]:
     if saved is agent_engines_db.SwitchSaved.UNTESTED:
         return _error(engine_confinement.test_first_sentence(spec.title), 400)
     if saved is not agent_engines_db.SwitchSaved.SAVED:
-        return _error(f"OpenAlgo could not switch {spec.title}. Try again.", 500)
+        return _error(f"HyperTrade could not switch {spec.title}. Try again.", 500)
     logger.info("Engine %s %s for chats", spec.kind, "on" if enabled else "off")
     try:
         engine_chat.record_engine_rows(spec)
@@ -2726,7 +2726,7 @@ def test_engine(kind: str):
         return _engine_refusal(exc)
     except Exception:
         logger.exception("Could not run the safety test of engine %s", spec.kind)
-        return _error(f"OpenAlgo could not run the safety test of {spec.title}. Try again.", 500)
+        return _error(f"HyperTrade could not run the safety test of {spec.title}. Try again.", 500)
 
     snapshot = None
     settings, refusal_response = _saved_engines()
@@ -2781,7 +2781,7 @@ def add_engine_model(kind: str):
         return _error(exc.sentence, exc.status)
     except Exception:
         logger.exception("Could not add engine %s as a model", spec.kind)
-        return _error(f"OpenAlgo could not add {spec.title} as a model. Try again.", 500)
+        return _error(f"HyperTrade could not add {spec.title} as a model. Try again.", 500)
     return _ok({"data": _with_resolved_capabilities(row), "message": message}, 201)
 
 
@@ -2810,8 +2810,8 @@ def start_engine_sign_in(kind: str):
 
     if not spec.sign_in.started_by_openalgo:
         return _error(
-            f"Sign in to {spec.title} yourself, in a terminal on the machine running OpenAlgo, "
-            f"then check again. OpenAlgo never signs in to {spec.title} for you.",
+            f"Sign in to {spec.title} yourself, in a terminal on the machine running HyperTrade, "
+            f"then check again. HyperTrade never signs in to {spec.title} for you.",
             400,
         )
     unavailable = _engine_unavailable(spec)
@@ -2853,7 +2853,7 @@ def engine_sign_in_status(kind: str):
         flow = _device_login().status(kind)
     except Exception:
         logger.exception("Could not read the %s sign-in", spec.title)
-        return _error(f"OpenAlgo could not read {spec.title}'s sign-in. Try again.", 500)
+        return _error(f"HyperTrade could not read {spec.title}'s sign-in. Try again.", 500)
     return _ok({"data": _sign_in_flow(spec, flow)})
 
 
@@ -2938,7 +2938,7 @@ def sign_out_engine(kind: str):
         snapshot = _one_engine(settings, kind)
     except Exception:
         logger.exception("Could not list the agent engines after a sign-out")
-        return _error("OpenAlgo could not list the engines. Try again.", 500)
+        return _error("HyperTrade could not list the engines. Try again.", 500)
     return _ok({"data": snapshot})
 
 
@@ -4325,7 +4325,7 @@ def channel_turn_on(kind: str):
     device = _whatsapp_device(username, config)
     if not device["yours"]:
         return _error(
-            "WhatsApp is linked to OpenAlgo by another user."
+            "WhatsApp is linked to HyperTrade by another user."
             if device["linked"]
             else "Link WhatsApp on the WhatsApp page first.",
             409,
@@ -4356,7 +4356,7 @@ def channel_code(kind: str):
     bot = _telegram_bot()
     if not bot["running"]:
         return _error(
-            "Start OpenAlgo's Telegram bot on the Telegram page first: the code is sent to it.",
+            "Start HyperTrade's Telegram bot on the Telegram page first: the code is sent to it.",
             409,
             {"kind": "config"},
         )
@@ -4657,7 +4657,7 @@ def compact_conversation(conversation_id: int):
             {"kind": "busy"},
         )
     return _error(
-        "OpenAlgo could not summarize this chat. Try again, or start a new chat.",
+        "HyperTrade could not summarize this chat. Try again, or start a new chat.",
         502,
         {"kind": "provider"},
     )
@@ -5527,7 +5527,7 @@ def _preconditions_for(username: str, *, api_model: bool = True):
 
 def _no_api_key():
     return _error(
-        "This deployment has no OpenAlgo API key. Generate one at /apikey "
+        "This deployment has no HyperTrade API key. Generate one at /apikey "
         "so the agent's tools can reach the platform.",
         409,
         {"kind": "config"},
@@ -6897,7 +6897,7 @@ def _signed_out_backup(
         stored_user = None
     if stored_user is None:
         _discard_empty_conversation(opened_here, conversation_id, username)
-        return _error("OpenAlgo could not save your message. Try again.", 500)
+        return _error("HyperTrade could not save your message. Try again.", 500)
     if not conversation.title:
         agent_db.update_conversation(conversation_id, username, title=ask.message[:80])
     chunks = stream(stored_user.get("id") or "")
@@ -7040,7 +7040,7 @@ def _engine_chat_turn(
         if stored_user is None:
             run.abandon()
             _discard_empty_conversation(opened_here, conversation_id, username)
-            return _error("OpenAlgo could not save your message. Try again.", 500)
+            return _error("HyperTrade could not save your message. Try again.", 500)
         user_message_id = stored_user.get("id") or ""
         run.set_question(user_message_id)
         cancel = _TurnCancel(run)

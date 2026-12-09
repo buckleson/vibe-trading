@@ -59,7 +59,7 @@ __all__ = [
 ]
 
 ADDRESS_REFUSED = (
-    "OpenAlgo does not connect to this address: it is a link-local, multicast or reserved "
+    "HyperTrade does not connect to this address: it is a link-local, multicast or reserved "
     "network address, such as a cloud metadata service."
 )
 

@@ -241,7 +241,7 @@ def engine_models(
     if signed_in is None:
         return EngineModels(
             None,
-            note=f"OpenAlgo lists {spec.title}'s models once {spec.title} reports its sign-in.",
+            note=f"HyperTrade lists {spec.title}'s models once {spec.title} reports its sign-in.",
         )
     program = tuple(argv)
     if not fresh:

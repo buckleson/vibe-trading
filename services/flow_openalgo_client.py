@@ -679,7 +679,7 @@ class FlowOpenAlgoClient:
             logger.exception(f"Could not send a {channel.label} alert from Flow")
             return {
                 "status": "error",
-                "error": f"The {channel.label} alert could not be sent. The OpenAlgo log has the details.",
+                "error": f"The {channel.label} alert could not be sent. The HyperTrade log has the details.",
             }
         if result.ok:
             return {"status": "success", "data": {"message": result.message}}

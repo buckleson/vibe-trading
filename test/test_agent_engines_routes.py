@@ -594,7 +594,7 @@ def test_sign_in_before_any_check_is_refused_with_a_sentence(client, engines):
     status, body = ask(client, "post", f"{ENGINES}/codex/sign-in", {})
 
     assert status == 409
-    assert body["message"].startswith("OpenAlgo has not checked Codex yet.")
+    assert body["message"].startswith("HyperTrade has not checked Codex yet.")
     assert login_calls(engines.home, "codex") == []
 
 
@@ -622,14 +622,14 @@ def test_claude_code_is_never_signed_in_or_out_from_here(client, engines):
     sign_out = ask(client, "post", f"{ENGINES}/claude_code/sign-out")
 
     assert sign_in[0] == 400
-    assert "in a terminal on the machine running OpenAlgo" in sign_in[1]["message"]
+    assert "in a terminal on the machine running HyperTrade" in sign_in[1]["message"]
     for status, body in (poll, cancel):
         assert status == 200 and body["data"]["state"] == "idle"
         assert body["data"]["flow_id"] is None
     assert sign_out[0] == 400
     assert sign_out[1]["message"].startswith("Sign Claude Code out yourself")
     shell = "PowerShell" if IS_WINDOWS else "a terminal"
-    assert f"in {shell} on the machine running OpenAlgo" in sign_out[1]["message"]
+    assert f"in {shell} on the machine running HyperTrade" in sign_out[1]["message"]
     assert sign_out[1]["message"].endswith(" auth logout")
     claude_argv = [call["argv"] for call in calls(engines.home, "claude")]
     assert ["auth", "login"] not in claude_argv and ["auth", "logout"] not in claude_argv

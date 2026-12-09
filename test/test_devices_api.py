@@ -393,7 +393,7 @@ def test_lookup_on_the_same_network_shows_the_code(client, audit_path):
     request = body["request"]
     assert request["same_network"] is True
     assert request["user_code"] == start.user_code
-    assert request["client_name"] == "OpenAlgo Mobile"
+    assert request["client_name"] == "HyperTrade Mobile"
     assert [s["name"] for s in request["scopes"]] == [
         "read:market",
         "read:account",
@@ -649,7 +649,7 @@ def test_the_list_shows_only_this_users_devices(client):
     assert body["recent"] == []
     row = body["active"][0]
     assert row["device_name"] == "Pixel 8"
-    assert row["client_name"] == "OpenAlgo Mobile"
+    assert row["client_name"] == "HyperTrade Mobile"
     assert row["scope_labels"] == ["Market data", "Account"]
     assert row["new"] is True
 

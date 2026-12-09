@@ -33,19 +33,19 @@ RETURNED_TO_PENDING = "returned_to_pending"
 
 #: What the operator reads when the approval could not be recorded as sending.
 CLAIM_FAILED_MESSAGE = (
-    "The order was not sent to your broker, because OpenAlgo could not record it "
+    "The order was not sent to your broker, because HyperTrade could not record it "
     "as being sent. It is back in the pending list: approve it again in a moment."
 )
 
 #: The same, when it could not even be put back in the pending list.
 CLAIM_FAILED_STUCK_MESSAGE = (
-    "The order was not sent to your broker, because OpenAlgo could not record it "
+    "The order was not sent to your broker, because HyperTrade could not record it "
     "as being sent. Place it again from your trading platform."
 )
 
 #: What the operator reads when the broker pacer refused the order (gthread only).
 REFUSED_BACK_TO_PENDING_MESSAGE = (
-    "The order was not sent: OpenAlgo is pacing requests to stay within your "
+    "The order was not sent: HyperTrade is pacing requests to stay within your "
     "broker's rate limit, and its turn was too far away. It is back in the "
     "pending list, so approve it again in a few seconds."
 )

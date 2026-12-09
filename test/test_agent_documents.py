@@ -287,7 +287,7 @@ class TestRefusals:
             {"word/document.xml": f"{PROLOG}<w:document {W}/>"}, method=zipfile.ZIP_BZIP2
         )
 
-        with pytest.raises(documents.DocumentError, match="compression OpenAlgo does not read"):
+        with pytest.raises(documents.DocumentError, match="compression HyperTrade does not read"):
             documents.read(data, 1_000)
 
     def test_a_zip_member_in_another_compression_is_listed_but_not_shown(self):

@@ -28,8 +28,8 @@ import services.chart_sync_modules as modules
 KEY = "cd" * 32
 TELEGRAM = "7123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw"
 CREDS = (("api_key", KEY), ("telegram", TELEGRAM))
-CHANGED = "This indicator changed on OpenAlgo. Open the chart again to fetch it."
-NOT_ON = "This indicator is not on OpenAlgo."
+CHANGED = "This indicator changed on HyperTrade. Open the chart again to fetch it."
+NOT_ON = "This indicator is not on HyperTrade."
 INDICATOR = b"export default function ({ registerIndicator }) { /* vwap */ }\n"
 SCRIPT = b"study('RSI divergence')\nplot(rsi(close, 14))\n"
 

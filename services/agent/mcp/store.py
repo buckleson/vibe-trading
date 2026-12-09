@@ -452,7 +452,7 @@ def check_url(raw: Any) -> str:
         raise StoreError("The address must not end with a # part.")
     if _is_this_apps_mcp(parts):
         raise StoreError(
-            "That address is OpenAlgo's own MCP server. The agent already has OpenAlgo's "
+            "That address is HyperTrade's own MCP server. The agent already has HyperTrade's "
             "tools, with your approval for orders; add a different server."
         )
     return url
@@ -554,7 +554,7 @@ def _check_header_name(name: Any) -> str:
             "A header name may hold only letters, digits and '-', and must start with a letter."
         )
     if mcp_modules.is_reserved_header(name):
-        raise StoreError(f"OpenAlgo sets the {name} header itself. Use a different header.")
+        raise StoreError(f"HyperTrade sets the {name} header itself. Use a different header.")
     return name
 
 
@@ -636,7 +636,7 @@ def _check_key(raw: Any) -> str:
             "underscores, starting with a letter."
         )
     if key in _taken_keys():
-        raise StoreError(f"{key} is reserved for a connector that ships with OpenAlgo.", 409)
+        raise StoreError(f"{key} is reserved for a connector that ships with HyperTrade.", 409)
     return key
 
 
@@ -709,7 +709,7 @@ def _commit(action: str, key: str) -> None:
     except SQLAlchemyError as exc:
         session.rollback()
         logger.error("Could not %s MCP connector %s: %s", action, key, type(exc).__name__)
-        raise StoreError("OpenAlgo could not save the connector. Try again.", 500) from None
+        raise StoreError("HyperTrade could not save the connector. Try again.", 500) from None
     agent_db.hold_secrets_for_masking()
 
 
@@ -724,7 +724,7 @@ def _require_custom(key: str, verb: str) -> agent_db.AgMcpServer:
     model = _require(key)
     if model.source != SOURCE_CUSTOM:
         raise StoreError(
-            f"This connector is part of OpenAlgo, so it cannot be {verb}. You can switch it off.",
+            f"This connector is part of HyperTrade, so it cannot be {verb}. You can switch it off.",
             409,
         )
     return model
@@ -779,7 +779,7 @@ def _compare_and_set(
     except SQLAlchemyError as exc:
         session.rollback()
         logger.error("Could not %s MCP connector %s: %s", action, key, type(exc).__name__)
-        raise StoreError("OpenAlgo could not save the connector. Try again.", 500) from None
+        raise StoreError("HyperTrade could not save the connector. Try again.", 500) from None
     _commit(action, key)
     if updated:
         _changed()
@@ -849,7 +849,7 @@ def check_custom(
         .count()
     )
     if custom >= MAX_CUSTOM:
-        raise StoreError(f"OpenAlgo keeps at most {MAX_CUSTOM} connectors you add.", 409)
+        raise StoreError(f"HyperTrade keeps at most {MAX_CUSTOM} connectors you add.", 409)
     return CustomDraft(
         key=checked_key,
         title=clean_title,
@@ -953,7 +953,7 @@ def free_key(name: Any) -> str:
         candidate = f"{base}_{number}"
         if candidate not in taken:
             return candidate
-    raise StoreError("OpenAlgo could not find a free name for the connector. Enter one.")
+    raise StoreError("HyperTrade could not find a free name for the connector. Enter one.")
 
 
 def update_custom(

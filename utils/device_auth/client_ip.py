@@ -304,16 +304,16 @@ def client_address_from_headers(peer: str | None, headers: Mapping[str, str]) ->
             if _parse_ip(hops[-1]) != client:
                 return _unknown(
                     "mismatch",
-                    "a request reached OpenAlgo through a proxy on this machine that passed "
+                    "a request reached HyperTrade through a proxy on this machine that passed "
                     "on the X-Real-IP the request came with instead of setting its own, so "
-                    "OpenAlgo cannot tell where requests through it come from and treats "
+                    "HyperTrade cannot tell where requests through it come from and treats "
                     "every device approval through it as coming from a different network.",
                 )
             if len(hops) > 1 and _peer_is_trusted(str(client)):
                 return _unknown(
                     "chained",
-                    "requests reach OpenAlgo through two proxies on this machine (a tunnel "
-                    "in front of nginx, say), so OpenAlgo cannot tell where they come from "
+                    "requests reach HyperTrade through two proxies on this machine (a tunnel "
+                    "in front of nginx, say), so HyperTrade cannot tell where they come from "
                     "and treats every device approval through them as coming from a "
                     "different network.",
                 )
@@ -322,8 +322,8 @@ def client_address_from_headers(peer: str | None, headers: Mapping[str, str]) ->
     if any(_header(headers, other) is not None for other in FORWARDING_HEADERS):
         return _unknown(
             "unnamed",
-            f"requests reach OpenAlgo through a proxy on this machine that does not "
-            f"name the device in {name}, so OpenAlgo cannot tell where they come from "
+            f"requests reach HyperTrade through a proxy on this machine that does not "
+            f"name the device in {name}, so HyperTrade cannot tell where they come from "
             "and treats every device approval through it as coming from a different "
             "network.",
             _FIX_OTHER_HEADER if name.lower() == "x-forwarded-for" else _FIX,

@@ -330,7 +330,7 @@ _MODEL_REFUSED = re.compile(
 
 def tools_missing(title: str) -> str:
     return (
-        f"{title} could not reach OpenAlgo's tools, so OpenAlgo stopped the reply before "
+        f"{title} could not reach HyperTrade's tools, so HyperTrade stopped the reply before "
         "it answered without them. Try again."
     )
 
@@ -341,8 +341,8 @@ def steer_refused(title: str) -> str:
 
 def not_confined(title: str) -> str:
     return (
-        f"{title} did not switch its own tools off, so OpenAlgo did not send your message. "
-        f"Check {title}'s configuration on the machine running OpenAlgo, then try again."
+        f"{title} did not switch its own tools off, so HyperTrade did not send your message. "
+        f"Check {title}'s configuration on the machine running HyperTrade, then try again."
     )
 
 
@@ -729,7 +729,7 @@ class CodexStream:
                 f"{self._spec.title} did not answer {late} in time; the reply was stopped"
             )
             return self._refuse(
-                f"{self._spec.title} did not answer in time, so OpenAlgo stopped the reply. "
+                f"{self._spec.title} did not answer in time, so HyperTrade stopped the reply. "
                 "Try again.",
                 ErrorKind.INTERNAL,
             )
@@ -781,7 +781,7 @@ class CodexStream:
                 f"{title} stopped before it finished the reply{code}. Try again."
                 if self._started
                 else f"{title} did not start{code}. Check that {self._spec.cli_names[0]} "
-                "starts in a terminal on the machine running OpenAlgo, then try again."
+                "starts in a terminal on the machine running HyperTrade, then try again."
             )
             frames.append(Error(message=sentence, kind=ErrorKind.PROVIDER))
         frames.append(_incomplete())
@@ -931,7 +931,7 @@ class CodexStream:
         if not isinstance(thread_id, str) or not _THREAD_ID.fullmatch(thread_id):
             logger.warning(f"{title} started a thread without a usable id")
             return self._refuse(
-                f"{title}'s reply failed in OpenAlgo. Try again.", ErrorKind.INTERNAL
+                f"{title}'s reply failed in HyperTrade. Try again.", ErrorKind.INTERNAL
             )
         self._thread_id = thread_id
         model = result.get("model")
@@ -1016,7 +1016,7 @@ class CodexStream:
         if not isinstance(turn_id, str) or not turn_id:
             logger.warning(f"{self._spec.title} started a turn without an id")
             return self._refuse(
-                f"{self._spec.title}'s reply failed in OpenAlgo. Try again.", ErrorKind.INTERNAL
+                f"{self._spec.title}'s reply failed in HyperTrade. Try again.", ErrorKind.INTERNAL
             )
         self._turn_id = turn_id
         early, self._early = self._early, []
@@ -1031,14 +1031,14 @@ class CodexStream:
             logger.warning(f"{title} could not read its configuration")
             return self._refuse(
                 f"{title} could not read its configuration. Check config.toml in {title}'s "
-                "folder on the machine running OpenAlgo, then try again."
+                "folder on the machine running HyperTrade, then try again."
             )
         if method == "thread/resume" and _THREAD_GONE.search(text):
             return self._refuse(SESSION_GONE, ErrorKind.PROVIDER)
         if method == "thread/inject_items":
             logger.warning(f"{title} refused the updated instructions: {text[:200]}")
             return self._refuse(
-                f"{title} could not take OpenAlgo's updated instructions for this conversation. "
+                f"{title} could not take HyperTrade's updated instructions for this conversation. "
                 f"Update {title}, or start a new conversation."
             )
         self._ended = self._explained = True
@@ -1071,7 +1071,7 @@ class CodexStream:
             if len(self._early) >= MAX_EARLY_EVENTS:
                 logger.warning(f"{self._spec.title} sent too many events before its turn started")
                 return self._refuse(
-                    f"{self._spec.title}'s reply failed in OpenAlgo. Try again.", ErrorKind.INTERNAL
+                    f"{self._spec.title}'s reply failed in HyperTrade. Try again.", ErrorKind.INTERNAL
                 )
             self._early.append((method, params))
             return Step()
@@ -1329,7 +1329,7 @@ class CodexStream:
         if info == "unauthorized" or _SIGNED_OUT.search(text):
             return Error(
                 message=(
-                    f"{title} is not signed in on the machine running OpenAlgo. Sign in to "
+                    f"{title} is not signed in on the machine running HyperTrade. Sign in to "
                     f"{title} in Agent settings, then send your message again."
                 ),
                 kind=ErrorKind.SIGNED_OUT,

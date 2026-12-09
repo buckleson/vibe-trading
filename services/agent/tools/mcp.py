@@ -181,7 +181,7 @@ _SIGN_IN = (
     "Do not call this server again this turn, and answer from the broker tools where you can."
 )
 _RECONNECT = (
-    "Tell the operator OpenAlgo lost access to {title} and they need to reconnect it on the "
+    "Tell the operator HyperTrade lost access to {title} and they need to reconnect it on the "
     "connector's page in Agent settings, which the chat links to. Do not call this server "
     "again this turn, and answer from the broker tools where you can."
 )

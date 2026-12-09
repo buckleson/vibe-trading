@@ -215,7 +215,7 @@ class TestTool:
 
         reply = toolkit(conversation()).watch_order(ORDER_ID, "x")
 
-        assert "sends OpenAlgo no order updates" in reply and "check_back" in reply
+        assert "sends HyperTrade no order updates" in reply and "check_back" in reply
 
     def test_a_paper_order_is_watched_on_any_broker(self, book: dict[str, Any]) -> None:
         book["reached"] = set()

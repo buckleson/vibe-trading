@@ -49,7 +49,7 @@ _CEILINGS = {
 
 #: What a trader sees when a request is refused for waiting too long.
 BROKER_BUSY_MESSAGE = (
-    "OpenAlgo is pacing requests to stay within your broker's rate limit, and "
+    "HyperTrade is pacing requests to stay within your broker's rate limit, and "
     "this one would have had to wait too long for its turn. Try again in a few "
     "seconds."
 )

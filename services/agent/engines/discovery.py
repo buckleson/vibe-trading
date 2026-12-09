@@ -383,8 +383,8 @@ def _node_exe(near: Path, dirs: Iterable[str]) -> str | None:
 
 def _node_missing(name: str) -> CommandRefused:
     return CommandRefused(
-        f"OpenAlgo found `{name}` but not the Node.js that runs it. Install Node.js on the "
-        "machine running OpenAlgo, then check again."
+        f"HyperTrade found `{name}` but not the Node.js that runs it. Install Node.js on the "
+        "machine running HyperTrade, then check again."
     )
 
 
@@ -561,7 +561,7 @@ def resolve_command(
         resolved = parse_node_shebang(candidate, dirs=dirs)
     if not resolved:
         raise CommandRefused(
-            f"OpenAlgo cannot start this copy of `{name}` safely; point it at the program itself."
+            f"HyperTrade cannot start this copy of `{name}` safely; point it at the program itself."
         )
     return resolved
 
@@ -593,7 +593,7 @@ def probe_version(
         return VersionCheck(
             "permission",
             reason=(
-                f"OpenAlgo found {spec.title} at {path} but is not allowed to run it. "
+                f"HyperTrade found {spec.title} at {path} but is not allowed to run it. "
                 "Check that file's permissions, then check again."
             ),
         )
@@ -601,7 +601,7 @@ def probe_version(
         return VersionCheck(
             "failed",
             reason=(
-                f"OpenAlgo could not start {spec.title} at {path}. Check that it starts in a "
+                f"HyperTrade could not start {spec.title} at {path}. Check that it starts in a "
                 "terminal, then check again."
             ),
         )
@@ -728,15 +728,15 @@ def _choose_copy(
 def _outdated_reason(spec: EngineSpec, answered: _Answered, *, in_place: bool, saved: bool) -> str:
     needs = (
         f"{spec.title} {answered.version} is older than {spec.min_version}, the version "
-        "OpenAlgo needs."
+        "HyperTrade needs."
     )
     if in_place:
-        return f"{needs} Update {spec.title} on the machine running OpenAlgo."
+        return f"{needs} Update {spec.title} on the machine running HyperTrade."
     install = f"install {spec.title} for that account"
     if saved:
         install += " and clear the path saved for it"
     return (
-        f"{needs} The account OpenAlgo runs as cannot update the copy at {answered.path}: "
+        f"{needs} The account HyperTrade runs as cannot update the copy at {answered.path}: "
         f"{install}, or ask whoever installed that copy to update it."
     )
 
@@ -837,7 +837,7 @@ def in_docker() -> bool:
 
 
 DOCKER_REASON = (
-    "Engines do not run inside OpenAlgo's Docker image. Install OpenAlgo directly on the "
+    "Engines do not run inside HyperTrade's Docker image. Install HyperTrade directly on the "
     "machine to use them."
 )
 
@@ -918,7 +918,7 @@ def _probe_all(cli_paths: Mapping[str, str], rescan: bool, forced: bool) -> tupl
                     spec.kind,
                     installed=None,
                     cli_path=cli_paths.get(spec.kind),
-                    reason=f"OpenAlgo could not check {spec.title}. Check again.",
+                    reason=f"HyperTrade could not check {spec.title}. Check again.",
                 )
             )
     return tuple(states)
@@ -1339,7 +1339,7 @@ def program_path_refusal(
     if _SECRET_FILE_NAME.search(name):
         return f"{path} is not a program. {asked}"
     if platform == "win32" and os.path.splitext(name)[1] not in WINDOWS_PROGRAM_SUFFIXES:
-        return f"OpenAlgo starts only a program or a Node.js script, not {path}. {asked}"
+        return f"HyperTrade starts only a program or a Node.js script, not {path}. {asked}"
     own_folders = [
         _norm(folder)
         for folder in (
@@ -1357,7 +1357,7 @@ def program_path_refusal(
             homes.append(Path(configured))
         if any(_inside(target, _norm(folder)) for folder in homes):
             return (
-                f"{path} is inside {owner.title}'s own settings folder, which OpenAlgo never "
+                f"{path} is inside {owner.title}'s own settings folder, which HyperTrade never "
                 f"looks into. {asked}"
             )
     return None

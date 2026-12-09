@@ -1191,7 +1191,7 @@ class TestLimits:
         frames, run = play(request())
 
         assert kinds(frames)[-2:] == ["error", "done"]
-        assert "wrote more than OpenAlgo keeps for one reply" in frames[-2]["message"]
+        assert "wrote more than HyperTrade keeps for one reply" in frames[-2]["message"]
         assert frames[-1]["reason"] == "incomplete"
         assert process_gone(run.pid)
 
@@ -1593,7 +1593,7 @@ class TestPrompt:
     def test_an_engine_with_read_tools_is_told_to_use_them(self):
         engine = prompts.build_engine_system_prompt(read_tools=True)
 
-        assert "**To answer a question, use OpenAlgo's tools.**" in engine
+        assert "**To answer a question, use HyperTrade's tools.**" in engine
         assert "You have no tools in this chat" not in engine
         assert f"Call `{prompts.SDK_GUIDE_TOOL}`" in engine
         assert "from openalgo import ta" not in engine
@@ -1603,7 +1603,7 @@ class TestPrompt:
         engine = prompts.build_engine_system_prompt(read_tools=True)
 
         assert "in this process" not in engine
-        assert "They run inside OpenAlgo's\n  own server" in engine
+        assert "They run inside HyperTrade's\n  own server" in engine
         assert "in this process" in prompts.build_system_prompt(surface="chat")
 
     def test_the_engine_prompt_without_tools_does_not_call_itself_a_preview(self):

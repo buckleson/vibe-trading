@@ -431,7 +431,7 @@ def test_missing_tables_are_a_json_503_logged_once(store, monkeypatch):
     for response in responses:
         payload = _error_shape(response, 503, "unavailable")
         assert payload["message"] == (
-            "Chart setup cannot be saved yet. Restart OpenAlgo to finish its update."
+            "Chart setup cannot be saved yet. Restart HyperTrade to finish its update."
         )
     assert len(warnings) == 1
 

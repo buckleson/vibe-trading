@@ -188,7 +188,7 @@ class _Unpacker:
             raise DocumentError("is password-protected. Remove the password, then attach it.")
         if info.compress_type not in _READABLE:
             raise DocumentError(
-                "uses a compression OpenAlgo does not read. Save it again as an ordinary zip."
+                "uses a compression HyperTrade does not read. Save it again as an ordinary zip."
             )
         try:
             stream = self._archive.open(info)
@@ -211,7 +211,7 @@ class _Unpacker:
         if self._left < 0:
             raise DocumentError(
                 f"unpacks to more than {MAX_UNPACKED_BYTES // 1_000_000} MB, "
-                "more than OpenAlgo reads from one file."
+                "more than HyperTrade reads from one file."
             )
 
 

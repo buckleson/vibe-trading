@@ -56,7 +56,7 @@ logger = get_logger(__name__)
 WHERE = "Admin, Device sign-in"
 
 OFF_BY_SWITCH = (
-    f"Device sign-in is off. To let the OpenAlgo mobile and TV apps sign in with a code, "
+    f"Device sign-in is off. To let the HyperTrade mobile and TV apps sign in with a code, "
     f"turn it on in {WHERE}."
 )
 OFF_SHORT_PEPPER = (
@@ -66,13 +66,13 @@ OFF_SHORT_PEPPER = (
 OFF_NOT_PREPARED = (
     "Device sign-in is not ready: its tables or its signing key could not be prepared "
     f"(details below). Once the cause is fixed, save it on again in {WHERE}, or restart "
-    "OpenAlgo."
+    "HyperTrade."
 )
 
 #: What the admin page says when turning it on could not prepare it.
 NOT_PREPARED_FOR_ADMIN = (
     "Device sign-in could not be turned on: its signing key or tables could not be "
-    "prepared. The OpenAlgo log has the details; fix the cause and turn it on again."
+    "prepared. The HyperTrade log has the details; fix the cause and turn it on again."
 )
 
 

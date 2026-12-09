@@ -83,7 +83,7 @@ NOTHING_TO_COMPACT = "There is nothing to compact yet: {title} has not answered 
 COMPACT_TOO_LONG = "{title} took too long to compact this chat. Try again in a moment."
 NOT_COMPACTED = "{title} did not compact this chat. Try again, or start a new chat."
 COMPACT_NOT_SAVED = (
-    "{title} compacted this chat, but OpenAlgo could not save the divider. Your next "
+    "{title} compacted this chat, but HyperTrade could not save the divider. Your next "
     "message continues from the summary."
 )
 
@@ -198,7 +198,7 @@ def _signed_out(spec: EngineSpec) -> str | None:
     if sign_in is None or sign_in.signed_in is not False:
         return None
     return (
-        f"{spec.title} is signed out on the machine running OpenAlgo. Sign in to it as "
+        f"{spec.title} is signed out on the machine running HyperTrade. Sign in to it as "
         "Agent settings shows, then choose Check again."
     )
 
@@ -375,7 +375,7 @@ def _spec_of(row: AgProviderModel) -> tuple[EngineSpec, EngineModelName]:
         return get_spec(target.engine_kind), target
     except UnknownEngine:
         raise EngineRefusal(
-            f"{row.display_name} does not name an engine OpenAlgo knows. Remove it from the "
+            f"{row.display_name} does not name an engine HyperTrade knows. Remove it from the "
             "model list and add the engine again from Agent settings."
         ) from None
 
@@ -446,7 +446,7 @@ def add_engine_model(kind: str, model: Any) -> tuple[dict[str, Any], str]:
         if failure and "already registered" in failure:
             raise EngineRefusal(f"{display_name} is already in the model list.", status=409)
         raise EngineRefusal(
-            f"OpenAlgo could not add {display_name}. Try again.",
+            f"HyperTrade could not add {display_name}. Try again.",
             status=500,
             kind=ErrorKind.INTERNAL,
         )
@@ -973,7 +973,7 @@ def _claim(
         )
     except ValueError:
         raise EngineRefusal(
-            f"OpenAlgo cannot pass this model or conversation to {title}. Start a new "
+            f"HyperTrade cannot pass this model or conversation to {title}. Start a new "
             "conversation, or add the engine again from Agent settings."
         ) from None
     store = _SessionStore()
