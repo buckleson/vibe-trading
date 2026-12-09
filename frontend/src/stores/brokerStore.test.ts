@@ -44,3 +44,16 @@ describe('useBrokerStore.fetchCapabilities', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })
+
+describe('the capabilities request before a broker login', () => {
+  it('asks for JSON, so a session without a broker is refused rather than sent to sign in', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 401 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await useBrokerStore.getState().fetchCapabilities()
+
+    const init = fetchMock.mock.calls[0][1] as RequestInit
+    expect(new Headers(init.headers).get('Accept')).toBe('application/json')
+    expect(useBrokerStore.getState().isLoaded).toBe(false)
+  })
+})

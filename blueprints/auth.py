@@ -510,8 +510,11 @@ def _revoke_dead_session(username: str, broker: str, auth_token: str, reason: st
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
-@limiter.limit(LOGIN_RATE_LIMIT_MIN)
-@limiter.limit(LOGIN_RATE_LIMIT_HOUR)
+# Only a POST checks a password. A GET only redirects to a page, and the app
+# shell reaches it whenever a fetch is answered with a redirect to sign in, so
+# counting GETs locked the owner out of signing in after a few page views.
+@limiter.limit(LOGIN_RATE_LIMIT_MIN, methods=["POST"])
+@limiter.limit(LOGIN_RATE_LIMIT_HOUR, methods=["POST"])
 def login():
     # Handle POST requests first (for React SPA / AJAX login)
     if request.method == "POST":

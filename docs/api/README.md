@@ -52,7 +52,7 @@ Content-Type: application/json
 | 403 | `insufficient_scope` | The device was not given this endpoint's permission (the `scope` in `WWW-Authenticate` names it); the endpoint is not for devices; Trading from devices is turned off; the account has no API key |
 | 400 | `invalid_request` | A device's body is not a JSON object |
 
-**Permissions (scope map).** Every one of the 77 method/path pairs below is mapped, and anything not mapped is refused: Trading (`write:orders`) 17, Account (`read:account`) 17, Market data (`read:market`) 25, any granted permission 1 (`POST /api/v1/ping`), and 17 not for devices whatever the token holds (`POST /api/v1/analyzer/toggle`, the Telegram bot's own endpoints, the four notify endpoints and `/api/v1/chart`). The full table is in [Scope map](../prd/device-auth.md#scope-map); the code is `utils/device_auth/api_scope_map.py`.
+**Permissions (scope map).** Every one of the 78 method/path pairs below is mapped, and anything not mapped is refused: Trading (`write:orders`) 17, Account (`read:account`) 18, Market data (`read:market`) 25, any granted permission 1 (`POST /api/v1/ping`), and 17 not for devices whatever the token holds (`POST /api/v1/analyzer/toggle`, the Telegram bot's own endpoints, the four notify endpoints and `/api/v1/chart`). The full table is in [Scope map](../prd/device-auth.md#scope-map); the code is `utils/device_auth/api_scope_map.py`.
 
 **The daily 03:00 logout never signs a device out.** After it, a device's call answers exactly as the same call with the API key does (for example `403` "Invalid openalgo apikey" while the broker is logged out) until the broker is logged in again on the OpenAlgo web; the device needs no new approval. A password change, Sign out on the Connected devices page and a pepper rotation do sign devices out.
 
@@ -87,7 +87,7 @@ The chart setup the web saves on `/trading` (studies and their settings, chart s
 
 ## Registered REST Inventory
 
-The current v1 surface contains **77 method/path pairs**. A resource with both GET and POST counts as two endpoints.
+The current v1 surface contains **78 method/path pairs**. A resource with both GET and POST counts as two endpoints.
 
 ### Order Management
 
@@ -176,6 +176,7 @@ The SIP frequency and sector-rotation option lists need no API key. All analysis
 | GET | `/chart` | [Read chart preferences](./chart-services/chart.md) |
 | POST | `/chart` | [Update chart preferences](./chart-services/chart.md) |
 | POST | `/ping` | [Authenticated ping](./utility-services/ping.md) |
+| POST | `/brokerstatus` | [Broker login status and trading mode](../hypertrade/CONNECT.md#5-rest-and-python-sdk) |
 
 There is no public `/api/v1/checkholiday` endpoint. Use `/market/timings` for a date; its response identifies holiday/closed sessions through the returned market schedule.
 

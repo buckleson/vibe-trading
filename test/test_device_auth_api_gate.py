@@ -745,6 +745,7 @@ VALID_BODIES = {
     },
     "sectorrotation": {},
     "ping": {},
+    "brokerstatus": {},
 }
 
 VALID_QUERIES = {

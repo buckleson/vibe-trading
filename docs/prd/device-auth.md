@@ -951,7 +951,7 @@ Consequences, all intended:
 ### Scope map
 
 `utils/device_auth/api_scope_map.py` maps every registered `/api/v1` method and
-path (77 pairs, the inventory in [../api/README.md](../api/README.md)) to a
+path (78 pairs, the inventory in [../api/README.md](../api/README.md)) to a
 scope or to "not for devices". Anything not in the map is refused (deny by
 default). A test walks the app's `url_map` and fails when a registered pair is
 in neither list. flask-restx registers two routes of its own under the
@@ -983,7 +983,7 @@ lifecycle endpoints that send or close orders.
 | POST | `/api/v1/strategy/close_all` |
 | POST | `/api/v1/strategy/close_leg` |
 
-`read:account` (17):
+`read:account` (18):
 
 | Method | Path |
 |---|---|
@@ -1004,6 +1004,7 @@ lifecycle endpoints that send or close orders.
 | POST | `/api/v1/strategy/runs` |
 | POST | `/api/v1/strategy/orders` |
 | POST | `/api/v1/strategy/events` |
+| POST | `/api/v1/brokerstatus` (whether a broker session is live, which broker, Live or Sandbox mode) |
 
 `read:market` (25):
 
@@ -1059,7 +1060,7 @@ Not for devices (17), refused whatever the token holds:
 | GET | `/api/v1/chart` | Saved TradingView chart preferences behind the API key. Chart sync did not map it: devices read the chart setup from `/chart-sync/api/state` |
 | POST | `/api/v1/chart` | As above; `write:charts` stays reserved |
 
-17 + 17 + 25 + 1 + 17 = 77, plus restx's own two routes.
+17 + 18 + 25 + 1 + 17 = 78, plus restx's own two routes.
 
 ## Token auth outside `/api/v1`
 

@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { profileMenuItems } from '@/config/navigation'
+import { useAuthStore } from '@/stores/authStore'
 import { useBrokerStore } from '@/stores/brokerStore'
 
 /**
@@ -12,14 +13,16 @@ import { useBrokerStore } from '@/stores/brokerStore'
  */
 export function useProfileMenuItems() {
   const { capabilities, isLoaded, fetchCapabilities } = useBrokerStore()
+  const broker = useAuthStore((state) => state.user?.broker)
 
   // Standalone layouts can mount without the main app shell having fetched
   // capabilities yet — fetch on demand so gating never runs on stale null.
+  // Before a broker login (Profile, Devices, API Key) there are none to ask for.
   useEffect(() => {
-    if (!isLoaded) {
+    if (!isLoaded && broker) {
       fetchCapabilities()
     }
-  }, [isLoaded, fetchCapabilities])
+  }, [isLoaded, broker, fetchCapabilities])
 
   return profileMenuItems.filter((item) => {
     if (item.href === '/leverage') return capabilities?.leverage_config === true

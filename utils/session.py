@@ -467,6 +467,9 @@ def check_session_validity(f):
                 or request.headers.get("Accept", "").startswith("application/json")
                 or request.content_type == "application/json"
                 or request.is_json
+                # An /api/ route answers a fetch, never a page: a redirect
+                # sends the browser to the sign-in view, which counts it.
+                or request.path.startswith("/api/")
             )
 
             if is_ajax:

@@ -188,14 +188,16 @@ def api_client():
     from limiter import limiter
     from restx_api import api_v1_bp
 
-    enabled = limiter.enabled
+    enabled, initialized = limiter.enabled, limiter.initialized
     app = Flask(__name__)
     app.config["TESTING"] = True
     app.config["RATELIMIT_ENABLED"] = False
     limiter.init_app(app)
     app.register_blueprint(api_v1_bp)
-    yield app.test_client()
-    limiter.enabled = enabled
+    try:
+        yield app.test_client()
+    finally:
+        limiter.enabled, limiter.initialized = enabled, initialized
 
 
 ENDPOINTS = (
@@ -284,3 +286,97 @@ def test_other_403_answers_are_left_alone():
         ok = jsonify({"status": "error", "message": "Invalid openalgo apikey"})
         ok.status_code = 400
         assert reword_api_key_refusal(ok).get_json()["message"] == "Invalid openalgo apikey"
+
+
+# --- pre-broker pages must not spend the sign-in limit -------------------------------
+#
+# Profile, Devices and API Key render the app shell, which asked for the broker
+# capabilities. With no broker login that route answered a redirect to
+# /auth/login, the browser followed it, and the GET counted against the
+# password limit (5 a minute, 25 an hour): a few page views locked the owner
+# out of signing in.
+
+
+def test_capabilities_without_a_broker_is_a_json_401_not_a_redirect_to_sign_in():
+    from blueprints.broker_credentials import broker_credentials_bp
+
+    app = Flask(__name__)
+    app.secret_key = "hypertrade-prebroker-tests"
+    app.register_blueprint(broker_credentials_bp)
+    client = app.test_client()
+    with client.session_transaction() as stored:
+        stored.update(_signed_in_without_broker())
+
+    # A plain fetch: no Accept header, no X-Requested-With.
+    response = client.get("/api/broker/capabilities")
+
+    assert response.status_code == 401, response.headers.get("Location")
+    assert "Location" not in response.headers
+    assert response.get_json()["error"] == "session_expired"
+
+
+@pytest.fixture
+def login_client(monkeypatch):
+    """/auth/login under the real limiter, with the user store stubbed."""
+    from types import SimpleNamespace
+
+    import blueprints.auth as auth_module
+    from limiter import limiter
+
+    monkeypatch.setattr(auth_module, "find_user_by_username", lambda *a, **k: object())
+    monkeypatch.setattr(
+        auth_module,
+        "authenticate_user",
+        lambda username, password: password == "correct-horse",
+    )
+    monkeypatch.setattr(
+        auth_module,
+        "find_user_by_exact_username",
+        lambda u: SimpleNamespace(is_totp_required_for=lambda _scope: False),
+    )
+    monkeypatch.setattr(auth_module, "_try_resume_broker_session", lambda u: None)
+    monkeypatch.setattr(auth_module, "mark_signed_in", lambda: None)
+    monkeypatch.setattr(auth_module, "_stamp_password_check", lambda: None)
+    monkeypatch.setattr(auth_db, "log_login_attempt", lambda *a, **k: None)
+
+    app = Flask(__name__)
+    app.secret_key = "hypertrade-prebroker-tests"
+    app.config["WTF_CSRF_ENABLED"] = False
+    app.register_blueprint(auth_module.auth_bp)
+    # init_app switches the shared module-level limiter on for every later app
+    # in this interpreter (flask-limiter exempts all limits until it has been
+    # initialised). Put its flags back afterwards, or every test file that
+    # runs after this one counts its requests and starts answering 429.
+    enabled, initialized = limiter.enabled, limiter.initialized
+    limiter.init_app(app)
+    limiter.reset()
+    try:
+        yield app.test_client()
+    finally:
+        limiter.reset()
+        limiter.enabled, limiter.initialized = enabled, initialized
+
+
+def _password_post(client, password):
+    return client.post("/auth/login", data={"username": USER, "password": password})
+
+
+def test_opening_the_sign_in_view_does_not_spend_the_password_limit(login_client):
+    for _ in range(12):
+        response = login_client.get("/auth/login")
+        assert response.status_code == 302
+        assert response.headers["Location"].endswith("/login")
+
+    response = _password_post(login_client, "correct-horse")
+
+    assert response.status_code == 200, response.get_data(as_text=True)
+    assert response.get_json()["status"] == "success"
+
+
+def test_wrong_passwords_are_still_limited_to_five_a_minute(login_client):
+    statuses = [_password_post(login_client, "wrong").status_code for _ in range(6)]
+
+    assert statuses[:5] == [401] * 5
+    assert statuses[5] == 429
+    # Once refused, the right password is refused too until the window passes.
+    assert _password_post(login_client, "correct-horse").status_code == 429

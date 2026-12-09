@@ -26,8 +26,11 @@ export const useBrokerStore = create<BrokerStore>()((set) => ({
   fetchCapabilities: () => {
     inflight ??= (async () => {
       try {
+        // Asked for JSON, a session that cannot answer is refused with a 401
+        // instead of a redirect to the sign-in view, which counts each visit.
         const response = await fetch('/api/broker/capabilities', {
           credentials: 'include',
+          headers: { Accept: 'application/json' },
         })
 
         if (response.ok) {
