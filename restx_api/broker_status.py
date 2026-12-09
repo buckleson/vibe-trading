@@ -28,7 +28,7 @@ class BrokerStatus(Resource):
         Returns no token and no key.
         """
         try:
-            data = schema.load(request.json)
+            data = schema.load(request.get_json(silent=True))
             if not verify_api_key(data["apikey"]):
                 return make_response(
                     jsonify({"status": "error", "message": "Invalid HyperTrade API key"}), 403

@@ -1867,6 +1867,12 @@ def broker_login_link(broker: str | None = None) -> str:
         JSON with url and instruction.
     """
     base = (os.environ.get("HYPERTRADE_PUBLIC_URL") or host or "").rstrip("/")
+    if not base:
+        return _error(
+            "HyperTrade does not know its own web address, so it cannot give you a "
+            "sign-in link. Set HYPERTRADE_PUBLIC_URL in .env to the address you open "
+            "HyperTrade at (for example https://trade.example.in) and restart it."
+        )
     name = (broker or "").strip().lower()
     label = name.capitalize() if name else "your broker"
     return json.dumps(
