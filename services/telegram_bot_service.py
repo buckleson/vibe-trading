@@ -86,7 +86,7 @@ MODE_CHANGE_TIMEOUT_SECONDS = 60.0
 #: What the trader reads when the mode change did not finish in that time.
 MODE_CHANGE_SLOW_MESSAGE = (
     "The mode change is taking longer than expected. "
-    "Check the mode in OpenAlgo before trying again."
+    "Check the mode in HyperTrade before trying again."
 )
 
 
@@ -102,7 +102,7 @@ def _write_analyze_mode_only(requested: bool) -> bool:
 #: current API key: a key regenerated since the chat was linked, or a link made
 #: before /link checked the key here.
 LINK_AGAIN_MESSAGE = (
-    "This chat is not linked with your current OpenAlgo API key.\n"
+    "This chat is not linked with your current HyperTrade API key.\n"
     "Link it again with /link <api_key> <host_url>"
 )
 
@@ -163,7 +163,219 @@ def _acts_on_this_server(callback_data: str) -> bool:
         "confirm_closeall_with_strategies",
         "mode_live",
         "mode_analyze",
-    ) or callback_data.startswith(("spy_", "csy_"))
+    ) or callback_data.startswith(("spy_", "csy_", ORDER_CONFIRM_PREFIX))
+
+
+#: Seconds a /buy or /sell confirmation stays valid.
+ORDER_CONFIRM_TTL_SECONDS = 60.0
+
+#: Most unconfirmed orders held at once. The oldest is dropped past this.
+_MAX_PENDING_ORDERS = 20
+
+#: Callback data prefixes for the order confirmation buttons.
+ORDER_CONFIRM_PREFIX = "ord_ok:"
+ORDER_CANCEL_PREFIX = "ord_no:"
+
+#: Command word to order action. /short and /cover are the intraday words for
+#: a SELL and a BUY.
+ORDER_COMMAND_ACTIONS = {"buy": "BUY", "cover": "BUY", "sell": "SELL", "short": "SELL"}
+
+ORDER_USAGE = (
+    "Usage: /buy SYMBOL QTY [EXCHANGE] [PRODUCT] [PRICE]\n"
+    "Example: /buy RELIANCE 10\n"
+    "Example: /sell SBIN 5 NSE MIS 812.50\n"
+    "Without a price the order is a market order."
+)
+
+#: Unconfirmed orders by token. Everything is guarded by _pending_orders_lock,
+#: a real lock: the bot runs on its own real thread under eventlet.
+_pending_orders: dict[str, dict] = {}
+_pending_orders_lock = real_threading.Lock()
+
+
+def _order_line(order: dict) -> str:
+    """One line describing an order."""
+    price = f"LIMIT at {order['price']:g}" if order["price"] is not None else "MARKET"
+    return (
+        f"{order['action']} {order['quantity']} {order['symbol']} "
+        f"{order['exchange']} {order['product']} {price}"
+    )
+
+
+def _order_summary(order: dict, analyze: bool) -> str:
+    """The confirmation text: the mode first, then the order, then the deadline."""
+    mode = (
+        "SANDBOX mode: no real order will be sent."
+        if analyze
+        else "LIVE mode: this sends a REAL order to your broker."
+    )
+    return (
+        f"Confirm order\n{mode}\n\n{_order_line(order)}\n\n"
+        f"Press Confirm within {int(ORDER_CONFIRM_TTL_SECONDS)} seconds."
+    )
+
+
+def parse_order_args(command: str, args: list[str]) -> tuple[dict | None, str | None]:
+    """Turn the words after /buy or /sell into an order, or a plain-language error.
+
+    Args:
+        command: The command word without the slash (buy, sell, short, cover).
+        args: The words after the command.
+
+    Returns:
+        (order, None) with symbol, action, quantity, exchange, product,
+        price_type and price, or (None, message) for the trader.
+    """
+    from utils.constants import VALID_EXCHANGES, VALID_PRODUCT_TYPES
+
+    action = ORDER_COMMAND_ACTIONS.get(command)
+    if action is None or len(args) < 2 or len(args) > 5:
+        return None, ORDER_USAGE
+
+    symbol = args[0].upper()
+    if not symbol.replace("-", "").replace("&", "").replace(".", "").isalnum():
+        return None, f"'{args[0]}' does not look like a symbol.\n\n{ORDER_USAGE}"
+
+    try:
+        quantity = int(args[1])
+    except ValueError:
+        quantity = 0
+    if quantity <= 0:
+        return None, "Quantity must be a whole number above zero, for example 10."
+
+    exchange, product, price_text = "NSE", "MIS", None
+    exchange_set = product_set = False
+    rest = args[2:]
+    for index, word in enumerate(rest):
+        upper = word.upper()
+        if upper in VALID_EXCHANGES and not exchange_set:
+            exchange, exchange_set = upper, True
+        elif upper in VALID_PRODUCT_TYPES and not product_set:
+            product, product_set = upper, True
+        elif index == len(rest) - 1 and price_text is None:
+            price_text = word
+        else:
+            return None, (
+                f"'{word}' is not an exchange or product I know. "
+                f"Exchanges: {', '.join(VALID_EXCHANGES)}. "
+                f"Products: {', '.join(VALID_PRODUCT_TYPES)}."
+            )
+
+    price = None
+    if price_text is not None:
+        try:
+            price = float(price_text)
+        except ValueError:
+            price = 0.0
+        if not price > 0 or price != price or price == float("inf"):
+            return None, (
+                f"'{price_text}' is not a valid price. Leave the price out for a market "
+                "order, or give a price above zero for a limit order."
+            )
+
+    return {
+        "symbol": symbol,
+        "action": action,
+        "quantity": quantity,
+        "exchange": exchange,
+        "product": product,
+        "price_type": "LIMIT" if price is not None else "MARKET",
+        "price": price,
+    }, None
+
+
+def stage_pending_order(telegram_id: int, chat_id: int, order: dict, analyze: bool) -> str:
+    """Hold an order until its owner confirms it, and return its token.
+
+    Args:
+        telegram_id: The Telegram account that asked for the order.
+        chat_id: The chat the confirmation was sent to.
+        order: The parsed order.
+        analyze: Whether the server was in Sandbox (analyzer) mode when shown.
+
+    Returns:
+        The token carried by the Confirm and Cancel buttons.
+    """
+    import secrets
+
+    token = secrets.token_hex(6)
+    now = time.monotonic()
+    with _pending_orders_lock:
+        for key in [k for k, v in _pending_orders.items() if v["expires"] <= now]:
+            del _pending_orders[key]
+        while len(_pending_orders) >= _MAX_PENDING_ORDERS:
+            del _pending_orders[next(iter(_pending_orders))]
+        _pending_orders[token] = {
+            "telegram_id": telegram_id,
+            "chat_id": chat_id,
+            "order": order,
+            "analyze": analyze,
+            "expires": now + ORDER_CONFIRM_TTL_SECONDS,
+        }
+    return token
+
+
+def claim_pending_order(token: str, telegram_id: int) -> tuple[dict | None, str | None]:
+    """Take an order out of the pending set, once, for its owner.
+
+    The lookup and the removal are one hold of the lock, so two taps on
+    Confirm cannot both receive the order. Someone else's token is left alone.
+
+    Args:
+        token: The token from the button.
+        telegram_id: The account that pressed the button.
+
+    Returns:
+        (pending, None) on success, or (None, reason) with reason one of
+        "gone" (used, cancelled or never existed), "expired" or "not_owner".
+    """
+    with _pending_orders_lock:
+        pending = _pending_orders.get(token)
+        if pending is None:
+            return None, "gone"
+        if pending["telegram_id"] != telegram_id:
+            return None, "not_owner"
+        del _pending_orders[token]
+        if pending["expires"] <= time.monotonic():
+            return None, "expired"
+        return pending, None
+
+
+def discard_pending_order(token: str, telegram_id: int) -> None:
+    """Drop an order its owner cancelled. Someone else's is left alone."""
+    with _pending_orders_lock:
+        pending = _pending_orders.get(token)
+        if pending is not None and pending["telegram_id"] == telegram_id:
+            del _pending_orders[token]
+
+
+def send_telegram_order(client, order: dict) -> dict | None:
+    """Send a confirmed order through the API with the linked account's key.
+
+    This is the one place a Telegram order leaves the bot. It goes to the
+    public order endpoint, so Sandbox (analyzer) mode is respected by the
+    platform. Blocking: call it in an executor.
+
+    Args:
+        client: The linked account's SDK client.
+        order: The parsed order.
+
+    Returns:
+        The API's reply, or None.
+    """
+    kwargs = {}
+    if order["price"] is not None:
+        kwargs["price"] = str(order["price"])
+    return client.placeorder(
+        strategy="Telegram",
+        symbol=order["symbol"],
+        action=order["action"],
+        exchange=order["exchange"],
+        price_type=order["price_type"],
+        product=order["product"],
+        quantity=order["quantity"],
+        **kwargs,
+    )
 
 
 #: Seconds between reconnect attempts' stop checks while backing off.
@@ -934,6 +1146,8 @@ class TelegramBotService:
                 self.application.add_handler(CommandHandler("chart", self.cmd_chart))
                 self.application.add_handler(CommandHandler("closeall", self.cmd_closeall))
                 self.application.add_handler(CommandHandler("stoppython", self.cmd_stoppython))
+                for _word in ORDER_COMMAND_ACTIONS:
+                    self.application.add_handler(CommandHandler(_word, self.cmd_order))
                 self.application.add_handler(CommandHandler("mode", self.cmd_mode))
                 self.application.add_handler(CommandHandler("menu", self.cmd_menu))
 
@@ -1258,8 +1472,8 @@ class TelegramBotService:
             )
         else:
             await update.message.reply_text(
-                f"Welcome to OpenAlgo Bot, {user.first_name}! \n\n"
-                "To get started, link your OpenAlgo account:\n"
+                f"Welcome to HyperTrade Bot, {user.first_name}! \n\n"
+                "To get started, link your HyperTrade account:\n"
                 "`/link <api_key> <host_url>`\n\n"
                 "Example:\n"
                 "`/link your_api_key_here http://127.0.0.1:5000`\n\n"
@@ -1277,12 +1491,12 @@ class TelegramBotService:
 *Available Commands:*
 
 *Account Management:*
-/link `<api_key> <host_url>` - Link your OpenAlgo account
+/link `<api_key> <host_url>` - Link your HyperTrade account
 /unlink - Unlink your account
 /status - Check connection status
 
 *Chat with your bots:*
-/pair `<code>` - Pair with your agent (make the code in OpenAlgo: Agent, Settings, Chat apps)
+/pair `<code>` - Pair with your agent (make the code in HyperTrade: Agent, Settings, Chat apps)
 /unpair - End the pairing
 /bots - Choose which bot to talk to
 /new - Start a new chat with the bot
@@ -1304,6 +1518,12 @@ Once paired, any other message goes to your bot.
   • interval: 1m, 5m, 15m, 30m, 1h, D (default: 5m for intraday, D for daily)
   • days: number of days (default: 5 for intraday, 252 for daily)
 
+*Place Orders (always asks you to confirm):*
+/buy `<symbol> <qty> [exchange] [product] [price]`
+/sell `<symbol> <qty> [exchange] [product] [price]`
+/short and /cover work like /sell and /buy
+Defaults: NSE, MIS, market order. Add a price for a limit order.
+
 *Remote Actions:*
 /closeall - Close all open positions (with confirmation)
 /stoppython - Stop running Python strategies (with confirmation)
@@ -1314,6 +1534,8 @@ Once paired, any other message goes to your bot.
 /help - Show this help message
 
 *Examples:*
+`/buy RELIANCE 10`
+`/sell SBIN 5 NSE MIS 812.50`
 `/quote RELIANCE`
 `/quote NIFTY NSE_INDEX`
 `/chart RELIANCE`
@@ -1458,7 +1680,7 @@ Once paired, any other message goes to your bot.
             )
         except Exception:
             logger.exception("Could not pair a Telegram account")
-            reply = "OpenAlgo could not pair this account. Try again in a moment."
+            reply = "HyperTrade could not pair this account. Try again in a moment."
         await message.reply_text(reply)
         log_command(user.id, "pair", chat.id)
 
@@ -1612,7 +1834,7 @@ Once paired, any other message goes to your bot.
             )
         else:
             await update.message.reply_text(
-                "No linked account found.\nUse /link to connect your OpenAlgo account.",
+                "No linked account found.\nUse /link to connect your HyperTrade account.",
                 parse_mode=ParseMode.MARKDOWN,
             )
 
@@ -1634,7 +1856,7 @@ Once paired, any other message goes to your bot.
         # Get orderbook using SDK
         client = self._get_sdk_client(user.id)
         if not client:
-            await update.message.reply_text("Failed to connect to OpenAlgo")
+            await update.message.reply_text("Failed to connect to HyperTrade")
             return
 
         loop = asyncio.get_event_loop()
@@ -1764,7 +1986,7 @@ Once paired, any other message goes to your bot.
         # Get tradebook using SDK
         client = self._get_sdk_client(user.id)
         if not client:
-            await update.message.reply_text("Failed to connect to OpenAlgo")
+            await update.message.reply_text("Failed to connect to HyperTrade")
             return
 
         loop = asyncio.get_event_loop()
@@ -1852,7 +2074,7 @@ Once paired, any other message goes to your bot.
         # Get positions using SDK
         client = self._get_sdk_client(user.id)
         if not client:
-            await update.message.reply_text("Failed to connect to OpenAlgo")
+            await update.message.reply_text("Failed to connect to HyperTrade")
             return
 
         loop = asyncio.get_event_loop()
@@ -1948,7 +2170,7 @@ Once paired, any other message goes to your bot.
         # Get holdings using SDK
         client = self._get_sdk_client(user.id)
         if not client:
-            await update.message.reply_text("Failed to connect to OpenAlgo")
+            await update.message.reply_text("Failed to connect to HyperTrade")
             return
 
         loop = asyncio.get_event_loop()
@@ -2049,7 +2271,7 @@ Once paired, any other message goes to your bot.
         # Get funds using SDK
         client = self._get_sdk_client(user.id)
         if not client:
-            await update.message.reply_text("Failed to connect to OpenAlgo")
+            await update.message.reply_text("Failed to connect to HyperTrade")
             return
 
         loop = asyncio.get_event_loop()
@@ -2109,7 +2331,7 @@ Once paired, any other message goes to your bot.
         # Get P&L from funds using SDK
         client = self._get_sdk_client(user.id)
         if not client:
-            await update.message.reply_text("Failed to connect to OpenAlgo")
+            await update.message.reply_text("Failed to connect to HyperTrade")
             return
 
         loop = asyncio.get_event_loop()
@@ -2152,7 +2374,7 @@ Once paired, any other message goes to your bot.
         # Get quote using SDK
         client = self._get_sdk_client(user.id)
         if not client:
-            await update.message.reply_text("Failed to connect to OpenAlgo")
+            await update.message.reply_text("Failed to connect to HyperTrade")
             return
 
         loop = asyncio.get_event_loop()
@@ -2353,7 +2575,7 @@ Once paired, any other message goes to your bot.
         reply_markup = InlineKeyboardMarkup(keyboard)
 
         await update.message.reply_text(
-            "*OpenAlgo Trading Menu*\nSelect an option below:",
+            "*HyperTrade Trading Menu*\nSelect an option below:",
             reply_markup=reply_markup,
             parse_mode=ParseMode.MARKDOWN,
         )
@@ -2581,6 +2803,102 @@ Once paired, any other message goes to your bot.
         )
         log_command(user.id, "closeall", update.effective_chat.id)
 
+    async def cmd_order(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        """Handle /buy, /sell, /short and /cover: show the order and ask to confirm it."""
+        from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+
+        user = update.effective_user
+        chat_id = update.effective_chat.id
+        text = (update.message.text or "").split()
+        command = text[0].lstrip("/").split("@")[0].lower() if text else ""
+
+        if not get_telegram_user(user.id):
+            await update.message.reply_text("Please link your account first using /link")
+            return
+        # The orders go out with the linked key, and the mode is read from this server.
+        if not _linked_owner(user.id):
+            await update.message.reply_text(LINK_AGAIN_MESSAGE)
+            return
+
+        order, error = parse_order_args(command, list(context.args or []))
+        if error:
+            await update.message.reply_text(error)
+            return
+
+        from database.settings_db import get_analyze_mode
+
+        loop = asyncio.get_event_loop()
+        analyze = bool(await loop.run_in_executor(None, get_analyze_mode))
+        token = stage_pending_order(user.id, chat_id, order, analyze)
+
+        keyboard = InlineKeyboardMarkup(
+            [
+                [
+                    InlineKeyboardButton("Confirm", callback_data=f"{ORDER_CONFIRM_PREFIX}{token}"),
+                    InlineKeyboardButton("Cancel", callback_data=f"{ORDER_CANCEL_PREFIX}{token}"),
+                ]
+            ]
+        )
+        await update.message.reply_text(_order_summary(order, analyze), reply_markup=keyboard)
+        log_command(user.id, command, chat_id)
+
+    async def _confirm_order(self, query, context, token: str) -> None:
+        """Send a confirmed order, once, if it is still valid."""
+        user = query.from_user
+        pending, reason = claim_pending_order(token, user.id)
+        if pending is None:
+            messages = {
+                "expired": "This order expired. Send the command again to place it.",
+                "not_owner": "This order was not placed from your account.",
+            }
+            if reason == "not_owner":
+                await query.answer(messages[reason], show_alert=True)
+                return
+            await query.edit_message_text(
+                messages.get(reason, "This order was already sent or cancelled.")
+            )
+            return
+
+        order = pending["order"]
+        from database.settings_db import get_analyze_mode
+
+        loop = asyncio.get_event_loop()
+        analyze = bool(await loop.run_in_executor(None, get_analyze_mode))
+        if analyze != pending["analyze"]:
+            await query.edit_message_text(
+                "The trading mode changed after you asked for this order, so it was not sent. "
+                "Send the command again to place it."
+            )
+            return
+
+        client = self._get_sdk_client(user.id)
+        if not client:
+            await query.edit_message_text("Failed to connect to HyperTrade")
+            return
+
+        await query.edit_message_text("Sending your order...")
+        mode = "Sandbox" if analyze else "Live"
+        try:
+            response = await loop.run_in_executor(None, send_telegram_order, client, order)
+        except Exception:
+            logger.exception("Error placing a Telegram order")
+            await context.bot.send_message(
+                chat_id=pending["chat_id"],
+                text="The order could not be sent. Check your orderbook before trying again.",
+            )
+            return
+
+        if response and response.get("status") == "success":
+            text = (
+                f"Order sent ({mode})\n{_order_line(order)}\n"
+                f"Order ID: {response.get('orderid', 'n/a')}"
+            )
+        else:
+            detail = response.get("message", "No reason given") if response else "No reply"
+            text = f"Order not placed ({mode})\n{_order_line(order)}\n{detail}"
+        await context.bot.send_message(chat_id=pending["chat_id"], text=text)
+        log_command(user.id, "confirm_order", pending["chat_id"])
+
     async def cmd_stoppython(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         """Handle /stoppython command — list running Python strategies and stop selected/all"""
         from telegram import InlineKeyboardButton, InlineKeyboardMarkup
@@ -2698,6 +3016,14 @@ Once paired, any other message goes to your bot.
             await query.edit_message_text(LINK_AGAIN_MESSAGE)
             return
 
+        if callback_data.startswith(ORDER_CANCEL_PREFIX):
+            discard_pending_order(callback_data[len(ORDER_CANCEL_PREFIX) :], user.id)
+            await query.edit_message_text("Order cancelled. Nothing was sent.")
+            return
+        if callback_data.startswith(ORDER_CONFIRM_PREFIX):
+            await self._confirm_order(query, context, callback_data[len(ORDER_CONFIRM_PREFIX) :])
+            return
+
         # Handle close all positions confirmation
         if callback_data == "confirm_closeall":
             telegram_user = get_telegram_user(user.id)
@@ -2707,7 +3033,7 @@ Once paired, any other message goes to your bot.
 
             client = self._get_sdk_client(user.id)
             if not client:
-                await query.edit_message_text("Failed to connect to OpenAlgo")
+                await query.edit_message_text("Failed to connect to HyperTrade")
                 return
 
             await query.edit_message_text("Closing all positions...")
@@ -2747,7 +3073,7 @@ Once paired, any other message goes to your bot.
 
             client = self._get_sdk_client(user.id)
             if not client:
-                await query.edit_message_text("Failed to connect to OpenAlgo")
+                await query.edit_message_text("Failed to connect to HyperTrade")
                 return
 
             await query.edit_message_text("Closing all positions and stopping strategies...")
@@ -3022,7 +3348,7 @@ Once paired, any other message goes to your bot.
 
                 timestamp = datetime.now().strftime("%H:%M:%S")
                 await query.edit_message_text(
-                    f"*OpenAlgo Trading Menu*\nSelect an option below:\n_Updated: {timestamp}_",
+                    f"*HyperTrade Trading Menu*\nSelect an option below:\n_Updated: {timestamp}_",
                     reply_markup=reply_markup,
                     parse_mode=ParseMode.MARKDOWN,
                 )
@@ -3043,7 +3369,7 @@ Once paired, any other message goes to your bot.
 
         client = self._get_sdk_client(user.id)
         if not client:
-            await context.bot.send_message(chat_id=chat_id, text="Failed to connect to OpenAlgo")
+            await context.bot.send_message(chat_id=chat_id, text="Failed to connect to HyperTrade")
             return
 
         # Map callback data to API calls and formatters
