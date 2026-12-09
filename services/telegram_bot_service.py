@@ -175,6 +175,7 @@ _MAX_PENDING_ORDERS = 20
 #: Callback data prefixes for the order confirmation buttons.
 ORDER_CONFIRM_PREFIX = "ord_ok:"
 ORDER_CANCEL_PREFIX = "ord_no:"
+ORDER_NOT_YOURS_MESSAGE = "This order was not placed from your account."
 
 #: Command word to order action. /short and /cover are the intraday words for
 #: a SELL and a BUY.
@@ -341,12 +342,32 @@ def claim_pending_order(token: str, telegram_id: int) -> tuple[dict | None, str 
         return pending, None
 
 
-def discard_pending_order(token: str, telegram_id: int) -> None:
-    """Drop an order its owner cancelled. Someone else's is left alone."""
+def discard_pending_order(token: str, telegram_id: int) -> str | None:
+    """Drop an order its owner cancelled. Someone else's is left alone.
+
+    Args:
+        token: The token from the button.
+        telegram_id: The account that pressed the button.
+
+    Returns:
+        None when the caller's own order was removed, else "gone" (used,
+        cancelled or never existed) or "not_owner".
+    """
     with _pending_orders_lock:
         pending = _pending_orders.get(token)
-        if pending is not None and pending["telegram_id"] == telegram_id:
-            del _pending_orders[token]
+        if pending is None:
+            return "gone"
+        if pending["telegram_id"] != telegram_id:
+            return "not_owner"
+        del _pending_orders[token]
+        return None
+
+
+def pending_order_owner(token: str) -> int | None:
+    """The Telegram account that staged a pending order, or None if it is gone."""
+    with _pending_orders_lock:
+        pending = _pending_orders.get(token)
+        return None if pending is None else pending["telegram_id"]
 
 
 def send_telegram_order(client, order: dict) -> dict | None:
@@ -2842,21 +2863,55 @@ Defaults: NSE, MIS, market order. Add a price for a limit order.
         await update.message.reply_text(_order_summary(order, analyze), reply_markup=keyboard)
         log_command(user.id, command, chat_id)
 
+    async def _order_button(self, query, context) -> None:
+        """Handle Confirm or Cancel on an order confirmation, answering once.
+
+        In a group anyone can press the owner's buttons. Somebody who did not
+        stage the order gets a private alert and the owner's message is left
+        as it is, whether or not they are linked.
+        """
+        user = query.from_user
+        data = query.data
+        if data.startswith(ORDER_CANCEL_PREFIX):
+            reason = discard_pending_order(data[len(ORDER_CANCEL_PREFIX) :], user.id)
+            if reason == "not_owner":
+                await query.answer(ORDER_NOT_YOURS_MESSAGE, show_alert=True)
+                return
+            await query.answer()
+            if reason == "gone":
+                await query.edit_message_text("This order was already sent or cancelled.")
+                return
+            await query.edit_message_text("Order cancelled. Nothing was sent.")
+            return
+
+        token = data[len(ORDER_CONFIRM_PREFIX) :]
+        owner = pending_order_owner(token)
+        if owner is not None and owner != user.id:
+            await query.answer(ORDER_NOT_YOURS_MESSAGE, show_alert=True)
+            return
+        await query.answer()
+        # Checked at the press, not only when the command offered the
+        # buttons: the link or the API key can change in between.
+        if not _linked_owner(user.id):
+            await query.edit_message_text(LINK_AGAIN_MESSAGE)
+            return
+        await self._confirm_order(query, context, token)
+
     async def _confirm_order(self, query, context, token: str) -> None:
         """Send a confirmed order, once, if it is still valid."""
         user = query.from_user
         pending, reason = claim_pending_order(token, user.id)
         if pending is None:
-            messages = {
-                "expired": "This order expired. Send the command again to place it.",
-                "not_owner": "This order was not placed from your account.",
-            }
             if reason == "not_owner":
-                await query.answer(messages[reason], show_alert=True)
+                # _order_button refused this press before answering it; the
+                # callback is already answered, so leave the owner's message.
                 return
-            await query.edit_message_text(
-                messages.get(reason, "This order was already sent or cancelled.")
-            )
+            if reason == "expired":
+                await query.edit_message_text(
+                    "This order expired. Send the command again to place it."
+                )
+                return
+            await query.edit_message_text("This order was already sent or cancelled.")
             return
 
         order = pending["order"]
@@ -2997,6 +3052,11 @@ Defaults: NSE, MIS, market order. Add a price for a limit order.
         from telegram.constants import ParseMode
 
         query = update.callback_query
+        if query.data.startswith((ORDER_CONFIRM_PREFIX, ORDER_CANCEL_PREFIX)):
+            # Answered there: a press by someone else gets an alert, and
+            # Telegram takes one answer per callback.
+            await self._order_button(query, context)
+            return
         await query.answer()
 
         user = query.from_user
@@ -3014,14 +3074,6 @@ Defaults: NSE, MIS, market order. Add a price for a limit order.
         # change between the command and the press.
         if _acts_on_this_server(callback_data) and not _linked_owner(user.id):
             await query.edit_message_text(LINK_AGAIN_MESSAGE)
-            return
-
-        if callback_data.startswith(ORDER_CANCEL_PREFIX):
-            discard_pending_order(callback_data[len(ORDER_CANCEL_PREFIX) :], user.id)
-            await query.edit_message_text("Order cancelled. Nothing was sent.")
-            return
-        if callback_data.startswith(ORDER_CONFIRM_PREFIX):
-            await self._confirm_order(query, context, callback_data[len(ORDER_CONFIRM_PREFIX) :])
             return
 
         # Handle close all positions confirmation
