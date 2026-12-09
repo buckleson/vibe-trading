@@ -80,7 +80,8 @@ def _charge_for(
     SEBI fees, stamp duty and GST are levied on every buy, and with 60 monthly
     installments the difference between the two treatments is large.
 
-    ``costs`` is a ``portfolio.costs`` schedule -- the same statutory model the
+    ``costs`` is a ``portfolio.costs`` schedule, or a flat
+    ``portfolio.engine.Costs`` rate -- the same models the
     portfolio backtester uses, so a SIP and a portfolio run report the same
     charges for the same trade. Each installment is one buy order, so the
     sell leg is zero: a SIP accumulates, it does not round-trip.

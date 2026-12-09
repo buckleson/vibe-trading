@@ -198,8 +198,8 @@ def test_monthly_rebalanced_portfolio_metrics_are_finite_and_weights_normalise(h
     # CAGR agrees with the equity curve: (1 + R) ** (252 / n_returns) - 1.
     n = len(result.returns)
     assert metrics["cagr"] == pytest.approx((1 + result.total_return) ** (252 / n) - 1, rel=1e-9)
-    # The drawdown figure is checked against the equity curve in its own test
-    # below (it is wrong for a portfolio that never ends a day above its start).
+    # The drawdown figure is checked against the equity curve in its own tests
+    # below, including a portfolio that never ends a day above its start.
 
 
 def _curve_drawdown(equity: pd.Series) -> float:
@@ -218,18 +218,9 @@ def test_max_drawdown_matches_the_equity_curve_when_the_portfolio_rises_first(hi
     assert summary(result.returns)["max_drawdown"] == pytest.approx(expected, rel=1e-9)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "PRODUCT BUG: portfolio.analytics.summary passes the wealth index "
-        "(1 + returns).cumprod() to openstatz.max_drawdown, which treats any series "
-        "whose maximum is below 1 as returns and re-compounds it. A portfolio that "
-        "never closes a session above its starting value (here the 20/40/40 SYNTHETIC "
-        "portfolio, down 19% at worst) is reported with a max drawdown of 0.0. The "
-        "same figure reaches the /portfolio API's metrics."
-    ),
-)
 def test_max_drawdown_matches_the_equity_curve_when_the_portfolio_only_falls(historify, window):
+    """Once reported as 0.0: openstatz.max_drawdown re-compounded a wealth index
+    whose maximum was below 1. The metric is now taken from the curve itself."""
     from portfolio.analytics import summary
     from portfolio.engine import run_backtest
 
@@ -392,16 +383,6 @@ def test_sip_service_runs_on_the_synthetic_history(historify):
     assert head["xirr"] is not None and head["xirr"] > 0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AttributeError,
-    reason=(
-        "PRODUCT BUG: the SIP service accepts cost_model='flat_bps' (restx_api/sip.py "
-        "allows it) and builds portfolio.engine.Costs, but sip.engine._charge_for "
-        "calls costs.charge(...), which Costs does not have. The run raises "
-        "AttributeError instead of returning a result or a clean 400."
-    ),
-)
 def test_sip_service_with_the_flat_bps_cost_model(historify):
     from services.sip_service import run_sip_backtest
 
@@ -417,6 +398,55 @@ def test_sip_service_with_the_flat_bps_cost_model(historify):
     )
     assert ok and status == 200, payload
     assert payload["charges"]["total"] > 0
+    # 10 bps on each installment's traded value, nothing else.
+    breakdown = payload["charges"]["breakdown"]
+    assert breakdown["flat_bps"] == pytest.approx(payload["charges"]["total"], abs=0.02)
+    assert breakdown["slippage"] == 0
+
+
+def _sip_rest_client(monkeypatch):
+    """The real /sip/backtest resource on a bare Flask app, key check stubbed."""
+    import importlib.util
+    from pathlib import Path
+
+    from flask import Flask
+    from flask_restx import Api
+
+    from limiter import limiter
+
+    path = Path(__file__).parents[1] / "restx_api" / "sip.py"
+    spec = importlib.util.spec_from_file_location("sip_api_functional", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(module, "verify_api_key", lambda _k: "user")
+    monkeypatch.setattr(limiter, "enabled", False)
+
+    app = Flask(__name__)
+    app.config.update(TESTING=True, PROPAGATE_EXCEPTIONS=False)
+    Api(app).add_namespace(module.api, path="/sip")
+    return app.test_client()
+
+
+def test_sip_rest_endpoint_with_flat_bps_costs_less_than_zero_cost(historify, monkeypatch):
+    """The REST layer once answered cost_model='flat_bps' with a 500."""
+    client = _sip_rest_client(monkeypatch)
+    body = {
+        "apikey": "key", "symbol": "STEPUP", "exchange": "NSE",
+        "start_date": "2024-01-01", "end_date": "2024-12-31",
+        "amount": 1000, "source": "db", "include_grids": False,
+        "cost_model": "flat_bps",
+    }
+
+    free = client.post("/sip/backtest", json={**body, "cost_bps": 0.0})
+    charged = client.post("/sip/backtest", json={**body, "cost_bps": 50.0})
+
+    assert free.status_code == 200, free.get_json()
+    assert charged.status_code == 200, charged.get_json()
+    free_head = free.get_json()["headline"]
+    charged_head = charged.get_json()["headline"]
+    assert free.get_json()["charges"]["total"] == 0
+    assert charged.get_json()["charges"]["total"] > 0
+    assert charged_head["final_value"] < free_head["final_value"]
 
 
 def test_sip_with_no_sessions_in_the_window_fails_cleanly():

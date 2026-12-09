@@ -19,6 +19,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
+from portfolio.analytics import max_drawdown
 from portfolio.costs import CostSchedule
 from portfolio.data import PriceMatrix
 from portfolio.engine import Costs, run_backtest
@@ -76,7 +77,7 @@ def compare(
             "volatility": float(st.volatility(returns)),
             "sharpe": float(st.sharpe(returns, rf=rf)),
             "sortino": float(st.sortino(returns, rf=rf)),
-            "max_drawdown": float(st.max_drawdown((1.0 + returns).cumprod())),
+            "max_drawdown": max_drawdown(returns),
             "calmar": float(st.calmar(returns)),
             # The two numbers that explain why a schedule that trades more can
             # end up behind one that trades less.

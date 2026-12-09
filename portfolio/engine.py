@@ -46,6 +46,26 @@ class Costs:
     def total(self) -> float:
         return (self.bps / 10_000.0) + self.slippage
 
+    # The same interface as ``CostSchedule``, so a caller that charges one
+    # order at a time (the SIP engine) can take either model. The rate applies
+    # once to the value traded, as ``run_backtest`` applies it: a one-way buy
+    # pays it on its value, and a rebalance, whose buys equal its sells, pays it
+    # once on that value rather than on both legs.
+
+    def breakdown(self, buy_value: float, sell_value: float, orders: int = 0) -> dict[str, float]:
+        """Itemise the flat rate and the slippage, with their total."""
+        traded = max(float(buy_value), float(sell_value), 0.0)
+        out = {
+            "flat_bps": traded * self.bps / 10_000.0,
+            "slippage": traded * self.slippage,
+        }
+        out["total"] = out["flat_bps"] + out["slippage"]
+        out["orders"] = float(orders)
+        return out
+
+    def charge(self, buy_value: float, sell_value: float, orders: int = 0) -> float:
+        return self.breakdown(buy_value, sell_value, orders)["total"]
+
 
 @dataclass
 class BacktestResult:

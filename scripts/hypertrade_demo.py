@@ -220,7 +220,6 @@ def run_backtests() -> None:
                 pct(m["volatility"]),
                 "-" if m["volatility"] < 1e-9 else f"{m['sharpe']:.2f}",
                 pct(m["max_drawdown"]),
-                pct(float((result.equity / result.equity.cummax()).min() - 1.0)),
                 len(result.rebalance_dates),
                 pct(result.cost_drag),
                 float(result.equity.iloc[-1]),
@@ -233,8 +232,7 @@ def run_backtests() -> None:
             "CAGR",
             "Volatility",
             "Sharpe",
-            "Max DD (reported)",
-            "Max DD (equity curve)",
+            "Max DD",
             "Rebalances",
             "Cost drag",
             "Final equity",
@@ -245,9 +243,7 @@ def run_backtests() -> None:
     expected = ANNUAL ** ((SESSIONS - 1) / 252.0) - 1.0
     out(f"Hand check: KNOWN total return 1.12^(503/252) - 1 = {pct(expected)}, CAGR 12.00%.")
     out("Sharpe is shown as '-' where volatility is zero (the constant-growth series).")
-    out("Known issue: 'Max DD (reported)' is portfolio.analytics.summary's figure. It reads")
-    out("0.00% for a portfolio that never closes above its starting value; the equity-curve")
-    out("column is the drawdown computed directly from the backtest's own equity curve.")
+    out("Max DD is portfolio.analytics.summary's figure, taken from the equity curve.")
     out()
 
     # SIP, hand-computable: 1,000 a month in 2024, price 100 then 200 from July.

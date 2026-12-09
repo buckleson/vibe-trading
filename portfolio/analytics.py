@@ -16,6 +16,24 @@ import pandas as pd
 TRADING_DAYS = 252
 
 
+def max_drawdown(returns: pd.Series) -> float:
+    """
+    Deepest fall from a running peak, measured on the equity curve itself.
+
+    The curve starts at 1.0 before the first return, so a portfolio that never
+    closes above its starting value is measured from that start. Not delegated
+    to ``openstatz.max_drawdown``: given a wealth index it treats any series
+    whose maximum is below 1 as returns and compounds it again, which reports
+    0.0 for exactly the portfolio that only ever fell.
+    """
+    r = pd.Series(returns, dtype=float).dropna()
+    if r.empty:
+        return float("nan")
+    wealth = (1.0 + r).cumprod()
+    peak = wealth.cummax().clip(lower=1.0)
+    return float(min((wealth / peak).min() - 1.0, 0.0))
+
+
 def correlation_matrix(returns: pd.DataFrame, min_overlap: int = 20) -> pd.DataFrame:
     """
     Pairwise correlation of holding returns — the heatmap's data.
@@ -147,7 +165,7 @@ def summary(
         "sharpe": float(st.sharpe(returns, rf=rf)),
         "sortino": float(st.sortino(returns, rf=rf)),
         "calmar": float(st.calmar(returns)),
-        "max_drawdown": float(st.max_drawdown((1.0 + returns).cumprod())),
+        "max_drawdown": max_drawdown(returns),
         "win_rate": float(st.win_rate(returns)),
         "best_day": float(st.best(returns)),
         "worst_day": float(st.worst(returns)),
