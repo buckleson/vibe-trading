@@ -21,6 +21,7 @@ from sqlalchemy.orm import scoped_session, sessionmaker
 import database.auth_db as auth_db
 from database import apilog_db, traffic_db
 from database.engine_factory import create_db_engine
+from restx_api.api_key_errors import INVALID_API_KEY_MESSAGE, NO_BROKER_MESSAGE
 from services import device_auth_service as svc
 from test.test_device_auth_db import store_device_settings
 from test.test_device_auth_guard import (  # noqa: F401
@@ -202,7 +203,7 @@ def test_a_genuine_device_token_next_to_an_api_key_is_ignored(client, never_veri
         json={"apikey": OTHER_KEY},
         headers={"Authorization": "Bearer anything"},
     )
-    assert resp.get_json() == {"status": "error", "message": "Invalid openalgo apikey"}
+    assert resp.get_json() == {"status": "error", "message": INVALID_API_KEY_MESSAGE}
 
 
 def test_a_request_without_bearer_takes_the_quiet_path(client, never_verified):
@@ -314,7 +315,8 @@ def test_a_device_get_reaches_its_service_with_the_key_in_args(client, monkeypat
         headers=bearer(token),
     )
     assert resp.status_code == 403
-    assert resp.get_json() == {"status": "error", "message": "Invalid openalgo apikey"}
+    # The account's own key, valid, with no broker session behind it.
+    assert resp.get_json() == {"status": "error", "message": NO_BROKER_MESSAGE}
     [(api_key, in_args, interval, raw_query)] = seen
     assert api_key == ACCOUNT_KEY
     assert in_args == ACCOUNT_KEY

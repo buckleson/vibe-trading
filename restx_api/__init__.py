@@ -5,10 +5,15 @@ api_v1_bp = Blueprint("api_v1", __name__, url_prefix="/api/v1")
 api = Api(
     api_v1_bp,
     version="1.0",
-    title="OpenAlgo API",
-    description="API for OpenAlgo Trading Platform",
+    title="HyperTrade API",
+    description="API for HyperTrade Trading Platform",
     doc=False,
 )
+
+from .api_key_errors import reword_api_key_refusal
+
+# A valid key with no broker logged in is told so, not called invalid.
+api_v1_bp.after_request(reword_api_key_refusal)
 
 # Import namespaces
 from .analyzer import api as analyzer_ns

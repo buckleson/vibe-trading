@@ -26,7 +26,7 @@ from database.auth_db import (
 )
 from database.order_mode import OrderMode
 from utils.logging import get_logger
-from utils.session import check_session_validity
+from utils.session import check_signed_in
 
 # Path to React frontend
 FRONTEND_DIST = Path(__file__).parent.parent / "frontend" / "dist"
@@ -89,8 +89,11 @@ def _refusal(refused: RequestRefused) -> ResponseReturnValue:
     return jsonify({"error": refused.message}), refused.status
 
 
+# check_signed_in, not check_session_validity: the key belongs to the account,
+# not to the day's broker session, and the owner needs it before the first
+# broker login (to connect an AI client that then asks for the login link).
 @api_key_bp.route("/apikey", methods=["GET", "POST"])
-@check_session_validity
+@check_signed_in
 def manage_api_key() -> ResponseReturnValue:
     if request.method == "GET":
         login_username = session["user"]
@@ -150,7 +153,7 @@ def manage_api_key() -> ResponseReturnValue:
 
 
 @api_key_bp.route("/apikey/mode", methods=["POST"])
-@check_session_validity
+@check_signed_in
 def update_api_key_mode() -> ResponseReturnValue:
     """Switch the signed-in account between auto and semi_auto order mode."""
     try:

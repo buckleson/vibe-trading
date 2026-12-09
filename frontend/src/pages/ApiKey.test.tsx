@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DeviceRow } from '@/api/devices'
+import { isPreBrokerPath } from '@/lib/brokerProfiles'
 import { useAuthStore } from '@/stores/authStore'
 import { fireEvent, render, screen, waitFor, within } from '@/test/test-utils'
 import ApiKey from './ApiKey'
@@ -164,5 +165,17 @@ describe('API Key requests', () => {
     await waitFor(() =>
       expect(calls.find((c) => c.url === '/apikey/mode')?.body).toEqual({ mode: 'semi_auto' })
     )
+  })
+})
+
+describe('API Key before a broker login', () => {
+  // The key belongs to the account: an AI client is connected with it first
+  // and then asks for the broker login link. The pages that need a broker
+  // session stay behind the broker login.
+  it('opens before a broker login, and the trading pages do not', () => {
+    expect(isPreBrokerPath('/apikey')).toBe(true)
+    expect(isPreBrokerPath('/apikey/')).toBe(true)
+    expect(isPreBrokerPath('/dashboard')).toBe(false)
+    expect(isPreBrokerPath('/orderbook')).toBe(false)
   })
 })

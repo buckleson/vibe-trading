@@ -25,9 +25,10 @@ export function brokerConfigPath(broker?: string): string {
  * Select Broker and Broker Configuration are full pages of their own; Profile
  * shows the brokers and links to both. Connected devices lists the phones and
  * TVs signed in with a code, which belong to the OpenAlgo account rather than
- * to the day's broker session.
+ * to the day's broker session. The API key also belongs to the account: an AI
+ * client is connected with it first and then asks for the broker login link.
  */
-export const PRE_BROKER_PATHS = ['/profile', '/devices'] as const
+export const PRE_BROKER_PATHS = ['/profile', '/devices', '/apikey'] as const
 
 export function isPreBrokerPath(pathname: string): boolean {
   const p = pathname.replace(/\/+$/, '') || '/'
