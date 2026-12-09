@@ -59,6 +59,9 @@ _READ_ACCOUNT = (
     "margin",
     # Analyzer status; the toggle is not for devices (M-3).
     "analyzer",
+    # Connected broker, whether it is logged in today, and Live or Sandbox:
+    # the same mode the analyzer status above reveals.
+    "brokerstatus",
     "gttorderbook",
     "pnl/symbols",
     "portfolio/holdings",

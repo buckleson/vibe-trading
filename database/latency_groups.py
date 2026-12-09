@@ -152,7 +152,7 @@ GROUPS: tuple[Group, ...] = (
         label="Symbols and settings",
         description=(
             "Symbol search, expiry dates, the market calendar and settings. These "
-            "are answered from OpenAlgo's own data."
+            "are answered from HyperTrade's own data."
         ),
         endpoints=(
             Endpoint("SYMBOL", "Symbol", ("symbol",)),
@@ -166,6 +166,7 @@ GROUPS: tuple[Group, ...] = (
             Endpoint("PNL", "Sandbox P&L", ("pnl",)),
             Endpoint("CHART", "Chart preferences", ("chart",)),
             Endpoint("PING", "Ping", ("ping",)),
+            Endpoint("BROKERSTATUS", "Broker status", ("brokerstatus",)),
         ),
     ),
     Group(

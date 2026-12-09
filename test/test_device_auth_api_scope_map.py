@@ -67,7 +67,7 @@ def test_the_counts_are_the_designs(api_app):
     by_scope = {}
     for scope in scope_map.API_SCOPES.values():
         by_scope[scope] = by_scope.get(scope, 0) + 1
-    assert by_scope == {WRITE_ORDERS: 17, READ_ACCOUNT: 17, READ_MARKET: 25, scope_map.ANY_SCOPE: 1}
+    assert by_scope == {WRITE_ORDERS: 17, READ_ACCOUNT: 18, READ_MARKET: 25, scope_map.ANY_SCOPE: 1}
     assert len(scope_map.NOT_FOR_DEVICES - scope_map.RESTX_OWN_ROUTES) == 17
     assert scope_map.RESTX_OWN_ROUTES <= scope_map.NOT_FOR_DEVICES
 
@@ -98,6 +98,11 @@ def test_analyzer_toggle_is_not_for_devices():
     assert ("/api/v1/analyzer/toggle", "POST") in scope_map.NOT_FOR_DEVICES
     assert scope_map.required_scope("/api/v1/analyzer/toggle", "POST") is None
     assert scope_map.required_scope("/api/v1/analyzer/", "POST") == READ_ACCOUNT
+
+
+def test_broker_status_needs_read_account():
+    # It reveals Live or Sandbox like the analyzer status, so ping's any-scope is too wide.
+    assert scope_map.required_scope("/api/v1/brokerstatus/", "POST") == READ_ACCOUNT
 
 
 def test_every_mcp_write_tool_with_an_endpoint_maps_to_trading():
