@@ -77,6 +77,9 @@ TOOL_SCOPES: dict[str, str] = {
     "get_funds": SCOPE_READ_ACCOUNT,
     "calculate_margin": SCOPE_READ_ACCOUNT,
     "analyzer_status": SCOPE_READ_ACCOUNT,
+    # Login helpers: status reads no token; the link is only a HyperTrade page address.
+    "broker_login_status": SCOPE_READ_ACCOUNT,
+    "broker_login_link": SCOPE_READ_ACCOUNT,
     # The alert tools are account-scoped because each delivers only to a
     # destination the account owner set up: their own Telegram bot, or the
     # Slack or Discord webhook they saved and switched on at /alerts. No

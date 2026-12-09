@@ -42,6 +42,7 @@ from .options_multiorder import api as options_multiorder_ns
 from .options_order import api as options_order_ns
 from .orderbook import api as orderbook_ns
 from .orderstatus import api as orderstatus_ns
+from .broker_status import api as broker_status_ns
 from .ping import api as ping_ns
 from .place_gtt_order import api as place_gtt_order_ns
 from .place_order import api as place_order_ns
@@ -100,6 +101,7 @@ api.add_namespace(multi_option_greeks_ns, path="/multioptiongreeks")
 api.add_namespace(synthetic_future_ns, path="/syntheticfuture")
 api.add_namespace(analyzer_ns, path="/analyzer")
 api.add_namespace(ping_ns, path="/ping")
+api.add_namespace(broker_status_ns, path="/brokerstatus")
 api.add_namespace(telegram_ns, path="/telegram")
 api.add_namespace(whatsapp_ns, path="/whatsapp")
 api.add_namespace(slack_ns, path="/slack")

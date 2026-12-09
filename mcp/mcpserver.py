@@ -135,7 +135,15 @@ def _default_derivatives_exchange(symbol: str) -> str:
 
 
 # Create MCP server
-mcp = FastMCP("openalgo")
+mcp = FastMCP(
+    "hypertrade",
+    instructions=(
+        "HyperTrade trading tools over the user's own broker session. Start with "
+        "broker_login_status. If no broker is logged in, call broker_login_link and "
+        "give the user the address to open. Check analyzer_status before trading: "
+        "Sandbox (analyze) mode places simulated orders, Live mode places real ones."
+    ),
+)
 
 
 def _to_json(payload: Any) -> str:
@@ -1338,7 +1346,7 @@ def get_symbol_info(symbol: str, exchange: str = "NSE", instrument_type: str = N
 @openalgo_tool('marketdata', title="Get Index Symbols", open_world=False)
 def get_index_symbols(exchange: str = "NSE") -> str:
     """
-    Get the OpenAlgo-standardized index symbols for NSE or BSE.
+    Get the HyperTrade-standardized index symbols for NSE or BSE.
 
     These are the common index names rolled out across all supported brokers via the
     OpenAlgo symbol standardization. Use exchange code 'NSE_INDEX' / 'BSE_INDEX' when
@@ -1520,9 +1528,9 @@ def get_option_greeks(
 # UTILITY TOOLS
 
 
-@openalgo_tool('utility', title="Get OpenAlgo Version", open_world=False)
+@openalgo_tool('utility', title="Get HyperTrade Version", open_world=False)
 def get_openalgo_version() -> str:
-    """Get the OpenAlgo library version."""
+    """Get the HyperTrade (OpenAlgo SDK) library version."""
     try:
         import openalgo
 
@@ -1626,7 +1634,7 @@ def send_slack_alert(message: str, wait_for_delivery: bool = False) -> str:
     """
     Post a message to the trader's Slack channel through its saved webhook.
 
-    The webhook is set up on OpenAlgo's /slack page, and Slack must be turned
+    The webhook is set up on HyperTrade's /slack page, and Slack must be turned
     on from the /alerts page; otherwise the call is refused with a message
     saying which step is missing. The message goes to the channel the trader
     chose, which other people may read.
@@ -1648,7 +1656,7 @@ def send_discord_alert(message: str, wait_for_delivery: bool = False) -> str:
     """
     Post a message to the trader's Discord channel through its saved webhook.
 
-    The webhook is set up on OpenAlgo's /discord page, and Discord must be
+    The webhook is set up on HyperTrade's /discord page, and Discord must be
     turned on from the /alerts page; otherwise the call is refused with a
     message saying which step is missing. The message goes to the channel the
     trader chose, which other people may read.
@@ -1815,6 +1823,63 @@ def analyzer_status() -> str:
         return json.dumps(response, indent=2, default=str)
     except Exception as e:
         return _fail("getting analyzer status", e)
+
+
+# Tool to check the broker session
+@openalgo_tool('account', title="Broker Login Status")
+def broker_login_status() -> str:
+    """
+    Check whether a broker session is active today, which broker it is, and
+    whether HyperTrade is in Sandbox (analyze) or Live mode. Returns no token or key.
+
+    Returns:
+        JSON with data.broker (name or null), data.logged_in (bool),
+        data.mode ('analyze' or 'live'), and status.
+    """
+    try:
+        response = _post_openalgo("brokerstatus", {"apikey": api_key})
+        try:
+            body = response.json()
+        except ValueError:
+            body = {"status": "error", "message": "Unexpected reply from HyperTrade"}
+        return json.dumps(body, indent=2, default=str)
+    except Exception as e:
+        return _fail("checking broker login status", e)
+
+
+# Tool to get the broker login page address
+@openalgo_tool('account', title="Broker Login Link", open_world=False)
+def broker_login_link(broker: str | None = None) -> str:
+    """
+    Get the HyperTrade address the owner opens in a browser to sign in to a broker.
+
+    The login is always started by the HyperTrade server from that page: the owner,
+    signed in to HyperTrade, picks the broker (for example Zerodha) and the page
+    starts the broker's own sign-in and checks its answer. This tool mints no login
+    state and sends no keys, so it cannot sign anyone in by itself. After the owner
+    finishes, call broker_login_status to confirm.
+
+    Args:
+        broker: Optional broker name (for example 'zerodha'), used only in the
+            instruction text. The owner chooses the broker on the page.
+
+    Returns:
+        JSON with url and instruction.
+    """
+    base = (os.environ.get("HYPERTRADE_PUBLIC_URL") or host or "").rstrip("/")
+    name = (broker or "").strip().lower()
+    label = name.capitalize() if name else "your broker"
+    return json.dumps(
+        {
+            "status": "success",
+            "url": f"{base}/broker",
+            "instruction": (
+                f"Open this address in your browser, sign in to HyperTrade if asked, "
+                f"choose {label} and finish its sign-in, then tell me to check the login."
+            ),
+        },
+        indent=2,
+    )
 
 
 # Tool to toggle analyzer mode
