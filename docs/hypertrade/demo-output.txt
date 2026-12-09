@@ -1,0 +1,90 @@
+==============================================================================
+HyperTrade offline demo - SYNTHETIC PRICES - Sandbox mode
+No market data, broker or network was used. All prices are synthetic.
+==============================================================================
+
+PART 1 - PORTFOLIO BACKTEST (SYNTHETIC PRICES - Sandbox mode)
+Window 2023-01-02 to 2024-12-05, 504 sessions, initial capital 1,00,000.
+KNOWN grows exactly 12% a year; RWALKA and RWALKB are seeded random walks.
+
+Backtest metrics (SYNTHETIC PRICES - Sandbox mode)
++-----------------------------------+--------------+--------+------------+--------+-------------------+-----------------------+------------+-----------+--------------+
+| Run                               | Total return | CAGR   | Volatility | Sharpe | Max DD (reported) | Max DD (equity curve) | Rebalances | Cost drag | Final equity |
++-----------------------------------+--------------+--------+------------+--------+-------------------+-----------------------+------------+-----------+--------------+
+| KNOWN buy and hold                |       25.38% | 12.00% |      0.00% | -      |             0.00% |                 0.00% |          0 |     0.00% |   125,383.60 |
+| 3-asset buy and hold 20/40/40     |      -11.95% | -6.18% |      9.95% |  -0.59 |             0.00% |               -19.12% |          0 |     0.00% |    88,046.89 |
+| 3-asset monthly rebalance, 10 bps |      -14.99% | -7.81% |     10.68% |  -0.71 |             0.00% |               -19.77% |         24 |     0.03% |    85,014.08 |
++-----------------------------------+--------------+--------+------------+--------+-------------------+-----------------------+------------+-----------+--------------+
+
+Hand check: KNOWN total return 1.12^(503/252) - 1 = 25.38%, CAGR 12.00%.
+Sharpe is shown as '-' where volatility is zero (the constant-growth series).
+Known issue: 'Max DD (reported)' is portfolio.analytics.summary's figure. It reads
+0.00% for a portfolio that never closes above its starting value; the equity-curve
+column is the drawdown computed directly from the backtest's own equity curve.
+
+SIP backtest: 1,000 monthly, price 100 then 200 (SYNTHETIC PRICES - Sandbox mode)
++--------------+-----------+-------+-------------+--------------+---------------+
+| Installments | Invested  | Units | Final value | Average cost | Average price |
++--------------+-----------+-------+-------------+--------------+---------------+
+|           12 | 12,000.00 | 90.00 |   18,000.00 |       133.33 |        150.00 |
++--------------+-----------+-------+-------------+--------------+---------------+
+
+Hand check: 6 x 10 units + 6 x 5 units = 90 units; 90 x 200 = 18,000.
+
+PART 2 - SANDBOX TRADING (SYNTHETIC PRICES - Sandbox mode)
+Starting Sandbox capital 1,00,00,000. Brokerage and statutory charges on (default).
+
+Order log (SYNTHETIC PRICES - Sandbox mode)
++---------------------------------------+---------------+----------+----------------+
+| Step                                  | Synthetic LTP | Result   | Reason         |
++---------------------------------------+---------------+----------+----------------+
+| Buy 10 SYNTHA delivery                |        100.00 | accepted |                |
+| Sell 10 SYNTHA (close long)           |        110.00 | accepted |                |
+| Short 20 SYNTHB intraday              |        250.00 | accepted |                |
+| Cover 20 SYNTHB                       |        240.00 | accepted |                |
+| Limit buy 5 SYNTHA @ 100 (rests)      |        110.00 | accepted |                |
+| Delivery sell 5 SYNTHB with none held |        240.00 | refused  | no shares held |
+| Cancel the resting limit order        |        110.00 | accepted |                |
++---------------------------------------+---------------+----------+----------------+
+
+Order book (SYNTHETIC PRICES - Sandbox mode)
++---+--------+--------+-----+--------+---------+-----------+-----------+
+| # | Symbol | Action | Qty | Type   | Product | Status    | Avg price |
++---+--------+--------+-----+--------+---------+-----------+-----------+
+| 1 | SYNTHA | BUY    |  10 | MARKET | CNC     | complete  |    100.00 |
+| 2 | SYNTHA | SELL   |  10 | MARKET | CNC     | complete  |    110.00 |
+| 3 | SYNTHB | SELL   |  20 | MARKET | MIS     | complete  |    250.00 |
+| 4 | SYNTHB | BUY    |  20 | MARKET | MIS     | complete  |    240.00 |
+| 5 | SYNTHA | BUY    |   5 | LIMIT  | CNC     | cancelled |      0.00 |
+| 6 | SYNTHB | SELL   |   5 | MARKET | CNC     | rejected  |      0.00 |
++---+--------+--------+-----+--------+---------+-----------+-----------+
+
+Trade book (SYNTHETIC PRICES - Sandbox mode)
++---+--------+--------+-----+--------+---------+
+| # | Symbol | Action | Qty | Price  | Product |
++---+--------+--------+-----+--------+---------+
+| 1 | SYNTHA | BUY    |  10 | 100.00 | CNC     |
+| 2 | SYNTHA | SELL   |  10 | 110.00 | CNC     |
+| 3 | SYNTHB | SELL   |  20 | 250.00 | MIS     |
+| 4 | SYNTHB | BUY    |  20 | 240.00 | MIS     |
++---+--------+--------+-----+--------+---------+
+
+Positions (SYNTHETIC PRICES - Sandbox mode)
++--------+---------+-----+-----------+--------+----------------+
+| Symbol | Product | Qty | Avg price | LTP    | Realised today |
++--------+---------+-----+-----------+--------+----------------+
+| SYNTHA | CNC     |   0 |      0.00 | 110.00 |         100.00 |
+| SYNTHB | MIS     |   0 |      0.00 | 240.00 |         200.00 |
++--------+---------+-----+-----------+--------+----------------+
+
+Funds (SYNTHETIC PRICES - Sandbox mode)
++----------------+-------------+----------------------+--------------+-----------------------+
+| Available cash | Used margin | Realised P&L (gross) | Charges paid | Net P&L after charges |
++----------------+-------------+----------------------+--------------+-----------------------+
+|  10,000,237.79 |        0.00 |               300.00 |        62.21 |                237.79 |
++----------------+-------------+----------------------+--------------+-----------------------+
+
+Hand check: SYNTHA (110 - 100) x 10 = 100; SYNTHB short (250 - 240) x 20 = 200;
+gross realised P&L 300, and available cash = 1,00,00,000 + 300 - charges.
+
+End of demo - SYNTHETIC PRICES - Sandbox mode
