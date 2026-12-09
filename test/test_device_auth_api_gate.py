@@ -808,7 +808,7 @@ def test_the_key_never_reaches_a_response_or_an_order_log(client, monkeypatch, o
     assert set(VALID_BODIES) | set(VALID_QUERIES) == {
         rule.removeprefix("/api/v1/") for rule, _method in api_scope_map.API_SCOPES
     }
-    assert len(passes[0]) == len(api_scope_map.API_SCOPES) == 60
+    assert len(passes[0]) == len(api_scope_map.API_SCOPES) == 61
     for results in passes:
         for rule, _status, body in results:
             assert ACCOUNT_KEY not in body, rule
