@@ -14,6 +14,7 @@ Decisions: [ADR-001](ADR-001-hypertrade-baseline.md).
 | Brokers | All upstream plugins, Zerodha and Groww included | `broker/` |
 | REST API | `/api/v1/` unchanged, plus `POST /api/v1/brokerstatus` | `restx_api/` |
 | MCP | stdio and HTTP; new `broker_login_status`, `broker_login_link` | `mcp/mcpserver.py`, [CONNECT.md](CONNECT.md) |
+| MCP code mode | Opt-in (`OPENALGO_MCP_CODE_MODE=1`, stdio): two tools, `search_tools` and `run_code`, run scripts in a child process | `mcp/code_mode.py`, `mcp/code_runner.py`, [CONNECT.md](CONNECT.md) |
 | Telegram | `/buy /sell /short /cover` with single-use 60s confirmation | `services/telegram_bot_service.py`, [TELEGRAM.md](TELEGRAM.md) |
 | Sandbox (simulated) trading, backtests | Upstream engines; two backtest bugs fixed | `sandbox/`, `portfolio/`, `sip/` |
 | CI/CD | Tests, frontend and desktop builds, GHCR image on `main`/`v*`, desktop installers on `v*`, Telegram build notice | `.github/workflows/` |

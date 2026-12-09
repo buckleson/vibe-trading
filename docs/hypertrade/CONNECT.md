@@ -34,7 +34,7 @@ Local (stdio):
 claude mcp add hypertrade -- uv run --directory /path/to/vibe-trading mcp/mcpserver.py KEY HOST
 ```
 
-Or copy the sample `.mcp.json` at the repository root (placeholders only) and
+Or copy `.mcp.json.example` at the repository root to `.mcp.json` (it holds placeholders only) and
 fill in the key and host.
 
 Remote (HTTP) MCP, for a server you reach over HTTPS: enable Remote MCP in the
@@ -111,6 +111,46 @@ IST, so log in again each trading day.
 
 If your server is reached by a public address, set `HYPERTRADE_PUBLIC_URL`
 for the MCP server so the link uses that address instead of the loopback host.
+
+## Code mode
+
+By default Claude sees every HyperTrade tool, which costs a lot of context.
+Code mode shows two instead: `search_tools` to find a tool, and `run_code` to run
+one short Python script that calls several tools and returns only the final
+answer. It suits work like "scan these 30 symbols and list the ones above their
+20-day average".
+
+```bash
+claude mcp add hypertrade -e OPENALGO_MCP_CODE_MODE=1 -- uv run --directory /path/to/vibe-trading mcp/mcpserver.py YOUR_API_KEY http://127.0.0.1:5000
+```
+
+Code mode is for the local (stdio) server only. Inside a script every tool is
+`tools.<name>(...)` with keyword arguments, and returns plain data. Set `result`
+to return a value; `print()` output comes back too:
+
+```python
+status = tools.broker_login_status()
+rows = []
+for symbol in ["INFY", "TCS", "SBIN"]:
+    quote = tools.get_quote(symbol=symbol, exchange="NSE")
+    rows.append({"symbol": symbol, "ltp": quote.get("data", {}).get("ltp")})
+result = rows
+```
+
+A script may make 100 tool calls, run 30 seconds and return 20,000 characters of
+printed output.
+
+Limits you should know:
+
+- The script runs in a separate process that never receives your API key or
+  `.env`, and every tool call it makes is checked by the server. Read-only mode
+  (`OPENALGO_MCP_READ_ONLY`) and the toolset filter (`OPENALGO_MCP_TOOLSETS`)
+  therefore apply to scripts too.
+- It is not an operating-system sandbox. The script runs as your user and could
+  read files that user can read. Turn code mode on only for a client you would
+  also let run code on this computer.
+- Orders placed from a script obey Sandbox or Live exactly as the `place_order`
+  tool does.
 
 ## 7. Telegram
 

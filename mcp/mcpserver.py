@@ -243,6 +243,10 @@ ACTIVE_TOOLSETS = frozenset(
 # also covers the stdio transport, where there is no token to scope.
 READ_ONLY = _env_flag("OPENALGO_MCP_READ_ONLY")
 
+# Code mode (stdio only) advertises two tools, search_tools and run_code,
+# instead of the registry; see mcp/code_mode.py. Registration is unchanged.
+CODE_MODE = _env_flag("OPENALGO_MCP_CODE_MODE")
+
 
 class ToolMeta:
     """Registration metadata for one MCP tool."""
@@ -2749,4 +2753,10 @@ _finalize_registry()
 
 
 if __name__ == "__main__":
-    mcp.run(transport="stdio")
+    if CODE_MODE:
+        # Run as a script, so mcp/ is sys.path[0] and the sibling imports.
+        import code_mode
+
+        code_mode.build_server(sys.modules[__name__]).run(transport="stdio")
+    else:
+        mcp.run(transport="stdio")
