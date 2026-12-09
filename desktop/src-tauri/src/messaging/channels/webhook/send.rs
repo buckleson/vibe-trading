@@ -55,7 +55,7 @@ impl WebhookHttp {
 async fn destination(http: &dyn OutboundHttp, url: &WebhookUrl) -> Result<SocketAddr, String> {
     let label = url.kind().label();
     let cannot_reach = format!(
-        "OpenAlgo could not reach {}. Check this computer's internet connection.",
+        "HyperTrade could not reach {}. Check this computer's internet connection.",
         label
     );
     let host = ::url::Url::parse(url.expose())
@@ -85,7 +85,7 @@ async fn destination(http: &dyn OutboundHttp, url: &WebhookUrl) -> Result<Socket
             private
         );
         return Err(format!(
-            "OpenAlgo did not post to {}: this computer looks up its address as one on a private network. Check this computer's DNS settings or hosts file.",
+            "HyperTrade did not post to {}: this computer looks up its address as one on a private network. Check this computer's DNS settings or hosts file.",
             label
         ));
     }
@@ -143,7 +143,7 @@ pub async fn post(ctx: &AppState, url: &WebhookUrl, text: &str) -> DeliveryResul
             // The transport's text can carry the URL, so it is not logged.
             tracing::warn!("{} alert not delivered: the connection failed", label);
             return DeliveryResult::failed(format!(
-                "OpenAlgo could not reach {}. Check this computer's internet connection.",
+                "HyperTrade could not reach {}. Check this computer's internet connection.",
                 label
             ));
         }
@@ -242,7 +242,7 @@ pub async fn send_text(
     let label = kind.label();
     let Some(url) = saved_url(ctx, kind)? else {
         return Ok(DeliveryResult::failed(format!(
-            "No {label} webhook is saved. Add one on the {label} page in OpenAlgo."
+            "No {label} webhook is saved. Add one on the {label} page in HyperTrade."
         )));
     };
     let rendered = kind.render_text(text);

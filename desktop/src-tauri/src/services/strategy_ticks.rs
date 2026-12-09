@@ -49,7 +49,7 @@ fn missed_prices_alert(conn: &Connection, feed: &TickFeed, now: DateTime<Utc>) -
             metric_value: missed as f64,
             threshold_value: 0.0,
             message: format!(
-                "Strategy risk management missed {} prices since OpenAlgo started: the market data came faster than it was read. Stops and targets act on the next price. If this keeps happening, hold fewer symbols or restart OpenAlgo, and report it.",
+                "Strategy risk management missed {} prices since HyperTrade started: the market data came faster than it was read. Stops and targets act on the next price. If this keeps happening, hold fewer symbols or restart HyperTrade, and report it.",
                 missed
             ),
             ..Default::default()
@@ -95,7 +95,7 @@ fn slow_exits_message(strategies: usize, waited_s: u64) -> String {
         )
     };
     format!(
-        "{}: the broker or OpenAlgo's database is answering slowly. Check those positions with your broker. This alert clears itself once the exits are placed.",
+        "{}: the broker or HyperTrade's database is answering slowly. Check those positions with your broker. This alert clears itself once the exits are placed.",
         what
     )
 }

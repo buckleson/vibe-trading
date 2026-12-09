@@ -28,7 +28,7 @@ pub const DEVICE_AUTH_VERSION: u32 = 1;
 pub const PRODUCT: &str = "desktop";
 /// A `Host` that is not a plain host and port.
 pub const BAD_HOST: &str =
-    "This server's address could not be read. Use the address you open OpenAlgo with.";
+    "This server's address could not be read. Use the address you open HyperTrade with.";
 
 const MAX_HOST_LENGTH: usize = 255;
 

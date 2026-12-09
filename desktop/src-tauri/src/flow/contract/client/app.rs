@@ -50,10 +50,10 @@ impl AppFlowClient {
 
 /// What a node reads when its call got no answer: it may have taken
 /// effect, so an order is never sent again blindly (parity CL-26, D-04).
-pub const NO_ANSWER: &str = "OpenAlgo did not answer in time. If this was an order, it may have been placed: check the order book before running the workflow again.";
+pub const NO_ANSWER: &str = "HyperTrade did not answer in time. If this was an order, it may have been placed: check the order book before running the workflow again.";
 
 /// What a node reads when its call could not be sent at all.
-pub const NOT_SENT: &str = "The request could not be sent to OpenAlgo, so nothing was changed.";
+pub const NOT_SENT: &str = "The request could not be sent to HyperTrade, so nothing was changed.";
 
 /// A call that never got an answer, as a client dict. Anything handed to
 /// the handlers may have taken effect, so it is marked unknown.
@@ -77,7 +77,7 @@ fn shaped(raw: dispatch::Raw) -> Value {
             tracing::error!("Flow could not read an API reply (HTTP {})", raw.status);
             return json!({
                 "status": "error",
-                "error": "OpenAlgo answered in a form Flow could not read.",
+                "error": "HyperTrade answered in a form Flow could not read.",
                 "code": raw.status,
             });
         }
@@ -112,7 +112,7 @@ fn with_broker_cause(app: &AppState, mut out: Value) -> Value {
 impl FlowClient for AppFlowClient {
     async fn api(&self, call: ApiCall) -> Value {
         let Some(app) = self.app.upgrade() else {
-            return json!({"status": "error", "error": "OpenAlgo is shutting down.", "code": 503});
+            return json!({"status": "error", "error": "HyperTrade is shutting down.", "code": 503});
         };
         // Strike-mode legs and a scoped close: the public schemas cannot
         // carry them, so they take Flow's internal entry (nodes-orders).
@@ -138,7 +138,7 @@ impl FlowClient for AppFlowClient {
 
     async fn telegram(&self, message: &str) -> Value {
         let Some(app) = self.app.upgrade() else {
-            return json!({"status": "error", "error": "OpenAlgo is shutting down."});
+            return json!({"status": "error", "error": "HyperTrade is shutting down."});
         };
         // A stopped bot sends nothing, Flow alerts included (web #1577).
         if !crate::messaging::telegram::TelegramService::is_bot_active(&app) {
@@ -182,7 +182,7 @@ impl FlowClient for AppFlowClient {
 
     async fn whatsapp(&self, message: &str, to: Option<&str>) -> Value {
         let Some(app) = self.app.upgrade() else {
-            return json!({"status": "error", "error": "OpenAlgo is shutting down."});
+            return json!({"status": "error", "error": "HyperTrade is shutting down."});
         };
         let wa = &app.messaging.whatsapp;
         let state = (wa.is_ready(&app), wa.unavailable_reason());
@@ -214,7 +214,7 @@ impl AppFlowClient {
     /// refused: nobody is watching a running workflow to send it again.
     async fn webhook_alert(&self, kind: WebhookKind, message: &Value) -> Value {
         let Some(app) = self.app.upgrade() else {
-            return json!({"status": "error", "error": "OpenAlgo is shutting down."});
+            return json!({"status": "error", "error": "HyperTrade is shutting down."});
         };
         let how = notify::Delivery {
             wait: false,
@@ -226,7 +226,7 @@ impl AppFlowClient {
             Err(e) => {
                 tracing::error!("Could not send a {} alert from Flow: {}", kind.label(), e);
                 json!({"status": "error", "error": format!(
-                    "The {} alert could not be sent. The OpenAlgo log has the details.",
+                    "The {} alert could not be sent. The HyperTrade log has the details.",
                     kind.label()
                 )})
             }

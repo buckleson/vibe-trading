@@ -326,8 +326,8 @@ pub enum StartError {
 pub fn port_in_use_message(port: u16) -> String {
     format!(
         "Live market data for your trading platforms and the Python SDK could not start because \
-port {} is already used by another program. Close the other program (for example OpenAlgo web \
-or another copy of OpenAlgo), or choose a different market data port in Server Settings. Live \
+port {} is already used by another program. Close the other program (for example HyperTrade web \
+or another copy of HyperTrade), or choose a different market data port in Server Settings. Live \
 market data starts by itself once the port is free.",
         port
     )
@@ -583,7 +583,7 @@ async fn reject(stream: TcpStream, cfg: &FeedConfig) {
 /// The error frame's message when an authenticated client is closed because
 /// its authentication no longer holds (then closed with 4401).
 pub const CREDENTIALS_CHANGED_MSG: &str =
-    "Your OpenAlgo session ended or the API key changed. Connect again and authenticate with the current API key.";
+    "Your HyperTrade session ended or the API key changed. Connect again and authenticate with the current API key.";
 
 /// Resolves to true when `rx` sees a new value; never resolves when there is
 /// no receiver or its sender is gone.

@@ -274,8 +274,8 @@ export default function ApiKey() {
 
             {/* Desktop: the API answers only while OpenAlgo is unlocked (KEY-01). */}
             <p className="text-sm text-muted-foreground">
-              Programs using this key work while you are signed in to OpenAlgo. After OpenAlgo
-              starts, and after you log out, they are told: Sign in to OpenAlgo to use the API.
+              Programs using this key work while you are signed in to HyperTrade. After HyperTrade
+              starts, and after you log out, they are told: Sign in to HyperTrade to use the API.
             </p>
 
             {/* Divider */}
@@ -360,7 +360,7 @@ export default function ApiKey() {
               API Playground
             </CardTitle>
             <CardDescription>
-              Test and explore OpenAlgo REST APIs directly in your browser. Send requests, view
+              Test and explore HyperTrade REST APIs directly in your browser. Send requests, view
               responses, and experiment with all available endpoints without writing any code.
             </CardDescription>
           </CardHeader>

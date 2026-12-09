@@ -41,7 +41,7 @@ pub async fn get(State(ctx): Ctx) -> Response {
         Err(e) => failed(
             "Reading the tunnel settings",
             e,
-            "OpenAlgo could not read the tunnel settings. Try again.",
+            "HyperTrade could not read the tunnel settings. Try again.",
         ),
     }
 }

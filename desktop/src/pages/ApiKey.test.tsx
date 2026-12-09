@@ -18,7 +18,7 @@ function device(over: Partial<DeviceRow>): DeviceRow {
     device_id: 'gid',
     device_name: 'Pixel 8',
     client_id: 'openalgo-mobile',
-    client_name: 'OpenAlgo Mobile',
+    client_name: 'HyperTrade Mobile',
     scopes: ['read:market'],
     scope_labels: ['Market data'],
     new: false,
@@ -86,7 +86,7 @@ beforeEach(() => {
   calls = []
   devices = [
     device({ device_id: 'gid-phone', scopes: ['read:market', 'write:orders'] }),
-    device({ device_id: 'gid-tv', device_name: 'Living Room', client_name: 'OpenAlgo TV' }),
+    device({ device_id: 'gid-tv', device_name: 'Living Room', client_name: 'HyperTrade TV' }),
   ]
   useAuthStore.setState({
     user: { username: 'trader', broker: 'zerodha', isLoggedIn: true, loginTime: null },
@@ -107,7 +107,7 @@ describe('API Key regenerate confirmation', () => {
     const listed = within(dialog)
       .getAllByRole('listitem')
       .map((li) => li.textContent)
-    expect(listed).toEqual(['“Pixel 8” (OpenAlgo Mobile)'])
+    expect(listed).toEqual(['“Pixel 8” (HyperTrade Mobile)'])
     const box = within(dialog).getByRole('checkbox', { name: 'Also sign out all devices' })
     expect(box).not.toBeChecked()
   })

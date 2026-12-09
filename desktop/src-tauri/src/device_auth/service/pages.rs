@@ -97,7 +97,7 @@ const SENTENCES: &[(&str, &str, u16)] = &[
 pub const WRONG_WITH_CODE: &str = "That password or authenticator code is not right. Try again.";
 pub const APPROVED: &str = "Done. Go back to your device; it signs in within a few seconds.";
 pub const DENIED: &str = "Denied. That device cannot sign in with this code.";
-pub const SIGNED_OUT: &str = "Signed out. That device has to sign in again to use OpenAlgo.";
+pub const SIGNED_OUT: &str = "Signed out. That device has to sign in again to use HyperTrade.";
 
 /// The session API's refusal for `reason`, with its own sentence.
 pub fn refuse(reason: &str) -> Reply {
@@ -403,7 +403,7 @@ pub fn admin_save(ctx: &AppState, body: &Value, username: &str) -> Reply {
             500,
             None,
             "Device sign-in could not be turned on: its signing key or tables could not be \
-             prepared. The OpenAlgo log has the details; fix the cause and turn it on again.",
+             prepared. The HyperTrade log has the details; fix the cause and turn it on again.",
         ),
         Err(ChangeError::Failed(e)) => {
             tracing::error!(

@@ -90,7 +90,7 @@ function Status({ data }: { data: DeviceSignInResponse }) {
   if (state.ready) {
     return (
       <p data-testid="device-sign-in-status" className="text-sm">
-        {`On. The OpenAlgo mobile and TV apps can sign in with a code.${devicesPhrase(state.active_devices)}`}
+        {`On. The HyperTrade mobile and TV apps can sign in with a code.${devicesPhrase(state.active_devices)}`}
       </p>
     )
   }
@@ -104,7 +104,7 @@ function Status({ data }: { data: DeviceSignInResponse }) {
   }
   const why = !state.pepper_ok
     ? 'API_KEY_PEPPER in .env is shorter than 32 characters, which device sign-in needs.'
-    : 'its signing key or tables could not be prepared. The OpenAlgo log has the details; fix the cause, then turn it on again here.'
+    : 'its signing key or tables could not be prepared. The HyperTrade log has the details; fix the cause, then turn it on again here.'
   return (
     <p data-testid="device-sign-in-status" className="text-sm text-destructive">
       {`Not ready: ${why}`}
@@ -215,8 +215,8 @@ export default function DeviceSignIn() {
       </div>
 
       <p className="text-muted-foreground max-w-3xl">
-        The OpenAlgo mobile and TV apps sign in to this OpenAlgo with a short code instead of your
-        API key. You approve each sign-in in OpenAlgo, and see and sign out every device on{' '}
+        The HyperTrade mobile and TV apps sign in to this HyperTrade with a short code instead of your
+        API key. You approve each sign-in in HyperTrade, and see and sign out every device on{' '}
         <Link to="/devices" className="font-medium underline">
           Connected devices
         </Link>
@@ -240,7 +240,7 @@ export default function DeviceSignIn() {
                   <h2>Settings</h2>
                 </CardTitle>
                 <CardDescription>
-                  Stored in OpenAlgo's database and applied at once, in the app and on the live
+                  Stored in HyperTrade's database and applied at once, in the app and on the live
                   feed. Nothing needs a restart.
                 </CardDescription>
               </div>
@@ -305,7 +305,7 @@ export default function DeviceSignIn() {
               <CollapsibleContent className="space-y-5 pt-3">
                 <p className="text-xs text-muted-foreground">
                   The approval page says whether a sign-in came from your own network from the
-                  device's real address. Behind a reverse proxy, OpenAlgo learns it from that proxy,
+                  device's real address. Behind a reverse proxy, HyperTrade learns it from that proxy,
                   so it must know which proxy to believe.
                 </p>
                 <div className="space-y-1.5">
@@ -321,7 +321,7 @@ export default function DeviceSignIn() {
                   />
                   {fieldError('trusted_proxies')}
                   <p className="text-xs text-muted-foreground">
-                    Who may tell OpenAlgo a device's real address. <code>local</code> (the default)
+                    Who may tell HyperTrade a device's real address. <code>local</code> (the default)
                     is a reverse proxy on this machine, the official nginx setup.{' '}
                     <code>{data.state.docker_trusted}</code> is for Docker behind the host's nginx.
                     Further IP addresses or CIDR ranges may follow, separated by commas.{' '}
@@ -331,7 +331,7 @@ export default function DeviceSignIn() {
                     <Alert variant="warning">
                       <AlertTriangle className="h-4 w-4" aria-hidden="true" />
                       <AlertDescription>
-                        {`OpenAlgo runs in a container, and every connection arrives from its gateway ${data.state.docker_gateway_untrusted}, which is not trusted: every approval then counts as coming from a different network. If the host's nginx is in front of this container, trust it with ${data.state.docker_trusted}.`}
+                        {`HyperTrade runs in a container, and every connection arrives from its gateway ${data.state.docker_gateway_untrusted}, which is not trusted: every approval then counts as coming from a different network. If the host's nginx is in front of this container, trust it with ${data.state.docker_trusted}.`}
                         <Button
                           variant="outline"
                           size="sm"
@@ -359,7 +359,7 @@ export default function DeviceSignIn() {
                   <p className="text-xs text-muted-foreground">
                     The one header that proxy sets with the device's address. The official nginx
                     sets <code>X-Real-IP</code> (the default). A tunnel or proxy on this machine
-                    that appends to <code>X-Forwarded-For</code> instead (OpenAlgo's ngrok tunnel,
+                    that appends to <code>X-Forwarded-For</code> instead (HyperTrade's ngrok tunnel,
                     cloudflared, Caddy): <code>X-Forwarded-For</code>. <code>CF-Connecting-IP</code>{' '}
                     or <code>True-Client-IP</code> only when every request reaches your nginx
                     through that CDN.

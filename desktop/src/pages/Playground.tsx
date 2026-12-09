@@ -28,6 +28,7 @@ import { Link, useNavigate } from 'react-router'
 import { authApi } from '@/api/auth'
 import { fetchCSRFToken } from '@/api/client'
 import { LogoutConfirmDialog } from '@/components/auth/LogoutConfirmDialog'
+import { Wordmark } from '@/components/layout/Wordmark'
 import { WebSocketTesterPanel } from '@/components/playground/WebSocketTesterPanel'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -621,8 +622,7 @@ export default function Playground() {
             <Menu className="h-4 w-4" />
           </Button>
           <div className="flex items-center gap-2 px-2">
-            <img src="/images/android-chrome-192x192.png" alt="OpenAlgo" className="w-6 h-6" />
-            <span className="font-semibold text-sm">openalgo</span>
+            <Wordmark className="font-semibold text-sm" />
           </div>
         </div>
 
@@ -1168,11 +1168,7 @@ export default function Playground() {
               ) : (
                 /* Empty State */
                 <div className="flex-1 flex flex-col items-center justify-center text-center bg-background">
-                  <img
-                    src="/images/android-chrome-192x192.png"
-                    alt="OpenAlgo"
-                    className="w-16 h-16 mb-4"
-                  />
+                  <Wordmark className="mb-4 text-2xl" />
                   <h2 className="text-lg font-semibold text-foreground/80 mb-2">
                     API Playground [WS-TEST]
                   </h2>

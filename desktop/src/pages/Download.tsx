@@ -82,7 +82,7 @@ const products: Product[] = [
     version: FASTSCALPER_VERSION,
     license: 'MIT',
     description:
-      'A lightweight desktop app for quick scalping orders. It sends every order through your OpenAlgo, so it works with whichever broker you are logged in to.',
+      'A lightweight desktop app for quick scalping orders. It sends every order through your HyperTrade, so it works with whichever broker you are logged in to.',
     releaseUrl: `https://github.com/marketcalls/fastscalper-tauri/releases/tag/v${FASTSCALPER_VERSION}`,
     downloads: {
       windows: [
@@ -139,7 +139,7 @@ const products: Product[] = [
       {
         title: 'Settings',
         items: [
-          'API key and host URL of your OpenAlgo.',
+          'API key and host URL of your HyperTrade.',
           'Exchange and product.',
           'Settings are kept between sessions.',
         ],
@@ -160,7 +160,7 @@ const products: Product[] = [
     version: CHROME_PLUGIN_VERSION,
     license: 'MIT',
     description:
-      'Trade from your browser. The extension adds a small row of LE, LX, SE and SX buttons to any web page you are reading, and sends each order to your OpenAlgo.',
+      'Trade from your browser. The extension adds a small row of LE, LX, SE and SX buttons to any web page you are reading, and sends each order to your HyperTrade.',
     releaseUrl: `https://github.com/marketcalls/openalgo-chrome/releases/tag/v${CHROME_PLUGIN_VERSION}`,
     files: [
       {
@@ -181,7 +181,7 @@ const products: Product[] = [
       {
         title: 'Settings',
         items: [
-          'Host URL and API key of your OpenAlgo.',
+          'Host URL and API key of your HyperTrade.',
           'Symbol, exchange (NSE, BSE, NFO, BFO, MCX, CDS), product (MIS, NRML, CNC) and quantity.',
         ],
       },
@@ -260,7 +260,7 @@ const products: Product[] = [
         Excel.
       </>,
       <>
-        In any cell, enter <Code>=oa_api(&quot;your_api_key&quot;)</Code> once. If OpenAlgo is not
+        In any cell, enter <Code>=oa_api(&quot;your_api_key&quot;)</Code> once. If HyperTrade is not
         at http://127.0.0.1:5000, add the address:{' '}
         <Code>
           =oa_api(&quot;your_api_key&quot;, &quot;v1&quot;, &quot;https://your-host&quot;)
@@ -468,11 +468,11 @@ export default function Download() {
   return (
     <div className="container mx-auto max-w-4xl px-4 py-8">
       <h1 className="mb-3 text-center text-4xl font-bold">
-        Download <span className="text-primary">OpenAlgo</span>
+        Download <span className="text-primary">HyperTrade</span>
       </h1>
       <p className="mx-auto mb-6 max-w-2xl text-center text-muted-foreground">
-        OpenAlgo Desktop runs the whole platform on your own computer. FastScalper, the Chrome
-        Plugin and the Excel Add-in are companion apps that place orders through an OpenAlgo you
+        HyperTrade runs the whole platform on your own computer. FastScalper, the Chrome
+        Plugin and the Excel Add-in are companion apps that place orders through a HyperTrade you
         already run, on your computer or on your server.
       </p>
 
@@ -493,13 +493,13 @@ export default function Download() {
             <CardTitle className="text-lg">Before you use a companion app</CardTitle>
             {/* Desktop: the web says OpenAlgo Desktop needs none of them. */}
             <CardDescription>
-              FastScalper, the Chrome Plugin and the Excel Add-in need these from your OpenAlgo. On
-              this computer, your OpenAlgo is this app.
+              FastScalper, the Chrome Plugin and the Excel Add-in need these from your HyperTrade. On
+              this computer, your HyperTrade is this app.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <ol className="list-decimal space-y-1.5 pl-5 text-sm text-muted-foreground">
-              <li>OpenAlgo running, on this computer or on your server.</li>
+              <li>HyperTrade running, on this computer or on your server.</li>
               <li>
                 An API key, from the{' '}
                 <Link to="/apikey" className="text-primary underline-offset-4 hover:underline">
@@ -508,9 +508,9 @@ export default function Download() {
                 page.
               </li>
               <li>
-                The host URL of your OpenAlgo, for example <Code>http://127.0.0.1:5000</Code>.
+                The host URL of your HyperTrade, for example <Code>http://127.0.0.1:5000</Code>.
               </li>
-              <li>Your broker logged in to OpenAlgo.</li>
+              <li>Your broker logged in to HyperTrade.</li>
             </ol>
           </CardContent>
         </Card>

@@ -72,7 +72,7 @@ impl TunnelProvider for NgrokProvider {
         let mut endpoint = session.http_endpoint();
         // Named, so ngrok is not sent the machine's host name and program
         // path (the SDK's default description of where traffic goes).
-        endpoint.forwards_to("OpenAlgo Desktop");
+        endpoint.forwards_to("HyperTrade");
         endpoint.domain(request.domain.as_str());
         let tunnel = endpoint
             .listen()

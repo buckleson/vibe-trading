@@ -232,7 +232,7 @@ fn the_import_format_states_the_values_the_code_uses() {
     for block in blocks(&doc) {
         if block.contains("FLOW_") {
             assert!(
-                block.contains("OpenAlgo web") && block.contains("**Desktop:**"),
+                block.contains("HyperTrade web") && block.contains("**Desktop:**"),
                 "a FLOW_ setting is not named as the web's:\n{block}"
             );
         }

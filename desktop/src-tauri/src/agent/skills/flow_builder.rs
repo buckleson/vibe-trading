@@ -989,6 +989,7 @@ fn the_skill_states_what_the_desktop_does() {
             .map(|t| t.to_string())
             .collect::<BTreeSet<_>>()
     );
-    // The frontmatter is the web's, word for word.
-    assert!(skill_md.starts_with("---\nname: flow-builder\ndescription: Build, edit or debug an OpenAlgo Flow workflow - the no-code node graph at /flow. Use when asked to create a workflow, wire a webhook or TradingView alert to an order, add a node, port a strategy into Flow, or work out why a workflow imported but did nothing. Produces a workflow JSON that is validated against the real importer before it is handed over.\n---\n"));
+    // The frontmatter is the web's, word for word, with the product name
+    // rebranded (docs/hypertrade/ADR-001-hypertrade-baseline.md, decision 2).
+    assert!(skill_md.starts_with("---\nname: flow-builder\ndescription: Build, edit or debug a HyperTrade Flow workflow - the no-code node graph at /flow. Use when asked to create a workflow, wire a webhook or TradingView alert to an order, add a node, port a strategy into Flow, or work out why a workflow imported but did nothing. Produces a workflow JSON that is validated against the real importer before it is handed over.\n---\n"));
 }

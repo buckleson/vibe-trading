@@ -926,7 +926,7 @@ function EditModelDialog({ model, open, onOpenChange, onSaved }: EditModelDialog
                 onChange={(event) => setBaseUrl(event.target.value)}
               />
               <p className="text-xs leading-relaxed text-muted-foreground">
-                OpenAlgo connects to this address. Changing it clears the test result and the
+                HyperTrade connects to this address. Changing it clears the test result and the
                 default status: the credentials were tested against the old endpoint and say nothing
                 about this one.
               </p>

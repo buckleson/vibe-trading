@@ -46,20 +46,20 @@ impl Default for Waits {
 }
 
 pub const NOT_RUNNING: &str =
-    "OpenAlgo Desktop is not running, so this request could not be sent. \
-Open OpenAlgo Desktop, sign in, and try again.";
+    "HyperTrade is not running, so this request could not be sent. \
+Open HyperTrade, sign in, and try again.";
 pub const BAD_TOKEN: &str =
-    "OpenAlgo did not accept this AI client's token: it was revoked or copied incorrectly. \
-Create a new token on the API Key page in OpenAlgo Desktop and update this client's configuration.";
+    "HyperTrade did not accept this AI client's token: it was revoked or copied incorrectly. \
+Create a new token on the API Key page in HyperTrade and update this client's configuration.";
 pub const BUSY: &str =
-    "OpenAlgo is receiving too many requests from this AI client. Wait a minute and try again.";
+    "HyperTrade is receiving too many requests from this AI client. Wait a minute and try again.";
 /// OpenAlgo Desktop is running and refused the request because nobody is
 /// signed in (KEY-01). Nothing was done.
 pub const LOCKED: &str = crate::mcp::http::LOCKED_MESSAGE;
 /// The request reached OpenAlgo Desktop and its answer was lost (N-03):
 /// never "could not be sent".
 pub const ANSWER_LOST: &str =
-    "OpenAlgo Desktop received this request, but its answer was lost. If the request placed, \
+    "HyperTrade received this request, but its answer was lost. If the request placed, \
 changed or cancelled an order, it may have taken effect: check the order book (get_order_book) \
 before trying again. Do not retry blindly.";
 
@@ -68,12 +68,12 @@ pub const TOKEN_ENV: &str = "OPENALGO_MCP_TOKEN";
 
 pub const USAGE: &str = "Usage: openalgo-desktop mcp [--url http://127.0.0.1:5000]\n\
 The token is read from the OPENALGO_MCP_TOKEN environment variable, set in the AI client's \
-configuration. Create it on the API Key page in OpenAlgo Desktop, which shows the full configuration.";
+configuration. Create it on the API Key page in HyperTrade, which shows the full configuration.";
 
 /// Shown when the client configuration does not supply the token.
 pub const MISSING_TOKEN: &str =
-    "OpenAlgo Desktop could not connect this AI client because no token was given. \
-Create a token on the API Key page in OpenAlgo Desktop, paste the configuration it shows into this \
+    "HyperTrade could not connect this AI client because no token was given. \
+Create a token on the API Key page in HyperTrade, paste the configuration it shows into this \
 AI client (it sets OPENALGO_MCP_TOKEN), then restart the client.";
 
 /// The forwarding server.
@@ -139,12 +139,12 @@ impl Bridge {
             Ok(r) => r,
             // Only a connection that never opened proves nothing was sent.
             Err(e) if e.is_connect() || e.is_builder() => {
-                tracing::warn!("OpenAlgo Desktop not reachable at {}: {}", self.endpoint, e);
+                tracing::warn!("HyperTrade not reachable at {}: {}", self.endpoint, e);
                 return Err(Failure::Message(NOT_RUNNING.into()));
             }
             Err(e) => {
                 tracing::warn!(
-                    "OpenAlgo Desktop's answer to an MCP request was lost: {}",
+                    "HyperTrade's answer to an MCP request was lost: {}",
                     e
                 );
                 return Err(Failure::Message(ANSWER_LOST.into()));
@@ -180,7 +180,7 @@ impl Bridge {
             }
             other => {
                 // The app answered: the request was sent, and may have run.
-                tracing::warn!("OpenAlgo Desktop answered {} to an MCP request", other);
+                tracing::warn!("HyperTrade answered {} to an MCP request", other);
                 Err(Failure::Message(ANSWER_LOST.into()))
             }
         }
@@ -198,7 +198,7 @@ async fn read_capped(mut resp: reqwest::Response) -> Option<Value> {
         match resp.chunk().await {
             Ok(Some(c)) => {
                 if buf.len() + c.len() > MAX_REPLY_BYTES {
-                    tracing::warn!("OpenAlgo Desktop sent an MCP reply over the size limit");
+                    tracing::warn!("HyperTrade sent an MCP reply over the size limit");
                     return None;
                 }
                 buf.extend_from_slice(&c);
@@ -248,7 +248,7 @@ impl ServerHandler for Bridge {
         let result = reply.get("result").cloned().unwrap_or(json!({"tools": []}));
         serde_json::from_value(result).map_err(|e| {
             tracing::error!("Unreadable tools/list reply: {}", e);
-            internal("OpenAlgo Desktop sent a tool list this client could not read.")
+            internal("HyperTrade sent a tool list this client could not read.")
         })
     }
 
@@ -276,7 +276,7 @@ impl ServerHandler for Bridge {
         let result = reply.get("result").cloned().unwrap_or(Value::Null);
         let r: CallToolResult = serde_json::from_value(result).map_err(|e| {
             tracing::error!("Unreadable tools/call reply: {}", e);
-            internal("OpenAlgo Desktop sent a reply this client could not read.")
+            internal("HyperTrade sent a reply this client could not read.")
         })?;
         Ok(r.into())
     }
@@ -325,9 +325,9 @@ pub fn default_url_for(dev_override: Option<&str>, debug_build: bool) -> String 
 }
 
 /// Refused: the bearer token would cross the network unencrypted.
-pub const PLAIN_HTTP_REMOTE: &str = "OpenAlgo Desktop will not send the MCP token to another \
+pub const PLAIN_HTTP_REMOTE: &str = "HyperTrade will not send the MCP token to another \
 computer over plain http, where anyone on the network could read it. Use an https address \
-(for example a tunnel), or http://127.0.0.1 for OpenAlgo Desktop on this computer.";
+(for example a tunnel), or http://127.0.0.1 for HyperTrade on this computer.";
 
 /// Refused: not a web address the bridge can use.
 pub const BAD_URL: &str =

@@ -157,7 +157,7 @@ fn refusal_for_sign_in(state: &AppState, broker: &str) -> Option<String> {
                 e
             );
             Some(
-                "OpenAlgo could not check which broker your Live automation trades on. Nothing was changed. Try again."
+                "HyperTrade could not check which broker your Live automation trades on. Nothing was changed. Try again."
                     .into(),
             )
         }
@@ -175,7 +175,7 @@ pub fn refusal(state: &AppState, live_broker: &str) -> Option<String> {
         Err(e) => {
             tracing::warn!("Could not check what depends on the broker session: {}", e);
             Some(format!(
-                "OpenAlgo could not check whether anything still runs on {}. Nothing was changed. Try again.",
+                "HyperTrade could not check whether anything still runs on {}. Nothing was changed. Try again.",
                 name
             ))
         }

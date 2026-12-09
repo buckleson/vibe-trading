@@ -56,7 +56,7 @@ export function ServerStatusCard() {
         <div className="space-y-1.5">
           <CardTitle>Server Status</CardTitle>
           <CardDescription>
-            The parts of OpenAlgo Desktop that are running, and how each one is doing
+            The parts of HyperTrade that are running, and how each one is doing
             {checkedAt ? `, as of ${checkedAt.toLocaleTimeString()}` : ''}.
           </CardDescription>
         </div>

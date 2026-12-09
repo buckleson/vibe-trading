@@ -276,7 +276,7 @@ pub async fn admit(
             Some(b) => match ctx.mcp.enter(&b.key, MAX_PER_TOKEN) {
                 Some(g) => Some(g),
                 None => return Err(busy(
-                    "This AI client already has the most analysis requests OpenAlgo runs at once. \
+                    "This AI client already has the most analysis requests HyperTrade runs at once. \
 Wait for one to finish and try again.",
                 )),
             },
@@ -285,13 +285,13 @@ Wait for one to finish and try again.",
     let slots = ctx.mcp.research_slots();
     let Ok(Ok(slot)) = tokio::time::timeout(SLOT_WAIT, slots.acquire_owned()).await else {
         return Err(busy(
-            "OpenAlgo is busy with other analysis requests, so this one was not run. Try again in a moment.",
+            "HyperTrade is busy with other analysis requests, so this one was not run. Try again in a moment.",
         ));
     };
     if let Some(b) = &budget {
         if !b.reserve(ctx, planned_calls(tool, a)) {
             return Err(error(
-                "This AI client has made too many requests to OpenAlgo in the last minute. \
+                "This AI client has made too many requests to HyperTrade in the last minute. \
 Wait a minute and try again.",
                 &[
                     ("error_type", json!("rate_limited")),

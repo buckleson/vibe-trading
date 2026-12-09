@@ -15,7 +15,7 @@ describe('FreezeQty on the desktop', () => {
   it("says NSE limits are built in and the list holds the trader's own entries", async () => {
     render(<FreezeQty />)
     expect(
-      await screen.findByText(/NSE's freeze quantities for NFO are built into OpenAlgo Desktop/)
+      await screen.findByText(/NSE's freeze quantities for NFO are built into HyperTrade/)
     ).toBeInTheDocument()
     expect(screen.getByText(/scalping order checks and exits/)).toBeInTheDocument()
   })

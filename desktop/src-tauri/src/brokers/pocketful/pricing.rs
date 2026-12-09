@@ -57,7 +57,7 @@ pub(crate) fn stop_market(ask: &OrderTerms<'_>) -> Result<Priced> {
         StopLimit::Priced(limit) => limit,
         StopLimit::NoTick => {
             return Err(outcome::refusal(format!(
-                "OpenAlgo cannot price the SL-M order: the tick size of {} on {} is missing from the master contract. Download the master contract again, or place an SL order with your own limit price.",
+                "HyperTrade cannot price the SL-M order: the tick size of {} on {} is missing from the master contract. Download the master contract again, or place an SL order with your own limit price.",
                 ask.symbol, ask.exchange
             )))
         }
@@ -87,13 +87,13 @@ pub(crate) fn stop_market(ask: &OrderTerms<'_>) -> Result<Priced> {
 pub(crate) fn market_limit(ask: &OrderTerms<'_>, ltp: Option<f64>) -> Result<Priced> {
     let Some(tick) = tick_size(ask.instrument) else {
         return Err(outcome::refusal(format!(
-            "OpenAlgo cannot price the market order: the tick size of {} on {} is missing from the master contract, and Pocketful takes only priced orders from the API. Download the master contract again, or place a LIMIT order.",
+            "HyperTrade cannot price the market order: the tick size of {} on {} is missing from the master contract, and Pocketful takes only priced orders from the API. Download the master contract again, or place a LIMIT order.",
             ask.symbol, ask.exchange
         )));
     };
     let Some(ltp) = ltp.filter(|p| p.is_finite() && *p > 0.0) else {
         return Err(outcome::refusal(format!(
-            "OpenAlgo could not get a live price for {} on {}, so the market order was not sent: Pocketful takes only priced orders from the API. Try again in a moment, or place a LIMIT order.",
+            "HyperTrade could not get a live price for {} on {}, so the market order was not sent: Pocketful takes only priced orders from the API. Try again in a moment, or place a LIMIT order.",
             ask.symbol, ask.exchange
         )));
     };

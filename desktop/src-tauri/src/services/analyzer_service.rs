@@ -40,7 +40,7 @@ pub(crate) const TOGGLE_SEMI_AUTO: &str = "Operation analyzer/toggle is not allo
 
 /// `/api/v1/analyzer/toggle` when the order mode cannot be read: nothing is
 /// switched (the web reads a failure as Auto and switches).
-const TOGGLE_ORDER_MODE_UNREADABLE: &str = "OpenAlgo could not read whether your orders wait for approval in the Action Center (Semi-Auto), so analyzer mode was not changed. Try again in a moment; if it keeps happening, restart OpenAlgo.";
+const TOGGLE_ORDER_MODE_UNREADABLE: &str = "HyperTrade could not read whether your orders wait for approval in the Action Center (Semi-Auto), so analyzer mode was not changed. Try again in a moment; if it keeps happening, restart HyperTrade.";
 
 /// The mode as the answers name it.
 fn mode_name(analyze_mode: bool) -> &'static str {

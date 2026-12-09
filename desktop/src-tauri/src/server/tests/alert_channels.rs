@@ -355,7 +355,7 @@ async fn notify_needs_the_channel_on_and_can_wait_for_delivery() {
     assert_eq!(s, StatusCode::CONFLICT);
     assert_eq!(
         v["message"],
-        "Discord alerts are turned off. Turn them on from the Alerts page in OpenAlgo."
+        "Discord alerts are turned off. Turn them on from the Alerts page in HyperTrade."
     );
     a.save("discord", DISCORD_URL).await;
     *a.provider.status.lock() = 204;

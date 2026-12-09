@@ -90,7 +90,7 @@ const LISTS: { key: ListKey; label: string; hint: string }[] = [
 const FLAGS: { key: FlagKey; label: string; hint: string }[] = [
   {
     key: 'require_analyzer_mode',
-    label: 'Only while OpenAlgo is in analyzer mode',
+    label: 'Only while HyperTrade is in analyzer mode',
     hint: 'Approved orders then always reach the sandbox. In live mode the agent declines to trade.',
   },
   {
@@ -278,7 +278,7 @@ export function SafetyLimitsForm({
           onChange={(event) => set('kill_switch_file', event.target.value)}
         />
         <p className="text-xs text-muted-foreground">
-          A relative path is inside OpenAlgo's data folder.
+          A relative path is inside HyperTrade's data folder.
         </p>
       </div>
 

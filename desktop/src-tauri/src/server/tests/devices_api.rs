@@ -269,7 +269,7 @@ async fn while_off_nothing_is_approved_but_devices_are_listed_and_signed_out() {
     assert_eq!(s, StatusCode::OK, "{}", v);
     assert_eq!(
         v["message"],
-        "Signed out. That device has to sign in again to use OpenAlgo."
+        "Signed out. That device has to sign in again to use HyperTrade."
     );
     let (s, v) = h.json(call("POST", &path, json!({}), &cookie, &csrf)).await;
     assert_eq!(

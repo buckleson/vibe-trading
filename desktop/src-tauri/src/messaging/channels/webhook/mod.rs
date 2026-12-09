@@ -242,7 +242,7 @@ impl WebhookKind {
                 "{label} is limiting how fast messages are posted. Try again in a minute."
             ),
             s if s >= 500 => format!("{label} is having trouble right now. Try again later."),
-            _ => format!("{label} refused the message. The OpenAlgo log has the details."),
+            _ => format!("{label} refused the message. The HyperTrade log has the details."),
         }
     }
 

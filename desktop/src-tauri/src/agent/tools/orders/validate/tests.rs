@@ -10,6 +10,28 @@ use serde_json::Value;
 
 const VECTORS: &str = include_str!("../../../../../tests/fixtures/agent/order_arguments.json");
 
+/// The web's answers name the product as the web does; the desktop says
+/// HyperTrade where a trader or the model reads it
+/// (`docs/hypertrade/ADR-001-hypertrade-baseline.md`, decision 2). These are
+/// the only differences: every other byte of an answer is still the web's.
+const DESKTOP_WORDING: [(&str, &str); 2] = [
+    ("\"OpenAlgo Agent\"", "\"HyperTrade Agent\""),
+    (
+        "is not an OpenAlgo exchange code.",
+        "is not a HyperTrade exchange code.",
+    ),
+];
+
+fn web_answers() -> Value {
+    let text = DESKTOP_WORDING
+        .iter()
+        .fold(VECTORS.to_string(), |text, (web, desktop)| {
+            assert!(text.contains(web), "the web's text moved: {}", web);
+            text.replace(web, desktop)
+        });
+    serde_json::from_str(&text).unwrap()
+}
+
 fn answer<T: serde::Serialize>(r: Check<T>) -> Value {
     match r {
         Ok(v) => json!({"ok": v}),
@@ -44,7 +66,7 @@ fn run(fn_name: &str, args: &Value) -> Value {
 
 #[test]
 fn every_answer_matches_the_webs() {
-    let fixture: Value = serde_json::from_str(VECTORS).unwrap();
+    let fixture = web_answers();
     assert_eq!(fixture["strategy"], AGENT_STRATEGY);
     let vectors = fixture["vectors"].as_array().unwrap();
     for (i, vector) in vectors.iter().enumerate() {

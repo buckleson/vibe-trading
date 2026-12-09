@@ -1416,7 +1416,7 @@ export default function ProfilePage() {
                   {/* Desktop: TOTP guards sign-in; it does not recover a password (docs-34). */}
                   TOTP (Time-based One-Time Password) provides an additional layer of security.
                   You&apos;ll need an authenticator app like Google Authenticator or Authy to
-                  generate the codes OpenAlgo asks for when two-factor sign-in is on.
+                  generate the codes HyperTrade asks for when two-factor sign-in is on.
                 </AlertDescription>
               </Alert>
 
@@ -1498,7 +1498,7 @@ export default function ProfilePage() {
             <AlertDialogDescription className="space-y-3">
               {/* Desktop: settings are stored in-app; a restart means quitting the app. */}
               <p>Your configuration has been saved.</p>
-              <p>To apply these changes, quit OpenAlgo Desktop and open it again.</p>
+              <p>To apply these changes, quit HyperTrade and open it again.</p>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

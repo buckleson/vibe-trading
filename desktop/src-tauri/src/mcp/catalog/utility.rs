@@ -7,14 +7,14 @@ use crate::mcp::{Risk, Scope, ToolDef};
 pub const TOOLS: &[ToolDef] = &[
     ToolDef {
         name: "get_openalgo_version",
-        title: "Get OpenAlgo Version",
+        title: "Get HyperTrade Version",
         toolset: "utility",
         scope: Scope::ReadMarket,
         risk: Risk::BrokerStructured,
         write: false,
         destructive: false,
         open_world: false,
-        description: r#"Get the OpenAlgo library version."#,
+        description: r#"Get the HyperTrade library version."#,
         params: &[],
     },
     ToolDef {
@@ -41,7 +41,7 @@ pub const TOOLS: &[ToolDef] = &[
         description: r#"Send a Telegram alert notification.
 
     Args:
-        username: OpenAlgo login ID/username
+        username: HyperTrade login ID/username
         message: Alert message to send
         priority: Notification priority (1-10, default 5). Higher values may be used
                   by the bot for emphasis/sorting depending on configuration.
@@ -77,7 +77,7 @@ pub const TOOLS: &[ToolDef] = &[
         open_world: true,
         description: r#"Post a message to the trader's Slack channel through its saved webhook.
 
-    The webhook is set up on OpenAlgo's /slack page, and Slack must be turned
+    The webhook is set up on HyperTrade's /slack page, and Slack must be turned
     on from the /alerts page; otherwise the call is refused with a message
     saying which step is missing. The message goes to the channel the trader
     chose, which other people may read.
@@ -114,7 +114,7 @@ pub const TOOLS: &[ToolDef] = &[
         open_world: true,
         description: r#"Post a message to the trader's Discord channel through its saved webhook.
 
-    The webhook is set up on OpenAlgo's /discord page, and Discord must be
+    The webhook is set up on HyperTrade's /discord page, and Discord must be
     turned on from the /alerts page; otherwise the call is refused with a
     message saying which step is missing. The message goes to the channel the
     trader chose, which other people may read.

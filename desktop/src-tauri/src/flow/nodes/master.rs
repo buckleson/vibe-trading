@@ -9,7 +9,7 @@ use crate::state::AppState;
 use std::sync::{Arc, Weak};
 
 /// What a lookup answers once the app is closing.
-const CLOSING: &str = "OpenAlgo is shutting down.";
+const CLOSING: &str = "HyperTrade is shutting down.";
 
 /// The app's master contract.
 pub struct SymbolStoreMaster {

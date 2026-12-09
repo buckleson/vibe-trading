@@ -194,7 +194,7 @@ impl TriggerSide {
         next: Option<chrono::DateTime<chrono::Utc>>,
     ) -> Result<(), TriggerError> {
         let Some(app) = self.app() else {
-            return Err(TriggerError::Failed("OpenAlgo is closing".into()));
+            return Err(TriggerError::Failed("HyperTrade is closing".into()));
         };
         let id = scheduler::job_id(workflow_id);
         let saved = app

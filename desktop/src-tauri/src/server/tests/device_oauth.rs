@@ -766,7 +766,7 @@ async fn the_tv_app_signs_in_with_its_own_defaults_and_not_with_a_phones_tokens(
     let (s, v) = h.json(lookup).await;
     assert_eq!(s, StatusCode::OK, "{}", v);
     assert_eq!(v["request"]["client_id"], TV);
-    assert_eq!(v["request"]["client_name"], "OpenAlgo TV");
+    assert_eq!(v["request"]["client_name"], "HyperTrade TV");
     let asked: Vec<&str> = v["request"]["scopes"]
         .as_array()
         .unwrap()

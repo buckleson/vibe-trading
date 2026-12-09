@@ -39,7 +39,7 @@ pub const MAX_NODE_VISITS: usize = 500;
 pub type Abort = String;
 
 /// What a stopped run reads.
-pub const STOPPED: &str = "The workflow was stopped because OpenAlgo was signed out or is closing.";
+pub const STOPPED: &str = "The workflow was stopped because HyperTrade was signed out or is closing.";
 
 /// One run's walk over a graph.
 pub struct Walk<'a> {

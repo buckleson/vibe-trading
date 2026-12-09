@@ -339,7 +339,7 @@ fn same(given: &str, stored: &str) -> bool {
 /// sees it); `Err` is the refusal.
 fn check_secret(w: &Workflow, call: &mut WebhookCall) -> Result<(), Answer> {
     let Some(stored) = w.webhook_secret.as_ref() else {
-        return Err(answer(401, "This webhook has no secret yet. Open the workflow's webhook settings in OpenAlgo to create one, then send it with each alert."));
+        return Err(answer(401, "This webhook has no secret yet. Open the workflow's webhook settings in HyperTrade to create one, then send it with each alert."));
     };
     let wrong = || Answer {
         reply: Reply::new(401, json!({"error": "Invalid webhook secret"})),

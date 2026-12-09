@@ -117,7 +117,7 @@ async fn an_approved_order_in_analyzer_mode_goes_to_the_sandbox() {
     assert_eq!(out["ok"], true, "{}", out);
     assert_eq!(out["status"], "success");
     assert_eq!(out["response"]["mode"], "analyze", "{}", out);
-    assert_eq!(out["order"]["strategy"], "OpenAlgo Agent");
+    assert_eq!(out["order"]["strategy"], "HyperTrade Agent");
     assert_eq!(out["risk"]["code"], "ok");
     let ids = out["order_ids"].as_array().unwrap().clone();
     assert_eq!(ids.len(), 1, "{}", out);

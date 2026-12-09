@@ -42,19 +42,19 @@ describe('Download page', () => {
   // Desktop: the web's OpenAlgo Desktop card offers installers of the version
   // written into the page. Inside the app it would offer the app the trader
   // is running, out of date after the next update.
-  it('offers no OpenAlgo Desktop installer and says updates come in the app', () => {
+  it('offers no HyperTrade installer and says updates come in the app', () => {
     render(<Download />)
     const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href') ?? '')
     expect(hrefs.filter((href) => href.includes('openalgo-desktop/releases/download'))).toEqual([])
 
-    const thisApp = cardOf('OpenAlgo Desktop')
+    const thisApp = cardOf('HyperTrade')
     expect(thisApp).toHaveTextContent('This is the app you are using.')
     expect(thisApp).toHaveTextContent('New versions come as an in-app update')
     expect(within(thisApp).getByRole('link', { name: /Release page/ })).toHaveAttribute(
       'href',
       DESKTOP_LATEST_RELEASE_URL
     )
-    expect(screen.getByText(/On this computer, your OpenAlgo is this app\./)).toBeVisible()
+    expect(screen.getByText(/On this computer, your HyperTrade is this app\./)).toBeVisible()
   })
 
   it('has no accessibility violations', async () => {

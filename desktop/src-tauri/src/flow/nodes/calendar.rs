@@ -409,7 +409,7 @@ pub struct AppCalendar(pub Weak<AppState>);
 
 impl TradingCalendar for AppCalendar {
     fn holidays(&self, year: i32) -> Result<Vec<Value>, String> {
-        let app: Arc<AppState> = self.0.upgrade().ok_or("OpenAlgo is shutting down.")?;
+        let app: Arc<AppState> = self.0.upgrade().ok_or("HyperTrade is shutting down.")?;
         let body = crate::services::market_calendar_service::holidays_api(&app, Some(year))
             .map_err(|e| format!("The market calendar could not be read: {}", e))?;
         Ok(match body.get("data") {

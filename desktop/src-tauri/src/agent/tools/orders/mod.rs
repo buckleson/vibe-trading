@@ -42,7 +42,7 @@ use std::sync::{Arc, LazyLock};
 
 /// The strategy every Agent order is tagged with, so the order book, the
 /// logs and the alerts show it was the Agent's. The model cannot set it.
-pub const AGENT_STRATEGY: &str = "OpenAlgo Agent";
+pub const AGENT_STRATEGY: &str = "HyperTrade Agent";
 
 /// Every order tool, in the order the model sees them. All of them change
 /// the account, so all of them need approval: the two lists are one.

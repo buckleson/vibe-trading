@@ -90,12 +90,12 @@ fn show_data_refusal(
     refusal: db::upgrade::Refusal,
 ) -> std::result::Result<(), Box<dyn std::error::Error>> {
     tracing::error!(
-        "OpenAlgo did not open its data folder: {}",
+        "HyperTrade did not open its data folder: {}",
         refusal.detail()
     );
     app.manage(commands::DataRefusal(refusal.message()));
     WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-        .title("OpenAlgo Desktop")
+        .title("HyperTrade")
         .inner_size(900.0, 640.0)
         .min_inner_size(640.0, 480.0)
         .center()
@@ -163,7 +163,7 @@ fn init_logging() {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     init_logging();
-    tracing::info!("Starting OpenAlgo Desktop {}", env!("CARGO_PKG_VERSION"));
+    tracing::info!("Starting HyperTrade {}", env!("CARGO_PKG_VERSION"));
 
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
@@ -179,7 +179,7 @@ pub fn run() {
     let app = match app {
         Ok(a) => a,
         Err(e) => {
-            tracing::error!("OpenAlgo Desktop could not start: {}", e);
+            tracing::error!("HyperTrade could not start: {}", e);
             return;
         }
     };
@@ -286,13 +286,13 @@ fn open_main_window(app: &tauri::App, ctx: &Arc<AppState>, url: WebviewUrl) -> t
                 port.is_some_and(|p| commands::main_window_may_load(to, p, cfg!(debug_assertions)));
             if !ok {
                 tracing::warn!(
-                    "Kept the OpenAlgo window from loading a page on another local port"
+                    "Kept the HyperTrade window from loading a page on another local port"
                 );
             }
             ok
         })
         .on_permission_request(move |_, kind| microphone_permission(&listening, kind))
-        .title("OpenAlgo Desktop")
+        .title("HyperTrade")
         .inner_size(1400.0, 900.0)
         .min_inner_size(1024.0, 768.0)
         .center()
@@ -393,14 +393,14 @@ fn on_run_event(handle: &tauri::AppHandle, event: RunEvent) {
                     .ctx
                     .trading
                     .runner
-                    .pause_all("Paused because OpenAlgo is closing");
+                    .pause_all("Paused because HyperTrade is closing");
             }
         }
     }
     if let RunEvent::Exit = event {
         if handle.try_state::<ShellState>().is_some() {
             tauri::async_runtime::block_on(commands::stop_app(handle));
-            tracing::info!("OpenAlgo Desktop stopped");
+            tracing::info!("HyperTrade stopped");
         }
     }
 }

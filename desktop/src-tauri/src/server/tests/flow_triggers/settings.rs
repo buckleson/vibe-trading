@@ -225,7 +225,7 @@ async fn a_locked_app_refuses_a_known_token_and_does_not_know_an_unknown_one() {
         (s, v),
         (
             StatusCode::SERVICE_UNAVAILABLE,
-            json!({"status": "error", "error": "OpenAlgo is locked, so this alert was not acted on. Alerts are refused after OpenAlgo starts and after you log out: sign in to OpenAlgo to receive them again."})
+            json!({"status": "error", "error": "HyperTrade is locked, so this alert was not acted on. Alerts are refused after HyperTrade starts and after you log out: sign in to HyperTrade to receive them again."})
         )
     );
     let (s, _, v) = f

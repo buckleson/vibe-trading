@@ -17,7 +17,7 @@ pub const TOOLS: &[ToolDef] = &[
         description: r#"Get current quote for a symbol.
 
     Args:
-        symbol: OpenAlgo symbol, e.g. RELIANCE, NIFTY, SENSEX, NIFTY28MAR2420800CE
+        symbol: HyperTrade symbol, e.g. RELIANCE, NIFTY, SENSEX, NIFTY28MAR2420800CE
         exchange: NSE, BSE, NFO, BFO, MCX, CDS, BCD, NSE_INDEX or BSE_INDEX.
             Optional. When omitted, an index uses its index exchange (SENSEX,
             BANKEX and SENSEX50 use BSE_INDEX; NIFTY, BANKNIFTY and the other
@@ -167,7 +167,7 @@ pub const TOOLS: &[ToolDef] = &[
                     (default 20) most-recent bars are returned (or `lookback_days` if given).
         end_date: End date (YYYY-MM-DD). Optional — defaults to today.
         source: 'api' (default) fetches from broker API. 'db' fetches from the local
-                OpenAlgo Historify DuckDB store (1m/D stored, other intervals computed via SQL).
+                HyperTrade Historify DuckDB store (1m/D stored, other intervals computed via SQL).
         bars: Number of most-recent bars to return (default 20). The window is fetched
               server-side; only the last `bars` rows are sent back to keep the payload small.
               Increase only if you explicitly need more rows.
@@ -300,7 +300,7 @@ pub const TOOLS: &[ToolDef] = &[
         description: r#"Get the OpenAlgo-standardized index symbols for NSE or BSE.
 
     These are the common index names rolled out across all supported brokers via the
-    OpenAlgo symbol standardization. Use exchange code 'NSE_INDEX' / 'BSE_INDEX' when
+    HyperTrade symbol standardization. Use exchange code 'NSE_INDEX' / 'BSE_INDEX' when
     placing orders or fetching quotes for these symbols.
 
     Args:

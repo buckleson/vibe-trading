@@ -24,15 +24,15 @@ function titleAt(path: string): string {
 
 describe('Flow page titles', () => {
   it.each([
-    ['/flow', 'Flow | OpenAlgo'],
-    ['/flow/shortcuts', 'Flow Shortcuts | OpenAlgo'],
-    ['/flow/editor/7', 'Flow Editor | OpenAlgo'],
-    ['/flow/editor/opening-range', 'Flow Editor | OpenAlgo'],
+    ['/flow', 'Flow | HyperTrade'],
+    ['/flow/shortcuts', 'Flow Shortcuts | HyperTrade'],
+    ['/flow/editor/7', 'Flow Editor | HyperTrade'],
+    ['/flow/editor/opening-range', 'Flow Editor | HyperTrade'],
   ])('%s reads "%s"', (path, title) => {
     expect(titleAt(path)).toBe(title)
   })
 
   it('names no title for a deeper editor path', () => {
-    expect(titleAt('/flow/editor/7/extra')).toBe('OpenAlgo')
+    expect(titleAt('/flow/editor/7/extra')).toBe('HyperTrade')
   })
 })

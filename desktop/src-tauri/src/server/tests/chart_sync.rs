@@ -459,7 +459,7 @@ async fn missing_tables_are_a_json_503() {
         error_shape(s, StatusCode::SERVICE_UNAVAILABLE, &v, Some("unavailable"));
         assert_eq!(
             v["message"],
-            "Chart setup cannot be saved yet. Restart OpenAlgo to finish its update."
+            "Chart setup cannot be saved yet. Restart HyperTrade to finish its update."
         );
     }
     let (s, v) = c.h.json(c.get(SUMMARY)).await;
@@ -762,9 +762,9 @@ async fn a_stale_or_malformed_hash_is_a_json_404_never_counted() {
         let v: Value = serde_json::from_slice(&b).unwrap();
         assert_eq!(v["status"], "error");
         assert!(
-            v["message"] == "This indicator is not on OpenAlgo."
+            v["message"] == "This indicator is not on HyperTrade."
                 || v["message"]
-                    == "This indicator changed on OpenAlgo. Open the chart again to fetch it."
+                    == "This indicator changed on HyperTrade. Open the chart again to fetch it."
         );
     }
     c.h.ctx().monitor.drain_now(c.h.ctx());

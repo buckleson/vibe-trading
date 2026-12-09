@@ -206,7 +206,7 @@ describe('Select Broker cards', () => {
 describe('A login that came back refused', () => {
   const REASON = 'The broker did not complete the sign-in.'
 
-  it("shows the reason OpenAlgo kept on that broker's card", async () => {
+  it("shows the reason HyperTrade kept on that broker's card", async () => {
     list = brokerList([saved(brokerEntry('zerodha', 'Zerodha', 'redirect'), {})])
     serve({ failures: { 'id-1': { broker: 'zerodha', message: REASON } } })
     renderPage('/broker?error=id-1&broker=zerodha')
@@ -225,7 +225,7 @@ describe('A login that came back refused', () => {
     expect(screen.queryByText(/INJECTED-TEXT/)).toBeNull()
   })
 
-  it('puts the reason on the broker OpenAlgo names, not the one in the address', async () => {
+  it('puts the reason on the broker HyperTrade names, not the one in the address', async () => {
     list = brokerList([
       saved(brokerEntry('zerodha', 'Zerodha', 'redirect'), {}),
       saved(brokerEntry('angel', 'Angel One', 'form'), {}),
@@ -358,7 +358,7 @@ describe('Switching truthfully', () => {
     renderPage()
     await switchToXts()
     expect(
-      await (await card('fivepaisaxts')).findByText('Could not reach OpenAlgo. Try again.')
+      await (await card('fivepaisaxts')).findByText('Could not reach HyperTrade. Try again.')
     ).toBeInTheDocument()
     expect(assigned).toEqual([])
     // Read again: the server still has Zerodha logged in.

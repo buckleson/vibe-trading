@@ -33,7 +33,7 @@ fn describe(ctx: &AppState, channel: ChannelName) -> Value {
             configured: false,
             ready: false,
             detail: format!(
-                "OpenAlgo could not check {}. Open its page for details.",
+                "HyperTrade could not check {}. Open its page for details.",
                 channel.label()
             ),
         }

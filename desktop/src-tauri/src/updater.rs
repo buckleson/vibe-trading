@@ -212,6 +212,12 @@ impl<R: Runtime> UpdateBackend for PluginBackend<R> {
     }
 
     async fn check(&self) -> Result<Option<Offer>, UpdateFailure> {
+        // HyperTrade ships with no update address (`plugins.updater.endpoints`
+        // is empty), so it never pulls another project's releases: with none
+        // configured and no override, there is nothing to ask and no update.
+        if self.address().is_none() {
+            return Ok(None);
+        }
         if let Some(address) = self.address() {
             if !self.release_published(address).await? {
                 return Ok(None);
@@ -371,8 +377,6 @@ mod tests {
     /// The key the maintainer published for updates (public; the private
     /// half is a GitHub secret). The app must carry exactly this one.
     const MAINTAINER_PUBKEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDEzMzc5QTJBRTVDMEFCNzEKUldSeHE4RGxLcG8zRXllUlJUVll3VmR6ckMxZzY5QXFqaGxpc3VLMTEzSEcyaDRGeEluODdXTFEK";
-    const ENDPOINT: &str =
-        "https://github.com/marketcalls/openalgo-desktop/releases/latest/download/latest.json";
 
     pub(super) fn shipped_config() -> Value {
         let p = Path::new(env!("CARGO_MANIFEST_DIR")).join("tauri.conf.json");
@@ -389,7 +393,7 @@ mod tests {
         let conf = shipped_config();
         let up = &conf["plugins"]["updater"];
         assert_eq!(up["pubkey"], MAINTAINER_PUBKEY);
-        assert_eq!(up["endpoints"], json!([ENDPOINT]));
+        assert_eq!(up["endpoints"], json!([]));
         assert_eq!(up["requireSignedVersion"], true);
         assert_eq!(up["windows"]["installMode"], "passive");
         assert!(up.get("dangerousInsecureTransportProtocol").is_none());
@@ -654,7 +658,7 @@ mod plugin_tests {
     #[tokio::test]
     async fn a_signed_update_is_offered_downloaded_and_verified() {
         let key = TestKey::generate();
-        let artifact = b"the new OpenAlgo Desktop".to_vec();
+        let artifact = b"the new HyperTrade".to_vec();
         let sig = key.sign(&artifact, "0.2.0");
         let server = serve(|url| Served {
             manifest: Ok(manifest(url, "0.2.0", &sig)),

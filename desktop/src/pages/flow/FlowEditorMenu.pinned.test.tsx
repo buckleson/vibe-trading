@@ -177,16 +177,13 @@ afterEach(() => {
 })
 
 describe('F-164 the editor header', () => {
-  it('shows the logo and openalgo, Flow Editor in the middle, then Dashboard and the account controls', async () => {
+  it('shows the HyperTrade wordmark, Flow Editor in the middle, then Dashboard and the account controls', async () => {
     renderEditor()
     await loaded()
-    const logo = screen.getByRole('img', { name: 'OpenAlgo' })
-    expect(logo).toHaveAttribute('src', '/images/android-chrome-192x192.png')
-    const brand = screen.getByText('openalgo')
+    const brand = screen.getByText('HyperTrade')
     const title = screen.getByText('Flow Editor')
     const dashboard = screen.getByRole('link', { name: /Dashboard/ })
     const userMenu = screen.getByRole('button', { name: 'Open user menu' })
-    expect(precedes(logo, brand)).toBe(true)
     expect(precedes(brand, title)).toBe(true)
     expect(precedes(title, dashboard)).toBe(true)
     expect(precedes(dashboard, userMenu)).toBe(true)

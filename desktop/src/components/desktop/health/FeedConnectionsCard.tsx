@@ -15,7 +15,7 @@ import type { HealthRead } from './useHealthReads'
 
 /** What ended the connection, as `DropCause::name` reports it. */
 const REASONS: Record<string, string> = {
-  connect_failed: 'OpenAlgo could not reach the broker',
+  connect_failed: 'HyperTrade could not reach the broker',
   closed: 'the broker or the network closed the connection',
   silent: 'the broker sent nothing for too long',
   data_stopped: 'prices stopped although the connection stayed open',
@@ -78,7 +78,7 @@ function remedy(state: FeedConnection['state']): string {
     case 'connection_limit':
       return 'Close other apps streaming on your broker login, then reconnect.'
     case 'ended_by_broker':
-      return 'Reconnect your app to OpenAlgo; if it keeps happening, contact your broker.'
+      return 'Reconnect your app to HyperTrade; if it keeps happening, contact your broker.'
     default:
       return 'They resume once it is back.'
   }
@@ -196,7 +196,7 @@ export function FeedConnectionsCard({
       <AppCard
         title="Broker Feed Connections"
         level={level(feeds, now)}
-        note="Reconnects are counted since OpenAlgo started, or since this broker's feed began."
+        note="Reconnects are counted since HyperTrade started, or since this broker's feed began."
         warning={warning(feeds, now)}
         stale={stale}
       >

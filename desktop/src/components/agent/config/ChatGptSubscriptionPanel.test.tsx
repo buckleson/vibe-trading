@@ -234,7 +234,7 @@ describe('ChatGptSubscriptionPanel', () => {
     expect(screen.getByRole('button', { name: /Sign in again/ })).toBeInTheDocument()
     expect(container.textContent).not.toContain('rt_live_do_not_render_me')
     // Desktop: where it is kept, in trader words, and no path or library.
-    expect(screen.getByText("Encrypted in OpenAlgo's data on this computer.")).toBeInTheDocument()
+    expect(screen.getByText("Encrypted in HyperTrade's data on this computer.")).toBeInTheDocument()
     expect(container.textContent).not.toMatch(/LiteLLM|null/)
   })
 

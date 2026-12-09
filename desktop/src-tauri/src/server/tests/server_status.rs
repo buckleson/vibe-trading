@@ -82,7 +82,7 @@ fn each_bind_failure_is_told_with_its_cause_and_fix() {
         panic!("a reserved port is not a port in use");
     };
     assert!(
-        message.starts_with("OpenAlgo could not start because Windows has reserved port 5000"),
+        message.starts_with("HyperTrade could not start because Windows has reserved port 5000"),
         "{message}"
     );
     assert!(
@@ -110,7 +110,7 @@ fn each_bind_failure_is_told_with_its_cause_and_fix() {
     assert_eq!(
         bind_failure(5000, &other),
         ServerStatus::Failed {
-            message: "OpenAlgo could not open port 5000. Choose a different port and try again."
+            message: "HyperTrade could not open port 5000. Choose a different port and try again."
                 .into(),
         }
     );

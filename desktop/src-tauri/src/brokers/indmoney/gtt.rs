@@ -183,7 +183,7 @@ async fn send_write(
             })))
         }
         Err(AppError::Http(_)) => Err(outcome::refusal(
-            "OpenAlgo could not reach IndMoney, so the GTT was not sent. Check your connection and try again.",
+            "HyperTrade could not reach IndMoney, so the GTT was not sent. Check your connection and try again.",
         )),
         other => other,
     }

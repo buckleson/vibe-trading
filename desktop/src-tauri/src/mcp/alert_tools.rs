@@ -44,7 +44,7 @@ async fn send(ctx: &Arc<AppState>, channel: &str, label: &str, a: &Map<String, V
     match dispatch::post_raw(ctx, &endpoint, payload).await {
         Ok(raw) => serde_json::from_str::<Value>(&raw.text).unwrap_or_else(|_| {
             error(
-                format!("OpenAlgo gave no readable answer while {}.", action),
+                format!("HyperTrade gave no readable answer while {}.", action),
                 &[
                     ("error_type", json!("http")),
                     ("status_code", json!(raw.status)),

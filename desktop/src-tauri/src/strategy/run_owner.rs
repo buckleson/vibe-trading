@@ -26,12 +26,12 @@ use crate::services::live_owner::LiveOwner;
 use chrono::{DateTime, Utc};
 
 /// What an order of a run answers when the run's owner cannot be read.
-const OWNER_UNREADABLE: &str = "OpenAlgo could not read which broker account this run belongs to, so the order was not sent. Try again.";
+const OWNER_UNREADABLE: &str = "HyperTrade could not read which broker account this run belongs to, so the order was not sent. Try again.";
 
 /// What an order of a run answers when it sent orders before recording its
 /// broker and the broker that took them cannot be told (web
 /// `binding_refusal` for an unbound run).
-const BROKER_UNKNOWN: &str = "OpenAlgo could not confirm which broker this strategy's run trades on, so nothing was sent. Try again; if this repeats, check the run's positions at your broker.";
+const BROKER_UNKNOWN: &str = "HyperTrade could not confirm which broker this strategy's run trades on, so nothing was sent. Try again; if this repeats, check the run's positions at your broker.";
 
 impl StrategyModule {
     /// Why an order of this run must not go through the session connected

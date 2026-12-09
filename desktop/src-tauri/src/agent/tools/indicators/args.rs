@@ -261,7 +261,7 @@ pub(super) fn scan_symbols(symbols: Option<&Value>) -> Result<Vec<String>, ToolO
         return Err(refuse(
             "symbols",
             "none of the entries is a symbol",
-            "Pass a list of OpenAlgo symbols, for example [\"SBIN\", \"RELIANCE\"].",
+            "Pass a list of HyperTrade symbols, for example [\"SBIN\", \"RELIANCE\"].",
         ));
     }
     Ok(cleaned)

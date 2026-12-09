@@ -128,7 +128,7 @@ impl Calls<'_> {
                     Err(_) => {
                         tracing::error!("Agent tool {} failed unexpectedly", spec.name);
                         ToolOutcome::Retry(format!(
-                            "{} failed inside OpenAlgo. This is a platform failure: report it to the user rather than calling the tool again.",
+                            "{} failed inside HyperTrade. This is a platform failure: report it to the user rather than calling the tool again.",
                             spec.name
                         ))
                     }

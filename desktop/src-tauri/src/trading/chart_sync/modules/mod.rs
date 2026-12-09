@@ -59,13 +59,13 @@ pub(crate) const MAX_TOTAL_BYTES: u64 = 4 * 1024 * 1024;
 const OPENSCRIPT_ID_PREFIX: &str = "openscript:";
 
 pub(crate) const CHANGED_MESSAGE: &str =
-    "This indicator changed on OpenAlgo. Open the chart again to fetch it.";
-pub(crate) const NOT_ON_OPENALGO_MESSAGE: &str = "This indicator is not on OpenAlgo.";
+    "This indicator changed on HyperTrade. Open the chart again to fetch it.";
+pub(crate) const NOT_ON_OPENALGO_MESSAGE: &str = "This indicator is not on HyperTrade.";
 /// The reason a device's listing gives each custom JavaScript indicator.
 pub(crate) const NOT_ON_DEVICES: &str = "not_on_devices";
 /// The web's sentence names the web; this one names this app.
 pub(crate) const NOT_ON_DEVICES_MESSAGE: &str =
-    "Custom JavaScript indicators are not sent to devices yet. They run in OpenAlgo Desktop.";
+    "Custom JavaScript indicators are not sent to devices yet. They run in HyperTrade.";
 
 const MODULE_CACHE_CONTROL: &str = "private, max-age=31536000, immutable";
 

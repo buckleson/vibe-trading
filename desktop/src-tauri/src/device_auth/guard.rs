@@ -53,7 +53,7 @@ pub const NOTHING_GRANTED: &str =
     "This device has no permissions left. Sign it out and sign it in again.";
 /// Desktop: a read that failed is a server error, never "signed out".
 pub const CHECK_FAILED: &str =
-    "OpenAlgo could not check this device's sign-in. Try again in a moment.";
+    "HyperTrade could not check this device's sign-in. Try again in a moment.";
 
 /// Who a verified device request is, and what it may do now.
 #[derive(Clone, Debug)]

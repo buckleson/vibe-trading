@@ -1,8 +1,8 @@
 [package]
 name = "openalgo-desktop"
 version = "1.0.12"
-description = "OpenAlgo Desktop - Algorithmic Trading Platform"
-authors = ["OpenAlgo"]
+description = "HyperTrade - Algorithmic Trading Platform by Buckleson / HyperOx"
+authors = ["Buckleson"]
 edition = "2021"
 license = "AGPL-3.0-only"
 publish = false

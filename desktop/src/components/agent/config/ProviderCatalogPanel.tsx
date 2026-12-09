@@ -267,7 +267,7 @@ export function ProviderCatalogPanel() {
             Providers
           </h2>
           <p className="text-sm text-muted-foreground">
-            From the model catalogue, refreshed each time OpenAlgo starts. Pick a provider to see
+            From the model catalogue, refreshed each time HyperTrade starts. Pick a provider to see
             its models, their context window, their price and whether they can call tools.
           </p>
         </div>

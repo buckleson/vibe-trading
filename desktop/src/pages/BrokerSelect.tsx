@@ -58,7 +58,7 @@ const DATA_SUBSCRIPTION_NOTE: Record<string, string> = {
  */
 const SIMULATED_PRICES_NOTE: Record<string, string> = {
   dhan_sandbox:
-    'Simulated prices, not market prices: the Dhan sandbox streams none, so OpenAlgo makes them up as OpenAlgo web does.',
+    'Simulated prices, not market prices: the Dhan sandbox streams none, so HyperTrade makes them up as HyperTrade web does.',
 }
 
 function StatusBadge({ broker }: { broker: BrokerEntry }) {

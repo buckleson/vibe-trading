@@ -114,7 +114,7 @@ pub(super) fn exchange(value: &Value) -> Check<String> {
     if !VALID_EXCHANGES.contains(&text.as_str()) {
         return Err(ToolOutcome::invalid_argument(
             "exchange",
-            &format!("{} is not an OpenAlgo exchange code.", text),
+            &format!("{} is not a HyperTrade exchange code.", text),
             Some(&format!("Use one of: {}.", VALID_EXCHANGES.join(", "))),
         ));
     }

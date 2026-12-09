@@ -54,7 +54,7 @@ describe('TOTP claims', () => {
     const text = document.body.textContent ?? ''
     for (const claim of UNTRUE) expect(text).not.toMatch(claim)
     expect(text).toContain('There are no backup codes')
-    expect(text).toContain('the codes OpenAlgo asks for when two-factor sign-in is on')
+    expect(text).toContain('the codes HyperTrade asks for when two-factor sign-in is on')
   })
 
   it('the setup page offers two-factor sign-in, not TOTP password resets', () => {

@@ -436,7 +436,7 @@ export default function RemoteMcp() {
               />
               {/* Desktop: AI clients use access tokens; nothing is issued for this address. */}
               <p className="text-xs text-muted-foreground">
-                The https address of the tunnel that forwards to OpenAlgo Desktop, such as your Host
+                The https address of the tunnel that forwards to HyperTrade, such as your Host
                 Server URL. Optional: it gives the MCP URL for a hosted AI client, and browser-based
                 AI clients at this address are accepted while Remote MCP is on.
               </p>
@@ -472,7 +472,7 @@ export default function RemoteMcp() {
                   </p>
                   {/* Desktop: AI clients use access tokens; client sign-in is not built yet. */}
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    Applies when AI clients can sign in to OpenAlgo Desktop on their own, which is
+                    Applies when AI clients can sign in to HyperTrade on their own, which is
                     not available yet. Today every AI client uses an access token from the API Key
                     page, so this setting has no effect.
                   </p>
@@ -543,7 +543,7 @@ export default function RemoteMcp() {
           <ShieldAlert className="h-4 w-4" />
           <AlertTitle>Remote MCP is currently disabled</AlertTitle>
           <AlertDescription>
-            AI clients on other computers cannot reach OpenAlgo Desktop right now. Turn Remote MCP
+            AI clients on other computers cannot reach HyperTrade right now. Turn Remote MCP
             on in the settings card above and save; it applies at once. AI clients on this computer
             (Claude Desktop, Cursor, Windsurf) are unaffected and work regardless.
           </AlertDescription>
@@ -655,7 +655,7 @@ export default function RemoteMcp() {
               <CardTitle>MCP tool call audit</CardTitle>
               {/* Desktop: the audit is a table in the logs database, not a log file. */}
               <CardDescription>
-                The latest entries of the MCP audit in OpenAlgo's logs database. Every tool call by
+                The latest entries of the MCP audit in HyperTrade's logs database. Every tool call by
                 any AI client is recorded with its time, token, scope and outcome; its arguments are
                 kept only as a SHA-256 hash.
               </CardDescription>

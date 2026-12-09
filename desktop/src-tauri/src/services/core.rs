@@ -120,12 +120,12 @@ pub const INVALID_API_KEY: &str = "Invalid openalgo apikey";
 /// 2026-10-13). The web has no such state; the desktop keeps the web's
 /// `{status, message}` envelope and answers 503, so a client can tell it
 /// from a wrong key (403).
-pub const API_LOCKED: &str = "Sign in to OpenAlgo to use the API. The API is off after OpenAlgo \
+pub const API_LOCKED: &str = "Sign in to HyperTrade to use the API. The API is off after HyperTrade \
 starts and after you log out, until you sign in again.";
 /// What a strategy or Chartink webhook with a valid address answers while
 /// OpenAlgo is locked (KEY-01): the alert is refused, nothing is placed.
-pub const WEBHOOK_LOCKED: &str = "OpenAlgo is locked, so this alert was not acted on. Alerts are \
-refused after OpenAlgo starts and after you log out: sign in to OpenAlgo to receive them again.";
+pub const WEBHOOK_LOCKED: &str = "HyperTrade is locked, so this alert was not acted on. Alerts are \
+refused after HyperTrade starts and after you log out: sign in to HyperTrade to receive them again.";
 pub const BROKER_MODULE_NOT_FOUND: &str = "Broker-specific module not found";
 
 /// The connected broker and its session token.
@@ -156,7 +156,7 @@ pub fn broker_handle(ctx: &AppState) -> Result<BrokerHandle, Reply> {
 
 /// What a trader is told when an order path cannot tell whether analyzer
 /// mode is on.
-pub const ANALYZE_MODE_UNREADABLE: &str = "OpenAlgo could not read whether analyzer mode is on, so nothing was sent. Restart OpenAlgo, then try again.";
+pub const ANALYZE_MODE_UNREADABLE: &str = "HyperTrade could not read whether analyzer mode is on, so nothing was sent. Restart HyperTrade, then try again.";
 
 /// Whether analyzer (sandbox) mode is on, for a path that sends, changes or
 /// reads orders: the refusal when it cannot be known. Never a default. A

@@ -724,7 +724,7 @@ async fn price_alerts_and_order_updates_while_signed_out_are_skipped_with_the_re
     s.on_order_update(&update("2511030003"));
     for (id, noun) in [(alert, "price alert"), (watch, "order update")] {
         let reason = format!(
-            "Skipped: OpenAlgo was signed out when this {} fired, so the workflow did not run. Its triggers run again after you sign in.",
+            "Skipped: HyperTrade was signed out when this {} fired, so the workflow did not run. Its triggers run again after you sign in.",
             noun
         );
         let run = last_run(&t.ctx, id).await;
@@ -738,7 +738,7 @@ async fn price_alerts_and_order_updates_while_signed_out_are_skipped_with_the_re
     assert!(s.check_prices(false).await, "paused");
     assert!(s.check_prices(true).await);
     assert_eq!(
-        logs.starting_with("Flow price alerts are not checked for now. Skipped: OpenAlgo was signed out when this price alert fired")
+        logs.starting_with("Flow price alerts are not checked for now. Skipped: HyperTrade was signed out when this price alert fired")
             .len(),
         1
     );

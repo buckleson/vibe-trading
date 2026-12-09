@@ -357,7 +357,7 @@ fn sentence(cat: Option<Category>, label: Option<&str>) -> String {
         Some(Category::Rate) => format!("{} is limiting requests right now. Wait a minute, then try again.", cap),
         Some(Category::Content) => format!("{} declined to answer this request. Rephrase it and try again.", cap),
         Some(Category::Timeout) => format!("{} took too long to answer. Try again.", cap),
-        Some(Category::Connection) => format!("OpenAlgo could not reach {}. Check that the server is online, then try again.", who),
+        Some(Category::Connection) => format!("HyperTrade could not reach {}. Check that the server is online, then try again.", who),
         Some(Category::Unavailable) => format!("{} is having trouble right now. Try again in a few minutes.", cap),
         Some(Category::BadRequest) => format!(
             "{} could not process this request. Try again, or choose another model in agent settings.",
@@ -440,7 +440,7 @@ mod tests {
                 "error sending request",
                 "ollama"
             ),
-            "OpenAlgo could not reach Ollama. Check that the server is online, then try again."
+            "HyperTrade could not reach Ollama. Check that the server is online, then try again."
         );
         assert_eq!(
             said(

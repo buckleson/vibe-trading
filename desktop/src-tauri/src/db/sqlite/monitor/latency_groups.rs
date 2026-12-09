@@ -138,7 +138,7 @@ pub const GROUPS: &[Group] = &[
     Group {
         key: "reference",
         label: "Symbols and settings",
-        description: "Symbol search, expiry dates, the market calendar and settings. These are answered from OpenAlgo's own data.",
+        description: "Symbol search, expiry dates, the market calendar and settings. These are answered from HyperTrade's own data.",
         rated: false,
         kept: false,
         endpoints: &[

@@ -50,7 +50,7 @@ fn has_api_key(app: &AppState) -> bool {
         Ok(crate::db::sqlite::api_keys::get_plaintext(&conn, &app.security)?.is_some())
     };
     read().unwrap_or_else(|_| {
-        tracing::error!("Could not read the OpenAlgo API key for the Agent setup gate");
+        tracing::error!("Could not read the HyperTrade API key for the Agent setup gate");
         false
     })
 }

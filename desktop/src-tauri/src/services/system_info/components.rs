@@ -161,7 +161,7 @@ fn order_checks(running: bool, gap_open: bool) -> Component {
         (false, _) => (
             State::Problem,
             "Stopped",
-            "Orders are not being checked against your broker's order book. Quit OpenAlgo and open it again.",
+            "Orders are not being checked against your broker's order book. Quit HyperTrade and open it again.",
         ),
         (true, true) => (
             State::Waiting,
@@ -249,7 +249,7 @@ mod tests {
             Some("Port 8765 is already used by another program.")
         );
         let failed = ServerStatus::Failed {
-            message: "OpenAlgo cannot use port 80.".into(),
+            message: "HyperTrade cannot use port 80.".into(),
         };
         let c = listener("App and API", ("127.0.0.1", 80), &failed);
         assert_eq!(

@@ -103,8 +103,8 @@ struct Recorded {
 pub(crate) const DESKTOP_WORDING: &[(&str, &str, &str)] = &[
     (
         "identity",
-        "OpenAlgo, a self-hosted\nalgorithmic trading platform used by one operator on their own server.",
-        "OpenAlgo, an algorithmic\ntrading platform that one operator runs on their own computer.",
+        "HyperTrade, a self-hosted\nalgorithmic trading platform used by one operator on their own server.",
+        "HyperTrade, an algorithmic\ntrading platform that one operator runs on their own computer.",
     ),
     (
         "code_output",
@@ -187,9 +187,9 @@ static RECORDED: LazyLock<Recorded> = LazyLock::new(|| {
             // session section is the safe failure.
             tracing::error!("The Agent's prompt sections could not be read: {}", e);
             Recorded {
-                assistant_name: "OpenAlgo Assistant".into(),
+                assistant_name: "HyperTrade Assistant".into(),
                 max_prompt_chars: 40_000,
-                voice_agent_name: "OpenAlgo Assistant".into(),
+                voice_agent_name: "HyperTrade Assistant".into(),
                 base: Vec::new(),
                 chat: Vec::new(),
                 chart: Vec::new(),

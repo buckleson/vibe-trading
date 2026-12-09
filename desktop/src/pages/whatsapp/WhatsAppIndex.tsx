@@ -252,7 +252,7 @@ export default function WhatsAppIndex() {
           <CardDescription>
             {/* Privacy: the owner's WhatsApp number is intentionally never
                 rendered in the UI. We only surface whether a device is
-                paired and which OpenAlgo user owns it. */}
+                paired and which HyperTrade user owns it. */}
             {isPaired
               ? cfg?.owner_username
                 ? `Device paired (owner: ${cfg.owner_username})`

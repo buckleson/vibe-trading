@@ -129,7 +129,7 @@ pub fn normalise_pair(
         return Err(refuse(
             "symbol",
             "it is empty",
-            "Pass the OpenAlgo symbol in capitals, for example 'INFY' or 'NIFTY'.",
+            "Pass the HyperTrade symbol in capitals, for example 'INFY' or 'NIFTY'.",
         ));
     }
     if cleaned_exchange.is_empty() {
@@ -143,7 +143,7 @@ pub fn normalise_pair(
         return Err(refuse(
             "exchange",
             &format!(
-                "{} is not an OpenAlgo exchange code",
+                "{} is not a HyperTrade exchange code",
                 quote(&cleaned_exchange)
             ),
             &format!("Pass one of: {}.", exchange_list()),
@@ -383,7 +383,7 @@ pub fn normalise_interval(
     let alias = interval_alias(&cleaned);
     let alias_notice = alias.as_ref().map(|a| {
         format!(
-            "The interval was read as {} rather than {}. OpenAlgo writes minutes as 'm', hours as 'h', and days, weeks and months as 'D', 'W' and 'M'.",
+            "The interval was read as {} rather than {}. HyperTrade writes minutes as 'm', hours as 'h', and days, weeks and months as 'D', 'W' and 'M'.",
             quote(a),
             quote(&cleaned)
         )

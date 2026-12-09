@@ -205,7 +205,7 @@ async fn open_position_refusals_name_the_argument() {
     assert_eq!(
         out,
         ToolOutcome::Retry(format!(
-            "The 'exchange' argument is invalid: 'LSE' is not an OpenAlgo exchange code. Use one of: {}.",
+            "The 'exchange' argument is invalid: 'LSE' is not a HyperTrade exchange code. Use one of: {}.",
             VALID_EXCHANGES.join(", ")
         ))
     );
@@ -218,7 +218,7 @@ async fn open_position_refusals_name_the_argument() {
         .await;
     assert_eq!(
         out,
-        ToolOutcome::Retry("The 'product' argument is invalid: 'BO' is not an OpenAlgo product type. Use one of: CNC, NRML, MIS. CNC is delivery equity, NRML is carry futures and options, MIS is intraday.".into())
+        ToolOutcome::Retry("The 'product' argument is invalid: 'BO' is not a HyperTrade product type. Use one of: CNC, NRML, MIS. CNC is delivery equity, NRML is carry futures and options, MIS is intraday.".into())
     );
     let out = kit
         .call(

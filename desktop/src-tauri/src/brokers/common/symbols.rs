@@ -538,7 +538,7 @@ impl SymbolResolver {
         match self.oa_symbol(brsymbol, exchange) {
             Some(s) => s,
             None => {
-                tracing::debug!("No OpenAlgo symbol for {}:{}", exchange, brsymbol);
+                tracing::debug!("No HyperTrade symbol for {}:{}", exchange, brsymbol);
                 brsymbol.to_string()
             }
         }

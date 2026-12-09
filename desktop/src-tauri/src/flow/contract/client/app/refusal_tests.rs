@@ -13,7 +13,7 @@ use crate::services::apikey_service::ApiKeyService;
 /// unknown. Only a call that was never sent says nothing changed.
 #[test]
 fn an_unanswered_call_says_an_order_may_have_been_placed() {
-    let may_have = "OpenAlgo did not answer in time. If this was an order, it may have been placed: check the order book before running the workflow again.";
+    let may_have = "HyperTrade did not answer in time. If this was an order, it may have been placed: check the order book before running the workflow again.";
     assert_eq!(
         transport_failure(Transport::Timeout),
         json!({"status": "error", "error": may_have, "code": 504, "error_type": "unknown_outcome"})
@@ -27,7 +27,7 @@ fn an_unanswered_call_says_an_order_may_have_been_placed() {
     assert_eq!(
         transport_failure(Transport::NotSent),
         json!({"status": "error",
-               "error": "The request could not be sent to OpenAlgo, so nothing was changed.",
+               "error": "The request could not be sent to HyperTrade, so nothing was changed.",
                "code": 500})
     );
 }

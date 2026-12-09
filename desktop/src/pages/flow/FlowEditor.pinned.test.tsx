@@ -141,9 +141,7 @@ const store = () => useFlowWorkflowStore.getState()
 const nodeIds = () => store().nodes.map((node) => node.id)
 
 function expectLogoHeader() {
-  const logo = screen.getByRole('img', { name: 'OpenAlgo' })
-  expect(logo).toHaveAttribute('src', '/images/android-chrome-192x192.png')
-  expect(screen.getByText('openalgo')).toBeInTheDocument()
+  expect(screen.getByText('HyperTrade')).toBeInTheDocument()
 }
 
 beforeEach(() => {

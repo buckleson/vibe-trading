@@ -1,7 +1,7 @@
 # Flow Editor - Import JSON Reference
 
 This document is the source of truth for hand-writing or generating workflow
-JSON that can be imported into the OpenAlgo Flow Editor. It covers the
+JSON that can be imported into the HyperTrade Flow Editor. It covers the
 top-level workflow shape, every node type, every edge variant, the variable
 interpolation grammar, and the source-handle vocabulary that drives condition
 branching.
@@ -10,8 +10,8 @@ If you are writing a tool that produces flow JSON (an LLM agent, a script,
 another editor), feed this file in as a system prompt - it is written in a
 flat declarative style suitable for that purpose.
 
-**This is OpenAlgo Desktop's copy.** The format is OpenAlgo web's, unchanged:
-a workflow exported from OpenAlgo web imports into the desktop as it is, and a
+**This is HyperTrade Desktop's copy.** The format is HyperTrade web's, unchanged:
+a workflow exported from HyperTrade web imports into the desktop as it is, and a
 desktop export imports into the web. The desktop runs Flow natively, with no
 Python, and where it behaves differently from the web the text says so in a
 sentence starting **Desktop**. The Agent's `flow-builder` skill serves this
@@ -126,7 +126,7 @@ and active state:
   file.
 * **Over HTTP** - `POST /flow/api/workflows/<id>/replace` with the same body an
   import takes. This is the call the editor makes, so it needs the signed-in
-  OpenAlgo session; it is not an API-key endpoint.
+  HyperTrade session; it is not an API-key endpoint.
 
 Both apply the rules in this document, so a graph that would be rejected at
 import is not written through a side door. `name` may be left out (the current
@@ -137,7 +137,7 @@ workflow is deactivated rather than left on its old trigger, and the answer
 carries `needs_reactivate: true`: activate it again once the trigger is valid.
 Node changes apply from the next run without any action.
 
-**Desktop:** OpenAlgo web also documents operator scripts for a server checkout
+**Desktop:** HyperTrade web also documents operator scripts for a server checkout
 (`scripts/update_flow_workflow.py`, which does what Replace does, and
 `scripts/flow_diagnose.py`). The desktop has no Python and does not carry
 them: use Replace from JSON, and the editor's Run Now and Execution Log to
@@ -229,11 +229,11 @@ graph that fails is not saved; the answer is 400:
 ```
 
 A body that is not JSON at all is answered 400 `{"error": "No data provided"}`
-(OpenAlgo web's server answers it with its own error page). **Desktop:** a JSON body that is not an object (a JSON
+(HyperTrade web's server answers it with its own error page). **Desktop:** a JSON body that is not an object (a JSON
 array, for example) is answered 400 with the message `Workflow must be a JSON
 object`, and JSON carrying a bare `NaN` or `Infinity` (which a Python script
 can write) is answered 400 with `The workflow is not valid JSON (values such as
-NaN or Infinity are not allowed). Check it and try again.` OpenAlgo web fails
+NaN or Infinity are not allowed). Check it and try again.` HyperTrade web fails
 on the first with a server error and parses the second.
 
 ### Persisted vs minimal node
@@ -358,7 +358,7 @@ decides by luck whether a bar-reading strategy sees the candle that just
 closed. A small offset of 2 seconds puts the run just inside the new bar
 rather than racing the one that is closing. Sub-minute intervals are left
 unaligned; there is no meaningful boundary. **Desktop:** the offset is fixed at
-2 seconds (OpenAlgo web reads it from `FLOW_INTERVAL_ALIGN_OFFSET`; the desktop
+2 seconds (HyperTrade web reads it from `FLOW_INTERVAL_ALIGN_OFFSET`; the desktop
 has no `.env`), and the boundaries are those of the IST clock.
 
 **A schedule is only as fresh as the history cache.** The `indicator`,
@@ -368,7 +368,7 @@ seconds (the `history` node always fetches afresh). That is well under a
 after its previous run, so it never reuses its own last fetch, but it does
 reuse one that another node or workflow made for the same symbol, interval and
 range in the last 30 seconds, which can still hold the previous bar.
-**Desktop:** the 30 seconds are fixed; OpenAlgo web lets an operator lower them
+**Desktop:** the 30 seconds are fixed; HyperTrade web lets an operator lower them
 with `FLOW_HISTORY_CACHE_TTL`.
 
 **The window narrows the exchange's session, it never reopens it.** A holiday
@@ -381,8 +381,8 @@ alert, order update or Run Now runs whatever the time.
 **Desktop: schedules run in IST, while the app is open.** Every schedule time
 (`time`, `days`, `executeAt`, the interval boundaries and the market-hours
 window) is India time (Asia/Kolkata), whatever time zone the computer is set
-to; OpenAlgo web reads the server's own clock. A schedule fires only while
-OpenAlgo Desktop is running, as OpenAlgo web's fires only while its server
+to; HyperTrade web reads the server's own clock. A schedule fires only while
+HyperTrade Desktop is running, as HyperTrade web's fires only while its server
 runs: a run that fell due while the app was closed (or the computer asleep)
 runs once if the app is back within 60 seconds of it, and is otherwise
 skipped; the next run is then worked out from the clock. Missed runs never
@@ -392,13 +392,13 @@ run in a burst.
 until you sign in, and after you log out, nothing runs, exactly as for the
 strategy and Chartink webhooks: a Flow webhook answers 503, and a schedule,
 price alert or order update that fires is recorded in the run history as
-skipped, with the reason (`Skipped: OpenAlgo was signed out when this
+skipped, with the reason (`Skipped: HyperTrade was signed out when this
 schedule fired, ...`). The triggers run again once you sign in. Signing out
 does not deactivate a workflow.
 
 **Desktop: signed in with no broker logged in, workflows run.** With no
 broker session (none logged in yet, or the 03:00 IST session end has passed),
-a workflow runs as it does on OpenAlgo web and as the strategy and Chartink
+a workflow runs as it does on HyperTrade web and as the strategy and Chartink
 webhooks do: in analyzer mode its orders and account reads go to the sandbox
 (quotes, history and sandbox fills still need a broker's prices); in live
 mode each node that needs the broker fails with a message that no broker is
@@ -406,7 +406,7 @@ logged in and its branch stops; nodes that need no broker (alerts, HTTP
 requests, variables, maths, time checks) run.
 
 A run that was still going when the app closed is recorded as failed at the
-next start: `OpenAlgo closed while this run was in progress; it did not
+next start: `HyperTrade closed while this run was in progress; it did not
 finish.`
 
 ### What a node does when something fails
@@ -427,17 +427,17 @@ The failure message is the broker's or the service's own text - "insufficient
 funds", "RMS blocked", "symbol not found" - in the run record and in the webhook
 response.
 
-**Desktop:** nodes reach OpenAlgo through the same `/api/v1` handlers an SDK
+**Desktop:** nodes reach HyperTrade through the same `/api/v1` handlers an SDK
 client uses, in process, so analyzer mode, Semi-Auto (the order goes to the
 Action Center, and the node's result is the queue's answer rather than a
 broker order id), the API rate limits and the order alerts apply to them
 unchanged. A call that gets no answer within 120 seconds fails the node with
-`OpenAlgo did not answer in time. If this was an order, it may have been
+`HyperTrade did not answer in time. If this was an order, it may have been
 placed: check the order book before running the workflow again.` and the
 branch stops; a node never sends an order twice. Strict validation also
 refuses a gate configured for more inputs than are wired (`andGate is
 configured for 3 inputs but only 2 are wired. ...`) at import and activation,
-where OpenAlgo web accepts it and fails every run, and an AND or OR gate with
+where HyperTrade web accepts it and fails every run, and an AND or OR gate with
 no `inputCount` counts as 2 inputs.
 
 **A window that crosses midnight is expressed directly.** `timeWindow` with
@@ -445,7 +445,7 @@ no `inputCount` counts as 2 inputs.
 midnight rather than as an empty window.
 
 **`unsubscribe` needs a symbol** unless `streamType` is `all`. A specific mode
-with no symbol is refused. On OpenAlgo web the underlying call would clear
+with no symbol is refused. On HyperTrade web the underlying call would clear
 every subscription on the instance, including the ones sandbox mode uses to
 fill pending SL and LIMIT orders. **Desktop:** `all` gives back only the
 subscriptions this workflow opened, never the ones the trading terminal,
@@ -465,7 +465,7 @@ its subscriptions back too.
 to evaluate once per path and follow its branch each time, so a diamond placed
 two orders from one trigger. Gates already behaved this way; conditions now
 match. **Desktop:** `priceAlert`, which branches like a condition, is evaluated
-once per run too (OpenAlgo web evaluates it once per path). Any other node
+once per run too (HyperTrade web evaluates it once per path). Any other node
 reached by two paths still runs once per path, as on the web: two paths into
 one order node place two orders.
 
@@ -496,7 +496,7 @@ the workflow does **not** error out. Useful for spotting typos in logs.
 
 These resolve to the time at the moment the node fires. **Desktop:** it is
 India time (IST, Asia/Kolkata) whatever time zone the computer is set to;
-OpenAlgo web reads its server's local clock.
+HyperTrade web reads its server's local clock.
 
 | Token | Example value |
 |---|---|
@@ -575,7 +575,7 @@ the `secret` field is removed before the workflow sees the body.
 
 **Desktop: every webhook requires its secret.** Each workflow gets a secret
 when it is created or imported, so plain text reaches a workflow only with URL
-auth. OpenAlgo web runs a workflow whose secret is empty on its address alone.
+auth. HyperTrade web runs a workflow whose secret is empty on its address alone.
 
 The addresses are `POST /flow/webhook/<token>` and
 `POST /flow/webhook/<token>/<symbol>`; a symbol in the address replaces any
@@ -585,7 +585,7 @@ takes 100 requests a minute per caller and 100 a minute per workflow (429 with
 `Retry-After`). **Desktop:** a body is read up to 2 MB; ten wrong secrets for
 one workflow within 10 minutes lock its webhook for 15 minutes (403 even with
 the right secret) or until its secret is regenerated or the webhook is switched
-off and on; while OpenAlgo is signed out a webhook answers 503 and nothing
+off and on; while HyperTrade is signed out a webhook answers 503 and nothing
 runs, as the strategy and Chartink webhooks do. The address to give
 TradingView or Chartink is the one the workflow's webhook settings show: the
 built-in ngrok tunnel's address while the tunnel is on, else the Host Server
@@ -699,8 +699,8 @@ Fires on a clock schedule.
 |---|---|---|---|
 | `scheduleType` | `"once"` \| `"daily"` \| `"weekly"` \| `"interval"` | `"daily"` | |
 | `time` | `"HH:MM"` | `"09:15"` | Required for `once` / `daily` / `weekly`. |
-| `days` | `number[]` | `[0,1,2,3,4]` | 0=Mon, 1=Tue, ..., 6=Sun. Required for `weekly`. On OpenAlgo web the `daily` branch builds a cron trigger from `time` alone and never reads `days`, so `scheduleType: "daily"` with `days: [0,1,2,3,4]` still fires on Saturday and Sunday there. **Desktop:** `daily` honours `days` when they are given (no `days` means every day). Use `weekly` for a weekday-only schedule that behaves the same in both, and set `marketHoursOnly` as well: an imported JSON that omits it is not gated. |
-| `executeAt` | `"YYYY-MM-DD"` | - | Required when `scheduleType="once"`. **Desktop:** a date alone runs at the node's `time` (default `09:15`) in IST; a full ISO date-time is used as given. A time already past is refused at activation, and the workflow is deactivated once its time has come, whether the run went ahead or was skipped. OpenAlgo web reads a date alone as midnight. |
+| `days` | `number[]` | `[0,1,2,3,4]` | 0=Mon, 1=Tue, ..., 6=Sun. Required for `weekly`. On HyperTrade web the `daily` branch builds a cron trigger from `time` alone and never reads `days`, so `scheduleType: "daily"` with `days: [0,1,2,3,4]` still fires on Saturday and Sunday there. **Desktop:** `daily` honours `days` when they are given (no `days` means every day). Use `weekly` for a weekday-only schedule that behaves the same in both, and set `marketHoursOnly` as well: an imported JSON that omits it is not gated. |
+| `executeAt` | `"YYYY-MM-DD"` | - | Required when `scheduleType="once"`. **Desktop:** a date alone runs at the node's `time` (default `09:15`) in IST; a full ISO date-time is used as given. A time already past is refused at activation, and the workflow is deactivated once its time has come, whether the run went ahead or was skipped. HyperTrade web reads a date alone as midnight. |
 | `intervalValue` | number | `1` | For `interval` mode. |
 | `intervalUnit` | `"seconds"` \| `"minutes"` \| `"hours"` | `"minutes"` | For `interval` mode. |
 | `marketHoursOnly` | boolean | **`false` when the key is absent** | Skip runs outside the trading window. The editor writes `true` into every new schedule node, so a workflow built there is gated. A hand-written or imported JSON that omits the key **runs around the clock**: set it explicitly. |
@@ -752,8 +752,8 @@ symbol every 5 seconds while the workflow is active.
 | `priceUpper` | number | - | |
 | `percentage` | number | - | Used by `moving_up_percent` / `moving_down_percent`. |
 | `trigger` | `"once"` \| `"every_time"` | `"once"` | `once` runs the workflow on the first match and then deactivates it; `every_time` keeps watching. |
-| `expiration` | `"none"` \| `"1h"` \| `"4h"` \| `"1d"` \| `"1w"` | `"none"` | Stop watching after this long. **Desktop:** an expired alert also deactivates the workflow; OpenAlgo web keeps showing it active. |
-| `playSound` | boolean | `true` | Stored and carried between OpenAlgo web and the desktop; nothing reads it. |
+| `expiration` | `"none"` \| `"1h"` \| `"4h"` \| `"1d"` \| `"1w"` | `"none"` | Stop watching after this long. **Desktop:** an expired alert also deactivates the workflow; HyperTrade web keeps showing it active. |
+| `playSound` | boolean | `true` | Stored and carried between HyperTrade web and the desktop; nothing reads it. |
 | `message` | string | - | Stored and carried; nothing reads it. |
 
 The run the monitor starts sees `{{webhook.trigger_type}}` (`price_alert`),
@@ -762,7 +762,7 @@ The run the monitor starts sees `{{webhook.trigger_type}}` (`price_alert`),
 without quoting again; in a Run Now it quotes the symbol and evaluates the
 condition itself. **Desktop:** only a run the price monitor started skips the
 quote: a webhook body that claims `"trigger_type": "price_alert"` does not,
-where OpenAlgo web trusts it.
+where HyperTrade web trusts it.
 
 ```json
 {
@@ -817,7 +817,7 @@ Fires when an order changes status (fill, rejection, cancellation), pushed
 from the account order-update stream - no polling. **Desktop:** the stream is
 the app's own order-update events, so sandbox fills in analyzer mode fire it
 too. An `every_time` watch whose run is still going keeps the newest update
-that arrives meanwhile and runs once more for it (OpenAlgo web drops it).
+that arrives meanwhile and runs once more for it (HyperTrade web drops it).
 
 | Field | Type | Default | Notes |
 |---|---|---|---|
@@ -960,7 +960,7 @@ Single-leg options order resolved from underlying + offset + option type.
 | `product` | `"MIS"` \| `"NRML"` | `"NRML"` | Always a derivative; does not follow `exchange`. |
 | `price` | number | `0` | For `LIMIT`/`SL`. |
 | `triggerPrice` | number | `0` | For `SL`/`SL-M`. |
-| `splitSize` | int | - | Omit it to place the order whole. When present it must be a positive whole number and splits the order into chunks of that size: the validator refuses `0`, on OpenAlgo web too, although the node itself reads 0 as "do not split". |
+| `splitSize` | int | - | Omit it to place the order whole. When present it must be a positive whole number and splits the order into chunks of that size: the validator refuses `0`, on HyperTrade web too, although the node itself reads 0 as "do not split". |
 | `outputVariable` | string | - | |
 
 ```json
@@ -1284,7 +1284,7 @@ an unconditional square-off however they are set.
 
 **Desktop:** a close scoped to a `symbol` sends a smart order to a position of
 zero for that one position, in live mode and in analyzer mode alike. On
-OpenAlgo web only analyzer mode honours the scope; its live mode squares off
+HyperTrade web only analyzer mode honours the scope; its live mode squares off
 every position.
 
 ```json
@@ -1537,7 +1537,7 @@ When both `startDate` and `endDate` are non-empty, that explicit range takes
 precedence over `days`. Otherwise a positive `days` value derives both dates.
 Dates are IST dates. **Desktop:** with neither a range nor a positive `days`,
 the node fails with the history service's own message, because the desktop's
-history API needs a date range; OpenAlgo web passes the empty range to the
+history API needs a date range; HyperTrade web passes the empty range to the
 broker.
 
 ```json
@@ -1586,7 +1586,7 @@ usually the bar still forming; `previous` is the bar before it, the last closed
 one. **Desktop:** the numbers come from the desktop's own indicator library
 (the one the Agent uses) and match the web's. A bar where an output has no
 value reads as empty for that bar, so a reference to it stays unresolved and a
-`varCondition` on it takes neither branch; OpenAlgo web reports an earlier
+`varCondition` on it takes neither branch; HyperTrade web reports an earlier
 bar's value in its place (ichimoku's lagging span, for example, comes from 25
 bars back there).
 
@@ -1685,7 +1685,7 @@ that ordering a positional read would eventually land on a stale closed leg and
 a percentage calculation would divide by zero. Guard on `open_quantity` before
 reading a leg.
 
-The book is fed from orders placed **through OpenAlgo carrying a strategy
+The book is fed from orders placed **through HyperTrade carrying a strategy
 tag**; a position opened by hand in the broker terminal is invisible to it.
 `unpriced_legs` counts open legs with no live price, which are excluded from
 `unrealized` - a non-zero value means `total` is understated. If the position
@@ -1711,7 +1711,7 @@ position is already flat and realized P&L still exceeds the target.
 | `symbol`, `exchange` | string | - | |
 | `interval` | string | `"D"` | Free text. |
 | `source` | `"api"` \| `"db"` | `"api"` | |
-| `offsetBars` | int | `0` | 0 = most recent **closed** bar; today's forming candle is excluded. Counts bars, not calendar days. **Desktop:** on a weekly or monthly interval the forming week or month is excluded too; OpenAlgo web returns it from the second day of the period. |
+| `offsetBars` | int | `0` | 0 = most recent **closed** bar; today's forming candle is excluded. Counts bars, not calendar days. **Desktop:** on a weekly or monthly interval the forming week or month is excluded too; HyperTrade web returns it from the second day of the period. |
 | `outputVariable` | string | - | |
 
 Exposes `{{name.open/high/low/close/volume/timestamp}}`.
@@ -1893,10 +1893,10 @@ Useful interpolations: `{{orders.data.orders[0].orderid}}`,
 
 #### telegramAlert - Telegram Alert
 
-Sends a Telegram message via the Telegram bot configured in OpenAlgo.
+Sends a Telegram message via the Telegram bot configured in HyperTrade.
 Delivery is owned by the workflow API key: the message goes to the Telegram
 account linked for that API-key owner. A workflow cannot supply a
-recipient override to target another OpenAlgo user.
+recipient override to target another HyperTrade user.
 
 **Desktop:** the bot is the desktop's own (**Alerts** in the profile menu,
 then **Telegram**), and the workflow API key is the app's current API key, so the message
@@ -1963,8 +1963,8 @@ profile menu, then **Slack**), sealed with the app's keys. The post goes only
 to a public address of `hooks.slack.com`: if this computer looks the name up as
 an address on its own network, nothing is sent and the node fails. Switched off
 or without a webhook, the node fails with `Slack alerts are turned off. Turn
-them on from the Alerts page in OpenAlgo.` or `No Slack webhook is saved. Add
-one on the Slack page in OpenAlgo.`, and the branch below it stops.
+them on from the Alerts page in HyperTrade.` or `No Slack webhook is saved. Add
+one on the Slack page in HyperTrade.`, and the branch below it stops.
 
 | Field | Type | Default | Notes |
 |---|---|---|---|
@@ -2087,7 +2087,7 @@ name, ignores the computer's proxy settings, and stops at 5 MB: a larger
 answer fails the node with `the response is larger than 5 MB, so it was not
 read`. A non-2xx answer fails the node with `HTTP <code>`, and a `body` given
 as a JSON object is sent as JSON. The same rules mean a workflow cannot call
-OpenAlgo Desktop itself (`127.0.0.1`) or a program on your network.
+HyperTrade Desktop itself (`127.0.0.1`) or a program on your network.
 
 ```json
 {
@@ -2114,7 +2114,7 @@ OpenAlgo Desktop itself (`127.0.0.1`) or a program on your network.
 
 Capped at 300 seconds. The delay holds the workflow's lock (no second run of
 it starts meanwhile), so longer waits belong in a schedule or a `waitUntil`
-node. A longer value waits the maximum and logs a warning. On OpenAlgo web it
+node. A longer value waits the maximum and logs a warning. On HyperTrade web it
 also holds the request that fired the run. **Desktop:** a run whose waits add
 up to more than 10 seconds is answered `accepted` at once and finishes in the
 background (see [What a node does when something fails](#what-a-node-does-when-something-fails)),
@@ -2161,7 +2161,7 @@ broker is logged in. A node waits up to 5 seconds (3 for depth) for the first
 update of its kind, then falls back to the REST quote or depth. The output
 variable holds the value this section documents (the LTP itself for
 `subscribeLtp`, the quote fields for `subscribeQuote`, the book for
-`subscribeDepth`). OpenAlgo web documents the same but stores the node's whole
+`subscribeDepth`). HyperTrade web documents the same but stores the node's whole
 result under the variable, so there `{{rltp}}` prints a dict and the price is
 `{{rltp.ltp}}`, and a quote is `{{quote.data.ltp}}`. A workflow written against
 the web's runtime paths needs `{{rltp}}` and `{{quote.ltp}}` here.
@@ -2498,7 +2498,7 @@ fields. Every leg uses the one expiry resolved from the node's `expiryType`.
 
 ### 8.7 Webhook → external HTTP forward
 
-Receive a webhook, then fan out: place an OpenAlgo order **and** post a
+Receive a webhook, then fan out: place a HyperTrade order **and** post a
 copy of the payload to an external system (e.g. a Discord bot or a
 spreadsheet endpoint) for audit.
 
@@ -2939,7 +2939,7 @@ funds (outputVariable=f)
   edges into a gate are treated ambiguously. Always pin them.
 - **Webhook address and switch.** The webhook URL and secret are minted when
   the workflow is created or imported, a new pair for every import, so an
-  address used with OpenAlgo web does not carry over. Copy them from the
+  address used with HyperTrade web does not carry over. Copy them from the
   workflow's **Webhook** settings (the Flow page's card menu) or the Webhook
   node's panel, switch the webhook on and activate the workflow: until then
   alerts are refused with 403 `Webhook is disabled` or `Workflow is not
@@ -2952,7 +2952,7 @@ funds (outputVariable=f)
   (`history`, `indicator`, `barOffset`, `priorPeriodOhlc`) requests at most
   the latest 200 bars for the chosen interval, and the cap is applied when
   sizing the request window - a 10-year 1-minute range (~900k rows) never
-  reaches the broker. **Desktop:** fixed at 200 (OpenAlgo web reads
+  reaches the broker. **Desktop:** fixed at 200 (HyperTrade web reads
   `FLOW_MAX_HISTORY_BARS`; the desktop has no `.env`).
 - **Identical history requests are cached** for 30 seconds and collapse to
   one broker call, so several indicators on the same symbol/interval do not
@@ -2968,7 +2968,7 @@ funds (outputVariable=f)
   run is kept while it is among the newest 500 runs of its workflow and no
   more than 30 days old; older rows are deleted as new ones are written.
   Export anything you need to keep. **Desktop:** both limits are fixed;
-  OpenAlgo web reads them from `FLOW_EXECUTION_RETENTION_COUNT` and
+  HyperTrade web reads them from `FLOW_EXECUTION_RETENTION_COUNT` and
   `FLOW_EXECUTION_RETENTION_DAYS`.
 - **A failed node stops its branch and fails the run.** When a node returns
   an error - a broker rejection, an unreachable URL, a guard that cannot be
@@ -2984,7 +2984,7 @@ funds (outputVariable=f)
   the run could not be queued, the trigger keeps watching for the next event
   rather than being silently consumed. A run the broker rejected still counts
   as spent - it ran. **Desktop:** a `once` schedule deactivates the workflow
-  the same way, and a run skipped because OpenAlgo was signed out does not
+  the same way, and a run skipped because HyperTrade was signed out does not
   spend a one-shot price alert or order watch.
 - **Editing a trigger on an active workflow registers the new one during the
   save.** The scheduler and monitors snapshot the trigger node, so a save that
@@ -3006,7 +3006,7 @@ funds (outputVariable=f)
 
 ## 14. Where this is enforced
 
-In OpenAlgo Desktop (paths from the repository root):
+In HyperTrade Desktop (paths from the repository root):
 
 - Node type strings: `src-tauri/src/flow/contract/model.rs` (`NODE_TYPES`,
   `TRIGGER_TYPES`, `BRANCHING_TYPES`, `GATE_TYPES`) and the node registry,
@@ -3045,12 +3045,12 @@ In OpenAlgo Desktop (paths from the repository root):
 - Unresolved-reference checks on order nodes: `ORDER_TYPES` and
   `ORDER_CRITICAL_FIELDS` in `src-tauri/src/flow/contract/model.rs`, applied by
   `unresolved_order_fields` in `src-tauri/src/flow/executor/walk.rs`.
-- How a node reaches OpenAlgo (the in-process `/api/v1` calls, the 120-second
+- How a node reaches HyperTrade (the in-process `/api/v1` calls, the 120-second
   answer limit): `src-tauri/src/flow/contract/client/`.
 - Execution-history retention: `prune` in
   `src-tauri/src/flow/store/executions.rs`.
 
-OpenAlgo web enforces the same rules in `services/flow_executor_service.py`,
+HyperTrade web enforces the same rules in `services/flow_executor_service.py`,
 `services/flow_workflow_validator.py`, `blueprints/flow.py`,
 `database/flow_db.py` and its scheduler and monitor services.
 

@@ -20,9 +20,9 @@
   function show(status) {
     if (!status) return
     // The data folder was not opened (a newer version's data, a failed
-    // update put back, OpenAlgo already running): nothing to retry here.
+    // update put back, HyperTrade already running): nothing to retry here.
     if (status.data_refused) {
-      title.textContent = 'OpenAlgo could not open your data'
+      title.textContent = 'HyperTrade could not open your data'
       msg.textContent = status.data_refused
       actions.hidden = true
       return
@@ -30,26 +30,26 @@
     // retry_server answers with the app's own state only; keep the last one.
     if (status.ws) showFeed(status.ws)
     if (status.state === 'running') {
-      msg.textContent = 'Opening OpenAlgo.'
+      msg.textContent = 'Opening HyperTrade.'
       window.location.href = 'http://127.0.0.1:' + status.port + '/'
       return
     }
     if (status.state === 'port_in_use') {
-      title.textContent = 'OpenAlgo could not start'
+      title.textContent = 'HyperTrade could not start'
       msg.textContent = status.message
       port.value = status.port
       actions.hidden = false
       return
     }
     if (status.state === 'failed') {
-      title.textContent = 'OpenAlgo could not start'
+      title.textContent = 'HyperTrade could not start'
       msg.textContent = status.message
       actions.hidden = false
     }
   }
 
   if (!invoke) {
-    msg.textContent = 'Restart OpenAlgo Desktop.'
+    msg.textContent = 'Restart HyperTrade.'
     return
   }
   invoke('startup_status').then(show)
@@ -60,7 +60,7 @@
     invoke('retry_server', { port: isNaN(p) ? null : p })
       .then(show)
       .catch(function () {
-        msg.textContent = 'OpenAlgo still could not start. Choose a different port and try again.'
+        msg.textContent = 'HyperTrade still could not start. Choose a different port and try again.'
       })
       .finally(function () {
         retry.disabled = false

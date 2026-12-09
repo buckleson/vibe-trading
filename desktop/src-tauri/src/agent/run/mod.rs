@@ -50,11 +50,11 @@ pub const MAX_TURN: Duration = Duration::from_secs(900);
 pub const PAUSE_EXPIRY_MINUTES: i64 = 10;
 
 /// What a turn cut off by [`MAX_TURN`] ends with.
-pub const TURN_TOO_LONG_MESSAGE: &str = "This answer ran longer than OpenAlgo allows for one reply, so it was stopped. Send a follow-up to continue from here.";
+pub const TURN_TOO_LONG_MESSAGE: &str = "This answer ran longer than HyperTrade allows for one reply, so it was stopped. Send a follow-up to continue from here.";
 
 /// What a turn cut off because the app is closing ends with.
 pub const CLOSING_MESSAGE: &str =
-    "OpenAlgo is closing, so this answer was stopped. Send it again after OpenAlgo starts.";
+    "HyperTrade is closing, so this answer was stopped. Send it again after HyperTrade starts.";
 
 /// What a resume that matched no pending call ends with (kind input).
 pub fn no_decision_matched(run_id: &str) -> String {

@@ -5,7 +5,7 @@
 **Flow** is a drag-and-drop canvas for trading automations. You wire nodes
 from a trigger (a schedule, a webhook alert, a price alert or an order update)
 through data, indicators and conditions to orders and alerts, then activate the
-workflow and it runs on its own while OpenAlgo Desktop is open.
+workflow and it runs on its own while HyperTrade Desktop is open.
 
 ```
 trigger            data and conditions                  actions
@@ -16,9 +16,9 @@ Order Update
 ```
 
 In the desktop, Flow runs natively inside the app: it needs no Python. A
-workflow is the same JSON as in OpenAlgo web, so a workflow exported from
-OpenAlgo web imports into the desktop unchanged, and back
-([Import and export](#import-and-export-moving-workflows-to-and-from-openalgo-web)).
+workflow is the same JSON as in HyperTrade web, so a workflow exported from
+HyperTrade web imports into the desktop unchanged, and back
+([Import and export](#import-and-export-moving-workflows-to-and-from-hypertrade-web)).
 
 Flow places orders through the same path as any API client, so analyzer mode
 (sandbox), Semi-Auto and the order alerts apply to it. Build and test every
@@ -26,7 +26,7 @@ workflow in analyzer mode first.
 
 ## What you need
 
-- OpenAlgo Desktop open and signed in. A trigger that fires while you are
+- HyperTrade Desktop open and signed in. A trigger that fires while you are
   signed out does not run the workflow (see
   [When a workflow does not run](#when-a-workflow-does-not-run)).
 - Your broker logged in, for live orders and market data. Without one a
@@ -243,7 +243,7 @@ The Indicator node's latest bar is usually the one still forming; use
 | **Market hours only** | Skips runs outside the exchange's session; weekends and trading holidays stay shut whatever the times say. Choose the exchange you trade so MCX and crypto get their own hours |
 
 Every time is India time (IST), whatever time zone your computer uses.
-Schedules run only while OpenAlgo Desktop is open: a run that falls due while
+Schedules run only while HyperTrade Desktop is open: a run that falls due while
 the app is closed or the computer sleeps runs once if the app is back within a
 minute of it, and is otherwise skipped. Missed runs never run in a burst.
 
@@ -313,10 +313,10 @@ why not. Things to know:
   that workflow's webhook for 15 minutes. Regenerate the secret, or switch the
   webhook off and on, to unlock it at once.
 - Each address takes up to 100 alerts a minute.
-- While OpenAlgo is signed out, alerts are refused and nothing is placed, as
-  for the strategy and Chartink webhooks: "OpenAlgo is locked, so this alert
-  was not acted on. Alerts are refused after OpenAlgo starts and after you log
-  out: sign in to OpenAlgo to receive them again." Signed in with no broker
+- While HyperTrade is signed out, alerts are refused and nothing is placed, as
+  for the strategy and Chartink webhooks: "HyperTrade is locked, so this alert
+  was not acted on. Alerts are refused after HyperTrade starts and after you log
+  out: sign in to HyperTrade to receive them again." Signed in with no broker
   logged in, an alert still runs the workflow (see
   [When a workflow does not run](#when-a-workflow-does-not-run)).
 - **Regenerate URL & Secret** asks first: every alert set up with the old
@@ -332,7 +332,7 @@ the workflow is active. **Only Once** runs the workflow on the first match and
 then deactivates it; **Every Time** keeps watching. **Expiration** (1 hour to
 1 week) stops the watch and deactivates the workflow. The run can read the
 price that matched as `{{webhook.trigger_price}}`. **Play Sound** and **Alert
-Message** are kept with the workflow so it moves between OpenAlgo web and the
+Message** are kept with the workflow so it moves between HyperTrade web and the
 desktop, but nothing reads them.
 
 ### Order Update
@@ -377,7 +377,7 @@ its own branch from the trigger.
 | --- | --- |
 | You are signed out when a trigger fires (from the app's start until you sign in, or after you log out) | The workflow does not run. Webhook alerts are refused; a schedule, price alert or order update is recorded in the run history as skipped, with the reason. The triggers run again once you sign in. Signing out does not deactivate a workflow |
 | You are signed in but no broker is logged in (not yet, or after the 03:00 IST session end) | The workflow runs. In analyzer mode its orders and account reads go to the sandbox (quotes and fills still need your broker's prices). In live mode each node that needs the broker fails with a message that no broker is logged in, and its branch stops; alerts, HTTP requests, variables and time checks still run. Log in to your broker from **Select Broker** |
-| You sign out or quit while a run is going | The run stops where it is. One cut off by quitting is recorded at the next start as "OpenAlgo closed while this run was in progress; it did not finish." Check your orders and positions |
+| You sign out or quit while a run is going | The run stops where it is. One cut off by quitting is recorded at the next start as "HyperTrade closed while this run was in progress; it did not finish." Check your orders and positions |
 | The app was closed when a schedule fell due | Skipped, unless the app was back within a minute |
 | Outside market hours, with **Market hours only** on | The schedule skips that run |
 
@@ -398,7 +398,7 @@ The run history keeps the newest 500 runs of each workflow, up to 30 days.
 - The order alerts (Telegram, WhatsApp, toasts) fire for Flow orders like any
   other.
 
-## Import and export: moving workflows to and from OpenAlgo web
+## Import and export: moving workflows to and from HyperTrade web
 
 - **Export Workflow** (the editor's **...** menu) downloads the last saved
   version as a `.json` file. It never contains your webhook address, secret or
@@ -422,10 +422,10 @@ The run history keeps the newest 500 runs of each workflow, up to 30 days.
   The trigger changed, so the workflow was deactivated. Activate it again once
   the trigger is valid."
 
-A workflow exported from OpenAlgo web imports unchanged, and a desktop export
-imports into OpenAlgo web. A few things behave differently in the desktop:
+A workflow exported from HyperTrade web imports unchanged, and a desktop export
+imports into HyperTrade web. A few things behave differently in the desktop:
 
-| | OpenAlgo web | OpenAlgo Desktop |
+| | HyperTrade web | HyperTrade Desktop |
 | --- | --- | --- |
 | Times (schedules, built-in variables, Wait Until, time conditions) | The server's clock | India time (IST) on any computer |
 | **Daily** schedule with days ticked | Runs every day | Runs on the ticked days |
@@ -501,25 +501,25 @@ Positions (no symbol: everything), Telegram "Squared off at {{time}}".
 | An order went to the sandbox | Analyzer mode is on: the editor header shows it |
 | The Telegram node failed | Start the bot and link your account ([chapter 23](../23-telegram-bot/README.md)) |
 | The Slack or Discord node failed | Save the webhook on the **Slack** or **Discord** page and switch the channel on on the **Alerts** page |
-| Import refused a file | The message names the first problem; files from OpenAlgo web import as they are |
+| Import refused a file | The message names the first problem; files from HyperTrade web import as they are |
 
 ## In the desktop
 
-- Flow is native: no Python, and the workflow format is OpenAlgo web's.
+- Flow is native: no Python, and the workflow format is HyperTrade web's.
 - Every time is IST, on any computer.
 - Schedules, price alerts and order updates run only while the app is open and
   you are signed in; a run skipped while signed out is recorded with its
   reason, and nothing is deactivated by a sign-out. With no broker logged in,
-  workflows still run, as on OpenAlgo web: live broker calls fail per node.
+  workflows still run, as on HyperTrade web: live broker calls fail per node.
 - Every webhook needs its secret, wrong secrets lock it for a while, and the
   addresses follow the built-in tunnel.
 - The API key is never stored with a workflow or written into an export.
 - Delete and Regenerate ask first; leaving the editor with unsaved changes
   asks first.
-- OpenAlgo web's operator scripts (`update_flow_workflow.py`,
+- HyperTrade web's operator scripts (`update_flow_workflow.py`,
   `flow_diagnose.py`) are not part of the desktop: use **Replace from JSON**,
   **Run Now** and the Execution Log.
-- Flow's settings that OpenAlgo web reads from `.env` (history cache, history
+- Flow's settings that HyperTrade web reads from `.env` (history cache, history
   bars, run history, webhook limits) are fixed at the web's defaults.
 
 ---

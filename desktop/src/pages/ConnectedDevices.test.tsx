@@ -80,7 +80,7 @@ function device(over: Partial<DeviceRow> = {}): DeviceRow {
     device_id: 'gid-phone',
     device_name: 'Pixel 8',
     client_id: 'openalgo-mobile',
-    client_name: 'OpenAlgo Mobile',
+    client_name: 'HyperTrade Mobile',
     scopes: ['read:market', 'read:account', 'write:orders'],
     // Deliberately not the catalogue's labels: the page must use the catalogue.
     scope_labels: ['market', 'account', 'trading'],
@@ -105,7 +105,7 @@ function tv(over: Partial<DeviceRow> = {}): DeviceRow {
     device_id: 'gid-tv',
     device_name: 'Living Room',
     client_id: 'openalgo-tv',
-    client_name: 'OpenAlgo TV',
+    client_name: 'HyperTrade TV',
     scopes: ['read:market'],
     scope_labels: ['market'],
     new: false,
@@ -233,7 +233,7 @@ describe('Connected devices', () => {
     const phone = await rowOf('Pixel 8')
     const text = phone.textContent ?? ''
     expect(within(phone).getByRole('heading').textContent).toContain('“Pixel 8”')
-    expect(text).toContain('OpenAlgo Mobile')
+    expect(text).toContain('HyperTrade Mobile')
     expect(within(phone).getByText('New')).toBeInTheDocument()
     // Permission labels come from the catalogue, not from a list of the page's own.
     expect(within(phone).getByText('Market data, Account, Trading')).toBeInTheDocument()
@@ -249,7 +249,7 @@ describe('Connected devices', () => {
     )
 
     const box = await rowOf('Living Room')
-    expect(box.textContent).toContain('OpenAlgo TV')
+    expect(box.textContent).toContain('HyperTrade TV')
     expect(box.textContent).toContain('Not used yet.')
     expect(box.textContent).not.toContain('Trading ends')
     expect(within(box).queryByText('New')).not.toBeInTheDocument()

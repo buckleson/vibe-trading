@@ -44,7 +44,7 @@ export function desktopMicrophoneRefusal(name: string, secure: boolean): string 
     // the app's own port.
     return (
       'Your browser will not allow the microphone on this address. Open ' +
-      `OpenAlgo on the computer it runs on, at ${localAddress()}. A plain http ` +
+      `HyperTrade on the computer it runs on, at ${localAddress()}. A plain http ` +
       'address that is not on this machine can never use a microphone, whatever ' +
       'the settings say.'
     )
@@ -53,8 +53,8 @@ export function desktopMicrophoneRefusal(name: string, secure: boolean): string 
   switch (platformOf()) {
     case 'mac':
       return (
-        'The microphone was blocked. Allow OpenAlgo Desktop in System Settings, ' +
-        'Privacy and Security, Microphone, then quit and reopen OpenAlgo.'
+        'The microphone was blocked. Allow HyperTrade in System Settings, ' +
+        'Privacy and Security, Microphone, then quit and reopen HyperTrade.'
       )
     case 'windows':
       return (
@@ -89,13 +89,13 @@ export function voiceUnavailableReason(): string | null {
   if (platformOf() === 'linux') {
     return (
       'Voice needs WebRTC, which the web view on this Linux system does not ' +
-      'provide, so this window cannot use a microphone. Open OpenAlgo in Chrome ' +
+      'provide, so this window cannot use a microphone. Open HyperTrade in Chrome ' +
       `or Firefox at ${elsewhere} to talk to the agent there.`
     )
   }
   return (
     "Voice cannot start in this window: this computer's web view does not offer " +
-    'a microphone connection. Update the operating system, or open OpenAlgo in ' +
+    'a microphone connection. Update the operating system, or open HyperTrade in ' +
     `Chrome, Edge or Firefox at ${elsewhere} to talk to the agent there.`
   )
 }

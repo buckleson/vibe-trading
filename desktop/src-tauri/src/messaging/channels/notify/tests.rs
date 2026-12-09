@@ -97,7 +97,7 @@ async fn a_message_needs_the_channel_switched_on() {
         r,
         NotifyResult {
             ok: false,
-            message: "Slack alerts are turned off. Turn them on from the Alerts page in OpenAlgo."
+            message: "Slack alerts are turned off. Turn them on from the Alerts page in HyperTrade."
                 .into(),
             status_code: 409,
         }
@@ -130,7 +130,7 @@ async fn a_message_without_a_usable_webhook_says_so() {
     assert_eq!(r.status_code, 409);
     assert_eq!(
         r.message,
-        "No Discord webhook is saved. Add one on the Discord page in OpenAlgo."
+        "No Discord webhook is saved. Add one on the Discord page in HyperTrade."
     );
 }
 

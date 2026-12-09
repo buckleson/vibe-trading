@@ -108,7 +108,7 @@ async fn unknown_client_and_bad_scope_are_refused() {
 async fn device_name_is_cleaned() {
     let fx = Fx::new();
     let s = start_with(&fx, MOBILE, None, Some("P\u{0456}xel"), &local()).unwrap();
-    assert_eq!(row_of(&fx, &s).device_name, "OpenAlgo Mobile");
+    assert_eq!(row_of(&fx, &s).device_name, "HyperTrade Mobile");
 }
 
 /// Web test/test_device_auth_requests.py::test_the_21st_pending_request_is_refused

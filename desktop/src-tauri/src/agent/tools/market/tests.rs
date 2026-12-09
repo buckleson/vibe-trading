@@ -339,7 +339,7 @@ fn a_prefixed_symbol_needs_no_exchange_and_wins() {
     );
     refused(
         normalise_pair(&listed, Some(&v("INFY")), Some(&v("LSE"))),
-        "'LSE' is not an OpenAlgo exchange code",
+        "'LSE' is not a HyperTrade exchange code",
     );
 }
 

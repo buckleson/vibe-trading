@@ -299,7 +299,7 @@ pub fn leg_symbol(
                     position,
                     quote(&symbol)
                 ),
-                "Either pass the whole OpenAlgo symbol, such as 'NIFTY08SEP2623850CE', or set underlying and expiry_date on this call so the shorthand can be expanded.",
+                "Either pass the whole HyperTrade symbol, such as 'NIFTY08SEP2623850CE', or set underlying and expiry_date on this call so the shorthand can be expanded.",
             ));
         }
         let mut strike = c[1].to_string();
@@ -315,7 +315,7 @@ pub fn leg_symbol(
         return Err(refuse(
             "legs",
             &format!("leg {} names no symbol", position),
-            "Pass the OpenAlgo symbol of each contract, for example 'NIFTY08SEP2623850CE'.",
+            "Pass the HyperTrade symbol of each contract, for example 'NIFTY08SEP2623850CE'.",
         ));
     }
     Ok((symbol, exchange))

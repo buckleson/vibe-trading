@@ -183,10 +183,10 @@ pub fn host_is_recognised(ctx: &AppState, host: &str) -> bool {
 
 /// A device on a public address over plain HTTP.
 pub const HTTPS_REQUIRED: &str = "This device is not on your local network. Sign in through \
-OpenAlgo Desktop's ngrok address, which uses https.";
+HyperTrade's ngrok address, which uses https.";
 /// A caller behind a tunnel or proxy that is not the built-in one.
-pub const UNPLACED: &str = "OpenAlgo Desktop cannot tell which network this device connects \
-from. Sign in from your local network or through OpenAlgo Desktop's own ngrok address.";
+pub const UNPLACED: &str = "HyperTrade cannot tell which network this device connects \
+from. Sign in from your local network or through HyperTrade's own ngrok address.";
 
 #[cfg(test)]
 mod tests;

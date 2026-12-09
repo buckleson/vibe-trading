@@ -58,6 +58,6 @@ fn the_close_codes_are_the_apps() {
     assert_eq!(CLOSE_FAILED, (4401, "sign-in failed"));
     assert_eq!(CLOSE_SIGNED_OUT, (4403, "device signed out"));
     assert_eq!(CLOSE_TURNED_OFF, (4403, "device sign-in turned off"));
-    assert_eq!(CLOSE_LOCKED, (4403, "OpenAlgo is locked"));
+    assert_eq!(CLOSE_LOCKED, (4403, "HyperTrade is locked"));
     assert_eq!(CLOSE_BROKER_CHANGED, (1012, "Broker credentials changed"));
 }

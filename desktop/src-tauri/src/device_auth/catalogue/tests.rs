@@ -172,8 +172,8 @@ fn first_party_clients() {
     assert_eq!(ids, ["openalgo-mobile", "openalgo-tv"]);
     let mobile = client("openalgo-mobile").unwrap();
     let tv = client("openalgo-tv").unwrap();
-    assert_eq!(mobile.display_name, "OpenAlgo Mobile");
-    assert_eq!(tv.display_name, "OpenAlgo TV");
+    assert_eq!(mobile.display_name, "HyperTrade Mobile");
+    assert_eq!(tv.display_name, "HyperTrade TV");
     assert_eq!(
         names(mobile.default_scopes),
         ["read:market", "read:account", "write:orders", "read:charts"]
@@ -197,14 +197,14 @@ fn clean_device_name_cases() {
         (Some("Sam's TV-1_a.b"), "Sam's TV-1_a.b"),
         (Some(&long), &forty),
         // Cyrillic "i" looks like a Latin "i".
-        (Some("P\u{0456}xel 8"), "OpenAlgo Mobile"),
-        (Some("Pixel \u{1F600}"), "OpenAlgo Mobile"),
-        (Some("Pixel\u{0}8"), "OpenAlgo Mobile"),
-        (Some("Pixel\u{1b}[31m"), "OpenAlgo Mobile"),
-        (Some("Pixel<script>"), "OpenAlgo Mobile"),
-        (Some("     "), "OpenAlgo Mobile"),
-        (Some(""), "OpenAlgo Mobile"),
-        (None, "OpenAlgo Mobile"),
+        (Some("P\u{0456}xel 8"), "HyperTrade Mobile"),
+        (Some("Pixel \u{1F600}"), "HyperTrade Mobile"),
+        (Some("Pixel\u{0}8"), "HyperTrade Mobile"),
+        (Some("Pixel\u{1b}[31m"), "HyperTrade Mobile"),
+        (Some("Pixel<script>"), "HyperTrade Mobile"),
+        (Some("     "), "HyperTrade Mobile"),
+        (Some(""), "HyperTrade Mobile"),
+        (None, "HyperTrade Mobile"),
     ];
     for (raw, expected) in cases {
         assert_eq!(clean_device_name(raw, &MOBILE), expected, "{:?}", raw);

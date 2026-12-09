@@ -93,7 +93,7 @@ async fn a_restart_runs_the_stored_fire_within_the_grace_and_records_the_next() 
     assert_eq!(fired.len(), 1);
     assert_eq!(
         fired[0].error.as_deref(),
-        Some("Skipped: there is no API key, so the workflow did not run when this schedule fired. Generate an API key in OpenAlgo.")
+        Some("Skipped: there is no API key, so the workflow did not run when this schedule fired. Generate an API key in HyperTrade.")
     );
     assert!(runs(&t.ctx, unstored).is_empty());
     let text = logs.text();
@@ -120,7 +120,7 @@ async fn a_restart_past_the_grace_skips_the_stored_fire_and_says_so() {
     assert_eq!(next_run(&t.ctx, id).as_deref(), Some("2026-11-04T03:45:00"));
     assert!(s.scheduler.tick(t.ctx.now()).is_empty());
     let warning = format!(
-        "Flow schedule flow_workflow_{} missed its run at 2026-11-03 09:15:00 IST while OpenAlgo was closed; it is skipped",
+        "Flow schedule flow_workflow_{} missed its run at 2026-11-03 09:15:00 IST while HyperTrade was closed; it is skipped",
         id
     );
     assert!(logs.text().contains(&warning), "{}", logs.text());

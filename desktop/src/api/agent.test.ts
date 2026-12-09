@@ -16,6 +16,6 @@ describe('agentErrorMessage', () => {
       'Could not delete that conversation'
     )
     const network = { message: 'Network Error' }
-    expect(agentErrorMessage(network, 'Could not reach OpenAlgo')).toBe('Could not reach OpenAlgo')
+    expect(agentErrorMessage(network, 'Could not reach HyperTrade')).toBe('Could not reach HyperTrade')
   })
 })

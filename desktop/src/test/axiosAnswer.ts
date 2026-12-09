@@ -7,7 +7,7 @@ import {
 
 /** What OpenAlgo says when it refuses a request that would wait too long for the broker. */
 export const BROKER_BUSY_SENTENCE =
-  "OpenAlgo is pacing requests to stay within your broker's rate limit, and this one would have had to wait too long for its turn. Try again in a few seconds."
+  "HyperTrade is pacing requests to stay within your broker's rate limit, and this one would have had to wait too long for its turn. Try again in a few seconds."
 
 /**
  * An axios adapter that answers like the server would, then fails the

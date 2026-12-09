@@ -133,13 +133,13 @@ pub(crate) const VERSION_MESSAGE: &str =
     "The chart setup could not be read. Update the app and try again.";
 pub(crate) const CONFLICT_MESSAGE: &str = "The chart setup was saved from another window at the same moment. It will be saved again with your next change.";
 pub(crate) const UNAVAILABLE_MESSAGE: &str =
-    "Chart setup cannot be saved yet. Restart OpenAlgo to finish its update.";
+    "Chart setup cannot be saved yet. Restart HyperTrade to finish its update.";
 /// Web `credentials.UNAVAILABLE_MESSAGE`: the 503 `check_unavailable`.
 pub(crate) const CHECK_UNAVAILABLE_MESSAGE: &str = "Chart sync is paused: a saved key or token could not be read. Generate the API key again or log in to the broker again.";
 /// While OpenAlgo is locked (KEY-01) nothing can be decrypted, so nothing
 /// can be checked: the answer every locked surface gives, never the advice
 /// to generate a key again (design review m9).
-pub(crate) const LOCKED_MESSAGE: &str = "Sign in to OpenAlgo to sync the chart setup. It is off after OpenAlgo starts and after you log out, until you sign in again.";
+pub(crate) const LOCKED_MESSAGE: &str = "Sign in to HyperTrade to sync the chart setup. It is off after HyperTrade starts and after you log out, until you sign in again.";
 pub(crate) const SERVER_MESSAGE: &str =
     "The chart setup could not be saved or read. Try again in a minute.";
 

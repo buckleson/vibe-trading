@@ -655,7 +655,7 @@ async fn a_malformed_hash_is_not_on_openalgo() {
         assert_eq!(body_text(&r)["message"], NOT_ON_OPENALGO_MESSAGE);
         assert_eq!(
             r.body,
-            br#"{"status": "error", "message": "This indicator is not on OpenAlgo."}"#.to_vec()
+            br#"{"status": "error", "message": "This indicator is not on HyperTrade."}"#.to_vec()
         );
     }
 }

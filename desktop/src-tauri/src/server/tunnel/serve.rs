@@ -101,7 +101,7 @@ pub(super) async fn answer_within(
         tracing::warn!("Every place for work through the tunnel is taken; a request was refused");
         return error(
             StatusCode::SERVICE_UNAVAILABLE,
-            "OpenAlgo is still working on earlier requests through the tunnel. Send this one \
+            "HyperTrade is still working on earlier requests through the tunnel. Send this one \
              again in a moment.",
         );
     };
@@ -123,7 +123,7 @@ pub(super) async fn answer_within(
             );
             error(
                 StatusCode::GATEWAY_TIMEOUT,
-                "OpenAlgo is still working on this request. Check the order book before \
+                "HyperTrade is still working on this request. Check the order book before \
                  sending it again.",
             )
         }
@@ -134,7 +134,7 @@ pub(super) async fn answer_within(
 pub(super) fn stopping() -> Response {
     error(
         StatusCode::SERVICE_UNAVAILABLE,
-        "OpenAlgo is stopping. Send the request again once it is running.",
+        "HyperTrade is stopping. Send the request again once it is running.",
     )
 }
 

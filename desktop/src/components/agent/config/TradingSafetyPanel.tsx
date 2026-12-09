@@ -73,7 +73,7 @@ function KillSwitch() {
           </p>
           <p className="mt-1 break-all text-xs text-muted-foreground">
             It is also engaged while this file exists, so you can stop the agent without opening
-            OpenAlgo: <span className="font-mono">{s.path}</span>
+            HyperTrade: <span className="font-mono">{s.path}</span>
           </p>
         </div>
       </div>

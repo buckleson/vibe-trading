@@ -318,7 +318,7 @@ export function VoicePanel() {
           every answer it reads out is produced by the model you configured above, through the same
           tools and the same limits a typed question goes through, and the full answer lands on
           screen as an ordinary message. Audio goes straight between this window and OpenAI;
-          OpenAlgo only mints the session with the key below.
+          HyperTrade only mints the session with the key below.
         </CardDescription>
       </CardHeader>
 

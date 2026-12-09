@@ -194,7 +194,7 @@ pub fn exchange_argument(value: Option<&Value>, allow_blank: bool) -> Result<Str
     if !is_known_exchange(&text) {
         return Err(ToolOutcome::invalid_argument(
             "exchange",
-            &format!("{} is not an OpenAlgo exchange code.", quote(&text)),
+            &format!("{} is not a HyperTrade exchange code.", quote(&text)),
             Some(&list),
         ));
     }
@@ -531,7 +531,7 @@ async fn get_symbol(ctx: &ToolCtx, args: &Map<String, Value>) -> Result<ToolOutc
     let text = require_text(
         "symbol",
         args.get("symbol"),
-        "Pass one exact OpenAlgo symbol, such as 'RELIANCE' or 'NIFTY28MAR2420800CE'. Use search_symbols to find it.",
+        "Pass one exact HyperTrade symbol, such as 'RELIANCE' or 'NIFTY28MAR2420800CE'. Use search_symbols to find it.",
     )?;
     let venue = exchange_argument(args.get("exchange"), false)?;
     let mut candidates = vec![text.clone()];
@@ -688,7 +688,7 @@ async fn get_expiry_dates(
         result.insert("expiries".into(), Value::Array(entries));
         result.insert(
             "note".into(),
-            json!("symbol_expiry is the date segment of the OpenAlgo symbol. The strike is not derivable the same way, so confirm the full contract with search_symbols before using it."),
+            json!("symbol_expiry is the date segment of the HyperTrade symbol. The strike is not derivable the same way, so confirm the full contract with search_symbols before using it."),
         );
     }
     if let Some(n) = notice {

@@ -606,7 +606,7 @@ async fn a_refusal_sent_with_http_200_is_not_a_success() {
 /// these with 400 like every margin refusal; the sentences are the web's.
 #[tokio::test]
 async fn an_unreadable_or_missing_answer_is_refused_with_the_webs_sentence() {
-    const UNREADABLE: &str = "Pocketful's margin calculator sent an answer OpenAlgo could not read. Try again in a moment.";
+    const UNREADABLE: &str = "Pocketful's margin calculator sent an answer HyperTrade could not read. Try again in a moment.";
     const NO_ANSWER: &str =
         "Pocketful's margin calculator did not answer. Check your connection and try again.";
     for (reply, want) in [
@@ -693,7 +693,7 @@ async fn a_refusal_reads_as_pocketfuls_reason() {
 /// The web passes the 401 on with its generic margin sentence.
 #[tokio::test]
 async fn an_expired_session_reads_as_log_in_again() {
-    const LOG_IN_AGAIN: &str = "Pocketful did not accept your session for the margin. Log in to Pocketful again from OpenAlgo, then try again.";
+    const LOG_IN_AGAIN: &str = "Pocketful did not accept your session for the margin. Log in to Pocketful again from HyperTrade, then try again.";
     for reply in [
         Reply::Json(
             401,

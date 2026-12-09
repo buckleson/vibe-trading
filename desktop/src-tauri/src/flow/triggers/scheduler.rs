@@ -564,7 +564,7 @@ impl Scheduler {
             (_, Schedule::Once { at }) => Some(*at),
             (Some(m), _) => {
                 tracing::warn!(
-                    "Flow schedule {} missed its run at {} IST while OpenAlgo was closed; it is skipped",
+                    "Flow schedule {} missed its run at {} IST while HyperTrade was closed; it is skipped",
                     job_id(workflow_id),
                     ist(m)
                 );

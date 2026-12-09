@@ -68,7 +68,7 @@ pub fn present(path: &Path) -> bool {
 }
 
 /// What a file the panel creates says to whoever finds it.
-const FILE_NOTE: &str = "While this file exists, the OpenAlgo Agent places, modifies and cancels no orders.\nDelete it, or release the kill switch in Agent settings, to allow them again.\n";
+const FILE_NOTE: &str = "While this file exists, the HyperTrade Agent places, modifies and cancels no orders.\nDelete it, or release the kill switch in Agent settings, to allow them again.\n";
 
 /// Engage (create the file, saying what it is) or release (remove it). A
 /// file already there is left as it is; releasing a switch that is not

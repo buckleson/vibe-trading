@@ -86,7 +86,7 @@ pub async fn notify(
         return Ok(NotifyResult::new(
             false,
             format!(
-                "{} alerts are turned off. Turn them on from the Alerts page in OpenAlgo.",
+                "{} alerts are turned off. Turn them on from the Alerts page in HyperTrade.",
                 label
             ),
             409,

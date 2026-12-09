@@ -195,10 +195,10 @@ pub fn port_in_use_message(port: u16) -> String {
     let mac = if cfg!(target_os = "macos") && port == 5000 {
         " On a Mac this is usually AirPlay Receiver: open System Settings, General, AirDrop and Handoff, turn off AirPlay Receiver, then choose Try again."
     } else {
-        " Close the other program (for example another copy of OpenAlgo or OpenAlgo web), then choose Try again."
+        " Close the other program (for example another copy of HyperTrade or HyperTrade web), then choose Try again."
     };
     format!(
-        "OpenAlgo could not start because port {} is already used by another program.{} You can also choose a different port.",
+        "HyperTrade could not start because port {} is already used by another program.{} You can also choose a different port.",
         port, mac
     )
 }
@@ -226,7 +226,7 @@ pub(crate) fn bind_failure(port: u16, e: &std::io::Error) -> ServerStatus {
     }
     ServerStatus::Failed {
         message: format!(
-            "OpenAlgo could not open port {}. Choose a different port and try again.",
+            "HyperTrade could not open port {}. Choose a different port and try again.",
             port
         ),
     }
@@ -237,7 +237,7 @@ pub(crate) fn bind_failure(port: u16, e: &std::io::Error) -> ServerStatus {
 fn port_reserved_message(port: u16) -> String {
     let other = if port == 5001 { 5002 } else { 5001 };
     format!(
-        "OpenAlgo could not start because Windows has reserved port {port} for its own use (Hyper-V, WSL or Docker reserve ranges of ports, and the ranges can change after an update or a restart). Enter another port, such as {other}, and choose Try again. Then change the redirect URL in your broker's app to the new port (for example http://127.0.0.1:{other}/zerodha/callback), or the broker login will not complete."
+        "HyperTrade could not start because Windows has reserved port {port} for its own use (Hyper-V, WSL or Docker reserve ranges of ports, and the ranges can change after an update or a restart). Enter another port, such as {other}, and choose Try again. Then change the redirect URL in your broker's app to the new port (for example http://127.0.0.1:{other}/zerodha/callback), or the broker login will not complete."
     )
 }
 
@@ -319,12 +319,12 @@ pub async fn start(ctx: Arc<AppState>) -> Result<ServerHandle, ServerStatus> {
                 *st = match r {
                     Ok(()) => ServerStatus::Starting,
                     Err(_) => ServerStatus::Failed {
-                        message: "The OpenAlgo server stopped. Restart it from Settings.".into(),
+                        message: "The HyperTrade server stopped. Restart it from Settings.".into(),
                     },
                 };
             }
         }
     });
-    tracing::info!("OpenAlgo server listening on http://{}", addr);
+    tracing::info!("HyperTrade server listening on http://{}", addr);
     Ok(ServerHandle { addr, token, join })
 }

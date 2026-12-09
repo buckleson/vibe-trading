@@ -437,7 +437,7 @@ export default function AgentChat() {
                   <p className="text-sm font-medium">Ask the agent</p>
                   <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
                     It reads your account, quotes and charts through the same services the rest of
-                    OpenAlgo uses, and answers from what they return.
+                    HyperTrade uses, and answers from what they return.
                   </p>
                 </>
               ) : (

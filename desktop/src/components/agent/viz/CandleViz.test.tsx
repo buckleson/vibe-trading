@@ -276,7 +276,7 @@ describe('CandleViz', () => {
     expect(harness.createChart).not.toHaveBeenCalled()
   })
 
-  it('carries exactly one OpenAlgo mark, the one the engine draws', async () => {
+  it('carries exactly one HyperTrade mark, the one the engine draws', async () => {
     // The engine draws a corner mark by default. A host that adds its own as a
     // primitive on top of it gets two, stacked in the same corner, which is
     // what this card did. Configuring the one that is already there is the fix

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 // Desktop: the one-time move of an earlier build's keys (KEY-01).
 import { StartFreshCard } from '@/components/auth/StartFreshCard'
+import { Wordmark } from '@/components/layout/Wordmark'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -152,7 +153,7 @@ export default function Login() {
       const keyRecovery = keyRecoveryOf(data)
       if (!response.ok && keyRecovery) {
         setRecovery(keyRecovery)
-        setKeysMessage(data.message || 'OpenAlgo could not open the keys for your account.')
+        setKeysMessage(data.message || 'HyperTrade could not open the keys for your account.')
         setStep('keys')
         return
       }
@@ -264,13 +265,13 @@ export default function Login() {
       <div className="w-full max-w-md">
         <Card className="w-full shadow-xl">
           <CardHeader className="text-center">
-            <div className="flex justify-center mb-4">
-              <img src="/logo.png" alt="OpenAlgo" className="h-16 w-16" />
-            </div>
             <CardTitle className="text-2xl">
-              <h1>OpenAlgo</h1>
+              <h1>
+                <Wordmark />
+              </h1>
             </CardTitle>
             <CardDescription>Sign in to your account</CardDescription>
+            <p className="text-xs text-muted-foreground">by Buckleson / HyperOx</p>
           </CardHeader>
           <CardContent>
             {step === 'keys' ? (
@@ -490,7 +491,7 @@ export default function Login() {
         </Card>
         {/* Desktop: the keys are locked until sign-in (KEY-01). */}
         <p className="mt-4 text-center text-xs text-muted-foreground">
-          OpenAlgo keeps your saved keys locked with your password. Until you sign in, the API,
+          HyperTrade keeps your saved keys locked with your password. Until you sign in, the API,
           market data, webhooks, AI clients and your broker connection stay off, and they go off
           again when you log out.
         </p>

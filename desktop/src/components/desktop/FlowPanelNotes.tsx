@@ -13,7 +13,7 @@
 export function FlowUnusedAlertFieldsNote() {
   return (
     <p className="text-[10px] text-muted-foreground">
-      Play Sound and Alert Message are saved with the workflow so it moves between OpenAlgo web and
+      Play Sound and Alert Message are saved with the workflow so it moves between HyperTrade web and
       the desktop unchanged, but neither is used when the alert fires: the alert runs the nodes
       wired after it. Add a Telegram or WhatsApp node to be told.
     </p>

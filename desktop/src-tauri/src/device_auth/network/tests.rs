@@ -148,7 +148,7 @@ fn the_refusals_name_desktop_and_the_way_out() {
     assert!(HTTPS_REQUIRED.contains("ngrok address"));
     assert!(UNPLACED.contains("local network"));
     for s in [HTTPS_REQUIRED, UNPLACED] {
-        assert!(!s.contains("OpenAlgo web"));
+        assert!(!s.contains("HyperTrade web"));
         assert!(!s.contains("HTTP "));
     }
 }

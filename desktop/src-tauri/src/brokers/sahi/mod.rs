@@ -230,7 +230,7 @@ impl SahiBroker {
                         delay
                     );
                     return Err(outcome::busy(
-                        "Sahi asked OpenAlgo to slow down for longer than a request can be held. This request was not retried. Try again in a minute.",
+                        "Sahi asked HyperTrade to slow down for longer than a request can be held. This request was not retried. Try again in a minute.",
                     ));
                 }
                 retries_left -= 1;
@@ -278,7 +278,7 @@ fn decode(status: StatusCode, bytes: &[u8]) -> Result<Value> {
             "Unexpected response from Sahi ({})",
             e
         );
-        let unreadable = "Sahi sent a response OpenAlgo could not read. Try again shortly.";
+        let unreadable = "Sahi sent a response HyperTrade could not read. Try again shortly.";
         if status == StatusCode::TOO_MANY_REQUESTS {
             outcome::refusal("Sahi is limiting requests right now. Wait a moment and try again.")
         } else if status.is_client_error() {
@@ -317,7 +317,7 @@ pub(crate) fn error_for(status: StatusCode, body: &Value, path: &str) -> AppErro
         return http::server_error("sahi", status);
     }
     AppError::Broker(match code {
-        "IP_NOT_ALLOWED" => "Sahi refused the order because it did not come from your registered static IP. Check the IP in Sahi web, Profile, API Dashboard, and that OpenAlgo runs on that computer.".into(),
+        "IP_NOT_ALLOWED" => "Sahi refused the order because it did not come from your registered static IP. Check the IP in Sahi web, Profile, API Dashboard, and that HyperTrade runs on that computer.".into(),
         "UNAUTHORIZED" => return session_expired(),
         _ if status == StatusCode::UNAUTHORIZED => return session_expired(),
         "FORBIDDEN" => "Your Sahi API key does not have permission for this. Create a key with Full access in the Sahi API Dashboard and save it on the Broker Configuration page.".into(),

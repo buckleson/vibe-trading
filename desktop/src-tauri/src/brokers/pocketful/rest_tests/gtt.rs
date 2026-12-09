@@ -843,7 +843,7 @@ async fn a_book_pocketful_refuses_is_an_error() {
         (
             401,
             "Pocketful did not accept your session for the GTT list. Log in to Pocketful again \
-from OpenAlgo, then try again.",
+from HyperTrade, then try again.",
         ),
         (
             400,
@@ -875,9 +875,9 @@ from OpenAlgo, then try again.",
 #[tokio::test]
 async fn a_refused_session_asks_for_a_new_login() {
     const WRITE: &str = "Pocketful did not accept your session for the GTT. Log in to Pocketful \
-again from OpenAlgo, then try again.";
+again from HyperTrade, then try again.";
     const LIST: &str = "Pocketful did not accept your session for the GTT list. Log in to \
-Pocketful again from OpenAlgo, then try again.";
+Pocketful again from HyperTrade, then try again.";
     for reply in [
         Reply::Json(401, doc("unauthorised")),
         Reply::Json(403, doc("unauthorised")),
@@ -970,7 +970,7 @@ fn the_rules_are_read_from_a_list_or_one_rule() {
 #[tokio::test]
 async fn a_gtt_list_that_was_not_read_is_never_empty() {
     const UNREAD: &str =
-        "Pocketful sent the GTT list in a form OpenAlgo could not read. Try again in a moment.";
+        "Pocketful sent the GTT list in a form HyperTrade could not read. Try again in a moment.";
     for body in [
         json!({"status": "success", "message": ""}),
         json!({"status": "success", "data": "x"}),

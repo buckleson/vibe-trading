@@ -502,7 +502,7 @@ export default function BrokerTOTP() {
         // mode now; without the key every order ticket stays disabled.
         if (!(await syncBrokerSession())) {
           setError(
-            'Signed in, but OpenAlgo could not load the session, so orders stay disabled. Reload the page to finish.'
+            'Signed in, but HyperTrade could not load the session, so orders stay disabled. Reload the page to finish.'
           )
           return
         }

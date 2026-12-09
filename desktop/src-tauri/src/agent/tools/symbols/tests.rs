@@ -19,7 +19,7 @@ fn exchange_spellings_and_refusals() {
     assert_eq!(
         exchange_argument(Some(&json!("NASDAQ")), false),
         Err(ToolOutcome::Retry(format!(
-            "The 'exchange' argument is invalid: 'NASDAQ' is not an OpenAlgo exchange code. Pass one of: {}.",
+            "The 'exchange' argument is invalid: 'NASDAQ' is not a HyperTrade exchange code. Pass one of: {}.",
             sorted
         )))
     );

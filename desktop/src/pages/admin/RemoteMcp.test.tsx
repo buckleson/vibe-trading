@@ -107,7 +107,7 @@ describe('Remote MCP page', () => {
   // desktop; the kill switch revokes access tokens and turns order tools off.
   it('describes the kill switch, the address and the audit as the desktop has them', async () => {
     renderPage()
-    expect(await screen.findByText(/MCP audit in OpenAlgo's logs database/)).toBeInTheDocument()
+    expect(await screen.findByText(/MCP audit in HyperTrade's logs database/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /kill switch/i }))
     const dialog = (await screen.findByText('Trigger the Remote MCP kill switch?')).closest(
       '[role="alertdialog"], [role="dialog"]'

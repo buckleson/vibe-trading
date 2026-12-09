@@ -6,7 +6,7 @@
 
 use super::*;
 
-const NOT_STARTED: &str = "This broker sign-in was not started from OpenAlgo or has expired. Start the broker login again from OpenAlgo.";
+const NOT_STARTED: &str = "This broker sign-in was not started from HyperTrade or has expired. Start the broker login again from HyperTrade.";
 
 /// A Zerodha callback with a state OpenAlgo never issued: it fails with
 /// `NOT_STARTED`. Returns where it sends the browser.

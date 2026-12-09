@@ -29,7 +29,7 @@ use tokio_util::sync::CancellationToken;
 pub const NOT_CONFIGURED: &str = "No model is configured for the agent. Add a model, test its credentials and set it as the default before chatting.";
 
 /// The answer when the trader has no OpenAlgo API key.
-pub const NO_API_KEY: &str = "This deployment has no OpenAlgo API key. Generate one at /apikey so the agent's tools can reach the platform.";
+pub const NO_API_KEY: &str = "This deployment has no HyperTrade API key. Generate one at /apikey so the agent's tools can reach the platform.";
 
 fn internal(context: &str, e: impl std::fmt::Display) -> Refusal {
     tracing::error!("{}: {}", context, e);
@@ -50,7 +50,7 @@ pub async fn preconditions(app: &Arc<AppState>) -> Result<Secret, Refusal> {
                 // could quote what it choked on.
                 let kind = e.to_string();
                 tracing::error!(
-                    "Could not read the OpenAlgo API key: {}",
+                    "Could not read the HyperTrade API key: {}",
                     kind.split(':').next().unwrap_or("error")
                 );
                 None

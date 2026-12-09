@@ -234,7 +234,7 @@ export default function ConnectedDevices() {
             Connected devices
           </h1>
           <p className="text-muted-foreground mt-1">
-            Phones and TVs signed in to this OpenAlgo with a code. Signing one out takes effect at
+            Phones and TVs signed in to this HyperTrade with a code. Signing one out takes effect at
             once.
           </p>
         </div>
@@ -296,7 +296,7 @@ export default function ConnectedDevices() {
               <h2>Signed in</h2>
             </CardTitle>
             <CardDescription>
-              To sign a device in, start the sign-in in the OpenAlgo app on it and approve the code
+              To sign a device in, start the sign-in in the HyperTrade app on it and approve the code
               here in the browser.
             </CardDescription>
             <ApproveWithCode />

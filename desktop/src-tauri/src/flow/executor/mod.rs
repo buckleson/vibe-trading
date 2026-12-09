@@ -47,7 +47,7 @@ pub struct RunRequest {
 
 /// What a run that the app stopped answers its caller.
 pub const STOPPED_BEFORE_ANSWER: &str =
-    "The workflow was stopped before it finished, because OpenAlgo was signed out or is closing. Check the order book for anything it placed.";
+    "The workflow was stopped before it finished, because HyperTrade was signed out or is closing. Check the order book for anything it placed.";
 
 /// The answer to a trigger while the workflow is running
 /// (`_already_running`).

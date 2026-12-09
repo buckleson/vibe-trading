@@ -113,7 +113,7 @@ async fn an_unexpected_failure_says_where_to_look() {
     assert_eq!(
         result,
         json!({"status": "error",
-            "error": "The Slack alert could not be sent. The OpenAlgo log has the details."})
+            "error": "The Slack alert could not be sent. The HyperTrade log has the details."})
     );
 }
 

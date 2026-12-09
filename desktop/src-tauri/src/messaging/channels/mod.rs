@@ -52,7 +52,7 @@ use std::sync::Arc;
 
 /// The text of every test message, whichever channel sends it.
 pub const TEST_MESSAGE: &str =
-    "OpenAlgo test alert. If you can read this, alerts from your OpenAlgo reach this channel.";
+    "HyperTrade test alert. If you can read this, alerts from your HyperTrade reach this channel.";
 
 /// Every alert channel, in the order the /alerts page shows them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

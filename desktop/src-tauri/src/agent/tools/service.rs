@@ -144,7 +144,7 @@ fn guidance(status: Option<u16>) -> &'static str {
     match status.unwrap_or(0) {
         400 | 422 => INVALID,
         401 | 403 => AUTH,
-        404 => "The target was not found. Check the spelling, and resolve the exact OpenAlgo symbol and exchange with the symbol search tool before calling again.",
+        404 => "The target was not found. Check the spelling, and resolve the exact HyperTrade symbol and exchange with the symbol search tool before calling again.",
         409 => "The request conflicts with the current state. Re-read the current state before retrying.",
         429 => "Rate limited. Wait before calling again, and prefer a multi-symbol variant of the tool over many single-symbol calls.",
         500 | 502 => UPSTREAM,

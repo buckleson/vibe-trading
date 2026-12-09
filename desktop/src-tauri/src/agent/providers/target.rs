@@ -97,7 +97,7 @@ fn hosted(prefix: &str) -> Option<(AdapterKind, &'static str)> {
 /// The sentence for a provider the desktop does not reach.
 pub fn unreachable_message(provider: &str) -> String {
     format!(
-        "OpenAlgo cannot reach the provider '{}' from this computer. Choose a provider from the catalog, or an OpenAI-compatible endpoint.",
+        "HyperTrade cannot reach the provider '{}' from this computer. Choose a provider from the catalog, or an OpenAI-compatible endpoint.",
         provider
     )
 }
@@ -259,7 +259,7 @@ fn gpt_series_version(name: &str) -> Option<(u32, u32)> {
 /// A `litellm` name that names no provider the catalogue knows.
 fn unknown_provider_message(id: &str) -> String {
     format!(
-        "OpenAlgo cannot tell which provider serves {}. Put the provider before the model name, for example groq/llama-3.3-70b-versatile.",
+        "HyperTrade cannot tell which provider serves {}. Put the provider before the model name, for example groq/llama-3.3-70b-versatile.",
         id
     )
 }

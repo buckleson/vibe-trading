@@ -149,7 +149,7 @@ async fn the_run_log_keeps_a_preview_not_the_whole_message() {
 #[tokio::test]
 async fn a_refused_post_fails_the_node() {
     let (client, c) = ctx();
-    let off = "Slack alerts are turned off. Turn them on from the Alerts page in OpenAlgo.";
+    let off = "Slack alerts are turned off. Turn them on from the Alerts page in HyperTrade.";
     client.alert_reply(json!({"status": "error", "error": off}));
     let out = run(&SlackAlert, &c, json!({"message": "x"})).await;
     assert!(out.is_error());

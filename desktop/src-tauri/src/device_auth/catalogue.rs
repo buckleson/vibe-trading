@@ -182,14 +182,14 @@ pub struct Client {
 /// OpenAlgo Mobile.
 pub const MOBILE: Client = Client {
     client_id: "openalgo-mobile",
-    display_name: "OpenAlgo Mobile",
+    display_name: "HyperTrade Mobile",
     default_scopes: &Scope::ALL,
 };
 
 /// OpenAlgo TV: it asks for no trading unless it names it.
 pub const TV: Client = Client {
     client_id: "openalgo-tv",
-    display_name: "OpenAlgo TV",
+    display_name: "HyperTrade TV",
     default_scopes: &[Scope::ReadMarket, Scope::ReadAccount, Scope::ReadCharts],
 };
 

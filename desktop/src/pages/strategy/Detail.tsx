@@ -1787,8 +1787,8 @@ function WebhookTab({
             The URL carries a per-strategy secret token. The token is shown once on create or
             rotate, and stored only as a hash. An IP allowlist matches devices on your network only:
             a call through a tunnel (the built-in ngrok tunnel, Cloudflare Tunnel) or from this
-            computer has no address OpenAlgo can match, so while the list has entries those calls
-            are refused. TradingView reaches OpenAlgo through a tunnel: leave the list empty for it
+            computer has no address HyperTrade can match, so while the list has entries those calls
+            are refused. TradingView reaches HyperTrade through a tunnel: leave the list empty for it
             and keep the URL secret, it is what protects the webhook.
           </CardDescription>
         </CardHeader>

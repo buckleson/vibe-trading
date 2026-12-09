@@ -49,13 +49,13 @@ impl TunnelStatus {
                 "Add your ngrok domain: the free domain listed under Domains in your ngrok \
                  dashboard."
             }
-            Off::SignedOut => "The tunnel starts when you sign in to OpenAlgo.",
+            Off::SignedOut => "The tunnel starts when you sign in to HyperTrade.",
             Off::Unreadable => {
                 "Your saved ngrok authtoken could not be read. Paste it again and save."
             }
             Off::SettingsUnreadable => {
-                "OpenAlgo could not read the tunnel settings. Save them again; if this keeps \
-                 happening, restart OpenAlgo."
+                "HyperTrade could not read the tunnel settings. Save them again; if this keeps \
+                 happening, restart HyperTrade."
             }
         };
         Self::new(TunnelState::Stopped, None, message)
@@ -100,13 +100,13 @@ impl TunnelStatus {
                 .to_string(),
             OpenError::InUse => format!(
                 "Your ngrok domain {} is in use by another ngrok agent, on this or another \
-                 computer. Stop the other one; OpenAlgo keeps trying.",
+                 computer. Stop the other one; HyperTrade keeps trying.",
                 domain
             ),
             OpenError::Unreachable => "Cannot reach ngrok. Check your internet connection \
-                and firewall; OpenAlgo keeps trying."
+                and firewall; HyperTrade keeps trying."
                 .to_string(),
-            OpenError::Other => "ngrok did not open the tunnel. OpenAlgo keeps trying; the \
+            OpenError::Other => "ngrok did not open the tunnel. HyperTrade keeps trying; the \
                 details are in the log."
                 .to_string(),
         };

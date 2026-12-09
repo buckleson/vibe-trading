@@ -30,7 +30,7 @@ fn waiting(ctx: &AppState) -> Vec<String> {
     let mut unread = false;
     match ctx.strategy.store.alert_strategy_names() {
         Ok(n) if !n.is_empty() => items.push(format!(
-            "Webhook alerts for {} (TradingView and other senders) are refused until you open OpenAlgo and sign in again.",
+            "Webhook alerts for {} (TradingView and other senders) are refused until you open HyperTrade and sign in again.",
             names(&n)
         )),
         Ok(_) => {}
@@ -48,7 +48,7 @@ fn waiting(ctx: &AppState) -> Vec<String> {
                 .collect();
             if !active.is_empty() {
                 items.push(format!(
-                    "Chartink alerts for {} are refused until you open OpenAlgo and sign in again.",
+                    "Chartink alerts for {} are refused until you open HyperTrade and sign in again.",
                     names(&active)
                 ));
             }
@@ -73,12 +73,12 @@ fn waiting(ctx: &AppState) -> Vec<String> {
     let starts = scheduled_starts(ctx, &mut unread);
     if !starts.is_empty() {
         items.push(format!(
-            "Scheduled starts for {} do not run while OpenAlgo is closed.",
+            "Scheduled starts for {} do not run while HyperTrade is closed.",
             names(&starts)
         ));
     }
     if unread {
-        items.push("OpenAlgo could not check which strategies wait for alerts or schedules. Check them before you quit.".into());
+        items.push("HyperTrade could not check which strategies wait for alerts or schedules. Check them before you quit.".into());
     }
     items
 }
@@ -92,7 +92,7 @@ fn flow_waiting(active: &[String]) -> String {
         ("are", "their")
     };
     format!(
-        "Flow {} {} {} active; {} schedules, price alerts, order watches and webhooks do not run while OpenAlgo is closed.",
+        "Flow {} {} {} active; {} schedules, price alerts, order watches and webhooks do not run while HyperTrade is closed.",
         if active.len() == 1 { "workflow" } else { "workflows" },
         names(active),
         one,
@@ -192,11 +192,11 @@ mod tests {
     fn active_flow_workflows_are_named() {
         assert_eq!(
             flow_waiting(&["Gap fade".into()]),
-            "Flow workflow Gap fade is active; its schedules, price alerts, order watches and webhooks do not run while OpenAlgo is closed."
+            "Flow workflow Gap fade is active; its schedules, price alerts, order watches and webhooks do not run while HyperTrade is closed."
         );
         assert_eq!(
             flow_waiting(&["A".into(), "B".into()]),
-            "Flow workflows A and B are active; their schedules, price alerts, order watches and webhooks do not run while OpenAlgo is closed."
+            "Flow workflows A and B are active; their schedules, price alerts, order watches and webhooks do not run while HyperTrade is closed."
         );
     }
 

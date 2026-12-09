@@ -922,7 +922,7 @@ fn the_skills_section_lists_flow_builder_on_chat_only() {
         .find(|s| s.name() == "flow-builder")
         .map(|s| s.description.clone())
         .unwrap();
-    assert!(flow.starts_with("Build, edit or debug an OpenAlgo Flow workflow"));
+    assert!(flow.starts_with("Build, edit or debug a HyperTrade Flow workflow"));
     assert!(chat.contains(&format!("- flow-builder: {}", flow)));
     assert!(chat.contains("Here: You cannot run validate.py, curl or SQL. Validate with validate_flow instead of validate.py, and save with save_flow instead of the import route;"));
     assert!(chat.find("- openscript:") < chat.find("- flow-builder:"));

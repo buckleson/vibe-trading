@@ -29,7 +29,7 @@ export function DeviceSignInDesktopNote() {
         <div className="space-y-2">
           {lanOff && (
             <p>
-              A phone or TV on your network cannot reach OpenAlgo Desktop yet. Turn on{' '}
+              A phone or TV on your network cannot reach HyperTrade yet. Turn on{' '}
               <strong>Allow access from other devices</strong> in{' '}
               <Link to="/settings/server" className="font-medium underline">
                 Server Settings
@@ -38,11 +38,11 @@ export function DeviceSignInDesktopNote() {
             </p>
           )}
           <p>
-            Through OpenAlgo Desktop's built-in ngrok address a device can sign in and use the API,
+            Through HyperTrade's built-in ngrok address a device can sign in and use the API,
             but not the live feed.
           </p>
           <p>
-            Devices work only while OpenAlgo Desktop is open and you are signed in to it. After it
+            Devices work only while HyperTrade is open and you are signed in to it. After it
             starts and after you log out, they wait until you sign in again; none is signed out.
           </p>
         </div>

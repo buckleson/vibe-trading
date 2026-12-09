@@ -57,7 +57,7 @@ const TUNNEL_PEER: SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST),
 
 /// The answer to anything else through the tunnel.
 pub(crate) const NOT_THROUGH_THE_TUNNEL: &str = "This address takes alerts and API calls for \
-OpenAlgo Desktop only. To use OpenAlgo, open it on the computer where it is installed.";
+HyperTrade only. To use HyperTrade, open it on the computer where it is installed.";
 
 /// What a caller through the tunnel may reach at a path.
 #[derive(Debug, PartialEq, Eq)]
@@ -152,7 +152,7 @@ fn back_to_this_computer(ctx: &Weak<AppState>, uri: &Uri) -> Response {
     if port == 0 {
         return envelope::error(
             StatusCode::SERVICE_UNAVAILABLE,
-            "OpenAlgo is not ready yet. Start the broker sign-in again in a moment.",
+            "HyperTrade is not ready yet. Start the broker sign-in again in a moment.",
         );
     }
     let path = uri.path_and_query().map(|p| p.as_str()).unwrap_or("/");

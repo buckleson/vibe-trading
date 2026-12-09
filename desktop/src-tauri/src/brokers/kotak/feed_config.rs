@@ -48,7 +48,7 @@ pub fn feed_url_from_config(
     };
     if source == "hs" {
         tracing::warn!(
-            "Kotak data centre {} selects the legacy HSM feed, which OpenAlgo cannot read. Streaming from SFeed instead; if quotes do not arrive, this is why.",
+            "Kotak data centre {} selects the legacy HSM feed, which HyperTrade cannot read. Streaming from SFeed instead; if quotes do not arrive, this is why.",
             data_center
         );
         // No source is recorded: the default SFeed host is what streams, as

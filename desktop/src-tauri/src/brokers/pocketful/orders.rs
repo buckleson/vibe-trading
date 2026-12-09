@@ -51,7 +51,7 @@ const CANCELLABLE: [&str; 2] = ["REGULAR", "AMO"];
 fn refusal_text(a: &Answer, subject: &str, after_write: bool) -> String {
     if a.session_refused() {
         return format!(
-            "Pocketful did not accept your session for the {}. Log in to Pocketful again from OpenAlgo, then try again.",
+            "Pocketful did not accept your session for the {}. Log in to Pocketful again from HyperTrade, then try again.",
             subject
         );
     }
@@ -64,12 +64,12 @@ fn refusal_text(a: &Answer, subject: &str, after_write: bool) -> String {
     if a.body.as_ref().is_none_or(|b| !b.is_object()) {
         return if after_write {
             format!(
-                "Pocketful sent an answer to the {} that OpenAlgo could not read, so it may have gone through. Check the order book before trying again.",
+                "Pocketful sent an answer to the {} that HyperTrade could not read, so it may have gone through. Check the order book before trying again.",
                 subject
             )
         } else {
             format!(
-                "Pocketful sent an answer to the {} that OpenAlgo could not read. Try again in a moment.",
+                "Pocketful sent an answer to the {} that HyperTrade could not read. Try again in a moment.",
                 subject
             )
         };
@@ -103,7 +103,7 @@ pub(super) fn refused(a: &Answer, subject: &str, after_write: bool) -> AppError 
 fn unrecognised(subject: &str) -> AppError {
     tracing::warn!("Pocketful sent the {} in an unknown shape", subject);
     AppError::Broker(format!(
-        "Pocketful sent the {} in a form OpenAlgo does not recognise. Try again in a moment.",
+        "Pocketful sent the {} in a form HyperTrade does not recognise. Try again in a moment.",
         subject
     ))
 }
@@ -158,7 +158,7 @@ async fn read_list(
             return Err(match e {
                 AppError::Busy(_) | AppError::Auth(_) => e,
                 _ => AppError::Broker(format!(
-                    "OpenAlgo could not reach Pocketful for the {}. Check your connection and try again.",
+                    "HyperTrade could not reach Pocketful for the {}. Check your connection and try again.",
                     subject
                 )),
             });
@@ -325,7 +325,7 @@ pub async fn modify_order(
         .map_err(|e| {
             lost(
                 e,
-                "OpenAlgo could not reach Pocketful, so the change was not sent. Check your connection and try again.",
+                "HyperTrade could not reach Pocketful, so the change was not sent. Check your connection and try again.",
                 "The connection to Pocketful dropped after the change was sent, so it may have gone through. Check the order book.",
             )
         })?;
@@ -370,7 +370,7 @@ async fn cancel_with(
     let a = b.send(Lane::Orders, auth, req).await.map_err(|e| {
         lost(
             e,
-            "OpenAlgo could not reach Pocketful, so the order was not cancelled. Check your connection and try again.",
+            "HyperTrade could not reach Pocketful, so the order was not cancelled. Check your connection and try again.",
             "The connection to Pocketful dropped after the cancel was sent, so it may have gone through. Check the order book.",
         )
     })?;
@@ -490,7 +490,7 @@ fn square_off_request(
     let raw = text(p, "product");
     let Some(product) = mapping::openalgo_product(&raw) else {
         return Err(format!(
-            "it is held under the Pocketful product {}, which OpenAlgo does not close. Close it at Pocketful.",
+            "it is held under the Pocketful product {}, which HyperTrade does not close. Close it at Pocketful.",
             raw
         ));
     };
@@ -535,7 +535,7 @@ pub async fn close_all_positions(b: &PocketfulBroker, auth: &AuthToken) -> Resul
         let label = format!("{} ({})", symbol, exchange);
         let Some(net) = net else {
             result.failed.push(format!(
-                "{}: OpenAlgo could not read its quantity from Pocketful. Close it at Pocketful.",
+                "{}: HyperTrade could not read its quantity from Pocketful. Close it at Pocketful.",
                 label
             ));
             continue;

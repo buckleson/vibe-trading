@@ -19,7 +19,7 @@ pub const RETENTION_DAYS: i64 = 30;
 pub const QUERY_MAX: i64 = 200;
 
 /// What a run that the app's end cut off reads in its history.
-pub const INTERRUPTED: &str = "OpenAlgo closed while this run was in progress; it did not finish.";
+pub const INTERRUPTED: &str = "HyperTrade closed while this run was in progress; it did not finish.";
 
 /// Record a run starting now (`create_execution(status="running")`), then
 /// trim the workflow's history. The id of the new row.

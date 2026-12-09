@@ -417,7 +417,7 @@ export function WebSearchPanel() {
           DuckDuckGo needs no key and answers link searches out of the box. Tavily, Firecrawl and
           TinyFish replace it for link searches once a key is stored. Firecrawl and TinyFish also
           open a whole page, so the agent can search, read the page it found and answer from it.{' '}
-          {PERPLEXITY_LEAVES_LINK_SEARCHES} Keys are stored encrypted in OpenAlgo's data on this
+          {PERPLEXITY_LEAVES_LINK_SEARCHES} Keys are stored encrypted in HyperTrade's data on this
           computer and never in a configuration file.
         </CardDescription>
       </CardHeader>

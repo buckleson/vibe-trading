@@ -13,11 +13,11 @@ pub(crate) fn page(port: u16) -> Response {
     let html = format!(
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\
          <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
-         <title>Approve on your computer - OpenAlgo Desktop</title>\
+         <title>Approve on your computer - HyperTrade</title>\
          <style>body{{font-family:system-ui,sans-serif;max-width:32rem;margin:3rem auto;\
          padding:0 1rem;line-height:1.5}}</style></head><body>\
          <h1>Approve on your computer</h1>\
-         <p>Approve this sign-in on the computer where OpenAlgo Desktop runs. There, open \
+         <p>Approve this sign-in on the computer where HyperTrade runs. There, open \
          http://127.0.0.1:{}/device, sign in if asked, and type the code your phone shows.</p>\
          </body></html>",
         port

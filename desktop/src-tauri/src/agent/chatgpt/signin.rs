@@ -29,7 +29,7 @@ const CANCEL_WAIT: Duration = Duration::from_secs(20);
 
 pub const AUTHORISED: &str = "ChatGPT subscription authorised.";
 pub const NOT_SAVED: &str =
-    "The sign-in was approved but could not be saved in OpenAlgo's data. Try again.";
+    "The sign-in was approved but could not be saved in HyperTrade's data. Try again.";
 pub const UNEXPECTED: &str = "The sign-in failed unexpectedly. Try again.";
 pub const CANCELLED: &str = "Sign-in cancelled.";
 

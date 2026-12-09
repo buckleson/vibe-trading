@@ -35,14 +35,14 @@ pub const MAX_BOOK_ROWS: usize = 500;
 
 /// The `strategy` an agent call carries into the API log (the web's
 /// `ASSISTANT_NAME`), so it is attributable there.
-pub const STRATEGY_LABEL: &str = "OpenAlgo Assistant";
+pub const STRATEGY_LABEL: &str = "HyperTrade Assistant";
 
 /// The product codes, in the web's order.
 pub const PRODUCTS: [&str; 3] = ["CNC", "NRML", "MIS"];
 
 const ANALYZE_NOTE: &str = "Analyzer mode is on, so these are sandbox figures and not the live broker account. Say so when you report them.";
 
-const UNEXPECTED_SHAPE_NOTE: &str = "The broker returned this book in a shape OpenAlgo does not recognise as a row list, so it is passed through unchanged. Read it as it is rather than assuming the book is empty.";
+const UNEXPECTED_SHAPE_NOTE: &str = "The broker returned this book in a shape HyperTrade does not recognise as a row list, so it is passed through unchanged. Read it as it is rather than assuming the book is empty.";
 
 /// Which account a figure just read came from: `analyze` when analyzer mode
 /// is on, else `live`, read now from the switch the services consult; the
@@ -390,14 +390,14 @@ async fn get_open_position(
     if !VALID_EXCHANGES.contains(&exchange.as_str()) {
         return Err(ToolOutcome::invalid_argument(
             "exchange",
-            &format!("{} is not an OpenAlgo exchange code.", quote(&exchange)),
+            &format!("{} is not a HyperTrade exchange code.", quote(&exchange)),
             Some(&format!("Use one of: {}.", VALID_EXCHANGES.join(", "))),
         ));
     }
     if !PRODUCTS.contains(&product.as_str()) {
         return Err(ToolOutcome::invalid_argument(
             "product",
-            &format!("{} is not an OpenAlgo product type.", quote(&product)),
+            &format!("{} is not a HyperTrade product type.", quote(&product)),
             Some(&format!(
                 "Use one of: {}. CNC is delivery equity, NRML is carry futures and options, MIS is intraday.",
                 PRODUCTS.join(", ")

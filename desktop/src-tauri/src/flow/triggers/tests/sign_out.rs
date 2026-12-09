@@ -70,7 +70,7 @@ async fn signing_out_keeps_every_trigger_registered_and_its_workflow_active() {
         crate::flow::store::executions::list(&t.ctx.sqlite.conn().unwrap(), schedule, 5).unwrap();
     assert_eq!(
         runs[0].error.as_deref(),
-        Some("Skipped: OpenAlgo was signed out when this schedule fired, so the workflow did not run. Its triggers run again after you sign in.")
+        Some("Skipped: HyperTrade was signed out when this schedule fired, so the workflow did not run. Its triggers run again after you sign in.")
     );
     assert!(active(&t.ctx, schedule) && s.scheduler.has(schedule));
 }

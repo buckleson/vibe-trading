@@ -80,7 +80,7 @@ impl AppFeed {
         let app = self
             .app
             .upgrade()
-            .ok_or_else(|| FeedError::Connect("OpenAlgo is closing".into()))?;
+            .ok_or_else(|| FeedError::Connect("HyperTrade is closing".into()))?;
         if !app.security.is_unlocked() || app.get_broker_session().is_none() {
             return Err(FeedError::Connect(NO_BROKER_SESSION.into()));
         }

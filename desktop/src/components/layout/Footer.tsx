@@ -36,16 +36,20 @@ export function Footer({ className }: FooterProps) {
           <div className="flex items-center gap-2">
             <span>Copyright 2026</span>
             <span className="hidden md:inline">|</span>
+            <span className="font-medium text-foreground">HyperTrade by Buckleson / HyperOx</span>
+          </div>
+          <span className="text-center">
+            Based on{' '}
             <a
               href="https://www.openalgo.in"
-              className="text-primary hover:underline font-medium"
+              className="text-primary hover:underline"
               target="_blank"
               rel="noopener noreferrer"
             >
-              www.openalgo.in
-            </a>
-          </div>
-          <span className="text-center">Open Source Algo Platform for Everyone</span>
+              OpenAlgo Desktop
+            </a>{' '}
+            (AGPL-3.0)
+          </span>
           {version && (
             <>
               <span className="hidden md:inline">|</span>

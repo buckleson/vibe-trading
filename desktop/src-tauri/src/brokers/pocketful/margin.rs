@@ -58,7 +58,7 @@ const NO_LEGS: &str = "There are no positions to calculate margin for.";
 const NO_ANSWER: &str =
     "Pocketful's margin calculator did not answer. Check your connection and try again.";
 const UNREADABLE: &str =
-    "Pocketful's margin calculator sent an answer OpenAlgo could not read. Try again in a moment.";
+    "Pocketful's margin calculator sent an answer HyperTrade could not read. Try again in a moment.";
 const REFUSED: &str = "Pocketful could not calculate the margin";
 
 /// Instrument types OpenAlgo itself writes into the master. Anything else

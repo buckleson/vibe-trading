@@ -63,7 +63,7 @@ async fn lookup_on_the_same_network() {
     let page = lookup_request(fx.ctx(), &s.user_code, USER, &lan(LAN_BROWSER))
         .unwrap()
         .unwrap();
-    assert_eq!(page.client_name, "OpenAlgo Mobile");
+    assert_eq!(page.client_name, "HyperTrade Mobile");
     assert_eq!(page.device_name, "Pixel 9");
     assert_eq!(page.request_ip.as_deref(), Some(LAN_DEVICE));
     assert_eq!(page.request_network.as_deref(), Some("local network"));
@@ -441,7 +441,7 @@ async fn deny() {
         (e.error, e.description),
         (
             "access_denied",
-            "The sign-in was denied on OpenAlgo Desktop."
+            "The sign-in was denied on HyperTrade."
         )
     );
 }

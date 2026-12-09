@@ -65,7 +65,7 @@ fn noun(trigger: RunTrigger) -> &'static str {
 pub fn paused(app: &AppState, trigger: RunTrigger) -> Option<String> {
     (!app.security.is_unlocked()).then(|| {
         format!(
-            "Skipped: OpenAlgo was signed out when this {} fired, so the workflow did not run. Its triggers run again after you sign in.",
+            "Skipped: HyperTrade was signed out when this {} fired, so the workflow did not run. Its triggers run again after you sign in.",
             noun(trigger)
         )
     })
@@ -111,7 +111,7 @@ impl TriggerSide {
                 &app,
                 workflow_id,
                 format!(
-                    "Skipped: there is no API key, so the workflow did not run when this {} fired. Generate an API key in OpenAlgo.",
+                    "Skipped: there is no API key, so the workflow did not run when this {} fired. Generate an API key in HyperTrade.",
                     noun(trigger)
                 ),
             )

@@ -344,7 +344,7 @@ export function AddModelDialog({
           <DialogDescription>
             {created
               ? 'Test it now so a mistyped key is found here rather than at the first message.'
-              : 'The key is encrypted in your own OpenAlgo database and is never written to a configuration file.'}
+              : 'The key is encrypted in your own HyperTrade database and is never written to a configuration file.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -487,7 +487,7 @@ export function AddModelDialog({
                   onChange={(event) => setBaseUrl(event.target.value)}
                 />
                 <p id={`${fieldId}-base-url-hint`} className="text-xs text-muted-foreground">
-                  OpenAlgo will connect to that address. A private or loopback address is fine,
+                  HyperTrade will connect to that address. A private or loopback address is fine,
                   which is what makes a local model possible.
                 </p>
               </div>

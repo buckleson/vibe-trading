@@ -374,7 +374,7 @@ export function ChatGptSubscriptionPanel() {
             <p className="text-sm text-muted-foreground">
               No plan is connected, so the <span className="font-mono">chatgpt/</span> models cannot
               run. Connecting opens OpenAI's own sign-in page and stores nothing but the credential
-              it hands back, encrypted in OpenAlgo's data on this computer.
+              it hands back, encrypted in HyperTrade's data on this computer.
             </p>
             <Button type="button" disabled={busy} onClick={() => connect.mutate(false)}>
               {connect.isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
@@ -486,7 +486,7 @@ export function ChatGptSubscriptionPanel() {
               <div className="min-w-0">
                 <dt className="text-xs text-muted-foreground">Stored</dt>
                 {/* Desktop: no token file, so no path; the vault is the only copy. */}
-                <dd className="text-xs">Encrypted in OpenAlgo's data on this computer.</dd>
+                <dd className="text-xs">Encrypted in HyperTrade's data on this computer.</dd>
               </div>
             </dl>
 

@@ -55,7 +55,7 @@ const catalogue = (over: Partial<Catalogue> = {}): Catalogue => ({
 
 const pending = (over: Partial<PendingRequest> = {}): PendingRequest => ({
   client_id: 'openalgo-mobile',
-  client_name: 'OpenAlgo Mobile',
+  client_name: 'HyperTrade Mobile',
   device_name: 'Pixel 8',
   scopes: [{ name: 'read:market', label: 'Market data', description: 'Quotes.', ticked: true }],
   request_ip: '192.168.1.23',

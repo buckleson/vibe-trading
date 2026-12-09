@@ -89,7 +89,7 @@ fn each_failure_reads_as_the_webs_sentence() {
     .starts_with("This conversation has grown too long for the model."));
     assert_eq!(
         said(vec!["APIConnectionError"], "Connection error.", "anthropic"),
-        "OpenAlgo could not reach Anthropic. Check that the server is online, then try again."
+        "HyperTrade could not reach Anthropic. Check that the server is online, then try again."
     );
     assert_eq!(
         said(

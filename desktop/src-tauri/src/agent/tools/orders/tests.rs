@@ -251,5 +251,5 @@ fn the_prepare_and_dispatch_bounds_are_the_webs() {
         super::pipeline::DISPATCH_TIMEOUT,
         std::time::Duration::from_secs(120)
     );
-    assert_eq!(AGENT_STRATEGY, "OpenAlgo Agent");
+    assert_eq!(AGENT_STRATEGY, "HyperTrade Agent");
 }

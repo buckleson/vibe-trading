@@ -169,7 +169,7 @@ async fn a_trigger_while_signed_out_is_skipped_and_recorded() {
     let reason = runs[0].error.clone().unwrap();
     assert_eq!(
         reason,
-        "Skipped: OpenAlgo was signed out when this schedule fired, so the workflow did not run. Its triggers run again after you sign in."
+        "Skipped: HyperTrade was signed out when this schedule fired, so the workflow did not run. Its triggers run again after you sign in."
     );
     assert_eq!(runs[0].logs[0]["message"], json!(reason));
     assert!(active(&t.ctx, id), "a skip never deactivates");

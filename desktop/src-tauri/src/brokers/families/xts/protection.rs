@@ -83,7 +83,7 @@ pub fn stop_limit(
             })
         }
         StopLimit::NoTick => Err(AppError::Validation(format!(
-            "OpenAlgo cannot price the SL-M order: the tick size of {} on {} is missing from the master contract. Download the master contract again, or place an SL order with your own limit price.",
+            "HyperTrade cannot price the SL-M order: the tick size of {} on {} is missing from the master contract. Download the master contract again, or place an SL order with your own limit price.",
             symbol, exchange
         ))),
         StopLimit::TooLow => Err(AppError::Validation(format!(

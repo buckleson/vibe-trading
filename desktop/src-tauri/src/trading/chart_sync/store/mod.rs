@@ -115,7 +115,7 @@ pub(crate) fn unavailable() -> ChartSyncError {
     static LOGGED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
     if !LOGGED.swap(true, std::sync::atomic::Ordering::Relaxed) {
         tracing::warn!(
-            "Chart setup cannot be saved or read: its tables are missing. Restart OpenAlgo to create them."
+            "Chart setup cannot be saved or read: its tables are missing. Restart HyperTrade to create them."
         );
     }
     ChartSyncError::Unavailable

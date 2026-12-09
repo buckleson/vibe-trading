@@ -31,7 +31,7 @@ pub enum KeyStoreError {
 }
 
 /// What `set` answers on a store that is never written: the OS keychain.
-pub const NEVER_WRITTEN: &str = "OpenAlgo never writes to the system keychain";
+pub const NEVER_WRITTEN: &str = "HyperTrade never writes to the system keychain";
 
 pub trait KeyStore: Send + Sync {
     /// The value stored under `name`: key material, so it comes back as a

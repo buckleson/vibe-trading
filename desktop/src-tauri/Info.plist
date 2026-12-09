@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>OpenAlgo uses the microphone only while you talk to the Agent by voice, after you press its microphone button.</string>
+	<string>HyperTrade uses the microphone only while you talk to the Agent by voice, after you press its microphone button.</string>
 </dict>
 </plist>

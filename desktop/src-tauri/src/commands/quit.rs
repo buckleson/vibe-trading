@@ -46,16 +46,16 @@ async fn ask_then_quit(app: AppHandle) {
                 title: &w.title,
                 message: &message,
                 yes: "Quit",
-                no: "Keep OpenAlgo Open",
+                no: "Keep HyperTrade Open",
             };
             confirmed(&app, &window, question).await
         }
     };
     shell.quit.answered(quit);
     if quit {
-        tracing::info!("Quitting OpenAlgo at the trader's request");
+        tracing::info!("Quitting HyperTrade at the trader's request");
         if let Err(e) = window.destroy() {
-            tracing::warn!("The OpenAlgo window could not be closed: {}", e);
+            tracing::warn!("The HyperTrade window could not be closed: {}", e);
         }
     }
 }
@@ -83,7 +83,7 @@ pub fn route_menu_quit(app: &tauri::App) -> tauri::Result<()> {
         let quit = MenuItem::with_id(
             app,
             QUIT_MENU_ID,
-            "Quit OpenAlgo Desktop",
+            "Quit HyperTrade",
             true,
             Some("CmdOrCtrl+Q"),
         )?;

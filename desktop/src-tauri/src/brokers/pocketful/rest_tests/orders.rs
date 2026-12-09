@@ -834,7 +834,7 @@ async fn a_book_that_cannot_be_read_is_an_error_not_an_empty_book() {
     let e = b.get_holdings(&session()).await.unwrap_err();
     assert_eq!(
         e.client_message(),
-        "OpenAlgo could not reach Pocketful for the holdings. Check your connection and try again."
+        "HyperTrade could not reach Pocketful for the holdings. Check your connection and try again."
     );
 }
 

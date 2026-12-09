@@ -210,22 +210,22 @@ impl Refusal {
     pub fn message(&self) -> String {
         match self {
             Refusal::Downgrade { recorded, current } => format!(
-                "Your OpenAlgo data was last opened by version {recorded}, which is newer than this copy ({current}). \
+                "Your HyperTrade data was last opened by version {recorded}, which is newer than this copy ({current}). \
 Opening it with an older version could damage it, so nothing was opened or changed. \
-Install OpenAlgo Desktop {recorded} or newer from the release page."
+Install HyperTrade {recorded} or newer from the release page."
             ),
-            Refusal::InUse => "OpenAlgo Desktop is already running and has your data open. Close the other OpenAlgo window, then start it again.".into(),
-            Refusal::BackupFailed { .. } => "OpenAlgo backs up your data before an update changes it, and this backup could not be made, so nothing was changed. \
-Check that there is free disk space (about as much as your data folder) and that the backups folder inside the data folder is an ordinary folder, then start OpenAlgo again.".into(),
+            Refusal::InUse => "HyperTrade is already running and has your data open. Close the other HyperTrade window, then start it again.".into(),
+            Refusal::BackupFailed { .. } => "HyperTrade backs up your data before an update changes it, and this backup could not be made, so nothing was changed. \
+Check that there is free disk space (about as much as your data folder) and that the backups folder inside the data folder is an ordinary folder, then start HyperTrade again.".into(),
             Refusal::Restored { from, current, cause } => format!(
-                "OpenAlgo Desktop {current} could not open your data ({cause}). So that nothing is lost, your data was put back exactly as it was before this version opened it. \
-Start OpenAlgo again to retry. If this happens again, install version {from} from the release page, which opens this data as before."
+                "HyperTrade {current} could not open your data ({cause}). So that nothing is lost, your data was put back exactly as it was before this version opened it. \
+Start HyperTrade again to retry. If this happens again, install version {from} from the release page, which opens this data as before."
             ),
-            Refusal::NotRecorded { .. } => "OpenAlgo writes a small file in your data folder (data-version.json) before it opens your data, so that an older version never opens data a newer one has changed. It could not write that file, so nothing was opened or changed. \
-Check that there is free disk space and that the data folder and that file are not read-only, then start OpenAlgo again.".into(),
+            Refusal::NotRecorded { .. } => "HyperTrade writes a small file in your data folder (data-version.json) before it opens your data, so that an older version never opens data a newer one has changed. It could not write that file, so nothing was opened or changed. \
+Check that there is free disk space and that the data folder and that file are not read-only, then start HyperTrade again.".into(),
             Refusal::RestoreFailed { backup, .. } => format!(
-                "OpenAlgo could not open your data after the update, and could not put back the copy it made just before. That copy, your data exactly as the previous version left it, is safe in {}. \
-Close OpenAlgo; in the data folder delete data-version.json and every file ending in -wal, -shm or .wal; copy the files from that folder into the data folder, replacing the ones there; then start OpenAlgo again.",
+                "HyperTrade could not open your data after the update, and could not put back the copy it made just before. That copy, your data exactly as the previous version left it, is safe in {}. \
+Close HyperTrade; in the data folder delete data-version.json and every file ending in -wal, -shm or .wal; copy the files from that folder into the data folder, replacing the ones there; then start HyperTrade again.",
                 backup.display()
             ),
         }
@@ -366,7 +366,7 @@ fn refuse_newer(
         return Ok(());
     }
     tracing::error!(
-        "Data folder was written by OpenAlgo {}; this is {}: not opened",
+        "Data folder was written by HyperTrade {}; this is {}: not opened",
         v,
         current
     );
@@ -401,7 +401,7 @@ fn back_up_before_upgrade(
         })
     })?;
     tracing::info!(
-        "Backed up the data of OpenAlgo {} to {} before opening it with {}",
+        "Backed up the data of HyperTrade {} to {} before opening it with {}",
         from,
         b.display(),
         current
@@ -423,7 +423,7 @@ fn put_back_after_failed_open(
     e: AppError,
 ) -> OpenError {
     tracing::error!(
-        "OpenAlgo {} could not open the data after backing it up: {}",
+        "HyperTrade {} could not open the data after backing it up: {}",
         current,
         e
     );

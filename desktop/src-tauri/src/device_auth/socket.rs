@@ -50,7 +50,7 @@ pub const CLOSE_FAILED: (u16, &str) = (4401, "sign-in failed");
 pub const CLOSE_SIGNED_OUT: (u16, &str) = (4403, "device signed out");
 pub const CLOSE_TURNED_OFF: (u16, &str) = (4403, "device sign-in turned off");
 /// Desktop: a logout locks OpenAlgo (KEY-01); nobody is signed out.
-pub const CLOSE_LOCKED: (u16, &str) = (4403, "OpenAlgo is locked");
+pub const CLOSE_LOCKED: (u16, &str) = (4403, "HyperTrade is locked");
 pub const CLOSE_BROKER_CHANGED: (u16, &str) = (1012, "Broker credentials changed");
 
 /// The web's sentences (the `/api/v1` guard's where both say the same).

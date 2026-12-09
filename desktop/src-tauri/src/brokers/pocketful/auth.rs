@@ -33,9 +33,9 @@ pub const DEFAULT_REDIRECT_URI: &str = "http://127.0.0.1:5000/pocketful/callback
 pub const SCOPE: &str = "orders holdings";
 const TRADING_INFO_PATH: &str = "/api/v1/user/trading_info";
 
-pub const MISSING_CODE: &str = "Pocketful did not send a login code back to OpenAlgo. Start the Pocketful login again from Select Broker.";
+pub const MISSING_CODE: &str = "Pocketful did not send a login code back to HyperTrade. Start the Pocketful login again from Select Broker.";
 pub const MISSING_KEYS: &str = "The App ID or App Secret for Pocketful is missing. Add both on Broker Configuration, then log in again.";
-pub const UNREACHABLE: &str = "OpenAlgo could not reach Pocketful to finish the login. Check your internet connection, then start the Pocketful login again.";
+pub const UNREACHABLE: &str = "HyperTrade could not reach Pocketful to finish the login. Check your internet connection, then start the Pocketful login again.";
 pub const KEYS_REFUSED: &str = "Pocketful did not accept the App ID or App Secret. Check both against your app on the Pocketful API portal, update them on Broker Configuration, then log in again.";
 pub const REDIRECT_MISMATCH: &str = "Pocketful refused the login because the redirect URL does not match your Pocketful app. Register the redirect URL shown on Broker Configuration as your app's custom redirect URL on the Pocketful API portal, then log in again.";
 pub const CODE_REFUSED: &str =
@@ -45,9 +45,9 @@ pub const BROKER_UNAVAILABLE: &str =
 pub const LOGIN_REFUSED: &str = "Pocketful did not complete the login. Start the Pocketful login again. If it fails again, check your app on the Pocketful API portal.";
 pub const NO_SESSION: &str =
     "Pocketful accepted the login but sent no session back. Start the Pocketful login again.";
-pub const NO_ACCOUNT: &str = "Pocketful signed you in but did not say which trading account the login is for, so OpenAlgo cannot use it. Start the Pocketful login again.";
+pub const NO_ACCOUNT: &str = "Pocketful signed you in but did not say which trading account the login is for, so HyperTrade cannot use it. Start the Pocketful login again.";
 pub const LOGIN_CANCELLED: &str = "The Pocketful login was cancelled or not approved. Start the Pocketful login again and approve access.";
-pub const SCOPE_REFUSED: &str = "Pocketful did not allow the access OpenAlgo asks for at login, so the login stopped. Your keys are not the cause; report this to the OpenAlgo team.";
+pub const SCOPE_REFUSED: &str = "Pocketful did not allow the access HyperTrade asks for at login, so the login stopped. Your keys are not the cause; report this to the HyperTrade team.";
 
 /// The redirect URI for the code exchange: the one the authorize URL was
 /// built with, else the web default.

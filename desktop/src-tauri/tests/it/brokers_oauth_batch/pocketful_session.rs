@@ -181,7 +181,7 @@ async fn a_callback_without_a_code_says_why_after_its_state_matched() {
 
     let forged = params(&[("code", "c9"), ("state", "forged")]);
     let e = callback(&ctx, forged).await.unwrap_err();
-    assert!(e.contains("was not started from OpenAlgo"), "{}", e);
+    assert!(e.contains("was not started from HyperTrade"), "{}", e);
     assert!(
         pocketful.seen.lock().is_empty(),
         "nothing reached Pocketful"

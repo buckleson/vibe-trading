@@ -132,7 +132,7 @@ export class DevicesApiError extends Error {
   }
 }
 
-const UNREACHABLE = 'Could not reach OpenAlgo. Check the connection and try again.'
+const UNREACHABLE = 'Could not reach HyperTrade. Check the connection and try again.'
 const FAILED = 'That did not work. Try again in a moment.'
 const BASE = '/devices/api'
 
