@@ -1,0 +1,107 @@
+{
+  "broker": "pocketful",
+  "summary": "A Quote subscription on NIFTY (NSE_INDEX): the detailed packet of an index becomes an index Quote frame with the change worked out from the previous close.",
+  "scenarios": [
+    "first-full-packet",
+    "index"
+  ],
+  "instruments": [
+    {
+      "symbol": "NIFTY",
+      "exchange": "NSE_INDEX",
+      "token": "26000",
+      "brsymbol": "Nifty 50",
+      "brexchange": "NSE",
+      "instrumenttype": "INDEX"
+    }
+  ],
+  "upstream_ignore": [
+    "{\"a\":\"h\",\"v\":[],\"m\":\"\"}"
+  ],
+  "provenance": {
+    "web_sha": "1c88438ec6f9d699cf3c4bb8de5c8b5b72e9f3e4",
+    "method": "web-script",
+    "sources": [
+      "broker/pocketful/streaming/pocketful_adapter.py::PocketfulWebSocketAdapter._handle_detailed_data",
+      "broker/pocketful/api/packet_decoder.py::decodeDetailedMarketData"
+    ],
+    "notes": [
+      "An index's detailed packet carries no trade quantity, book or OI; the web sends those zeros, the desktop leaves them out. Whether Pocketful streams indices with the detailed layout needs a live check."
+    ]
+  },
+  "deviations": [
+    {
+      "key": "ltt",
+      "kind": "web-defect",
+      "approval": "lost-data-kept",
+      "reason": "Pocketful's compact and detailed packets carry the last trade time (last_traded_time, epoch seconds, packet_decoder.py); the web's frames leave it out since a1d539764 (pocketful_adapter.py _handle_compact_data, _handle_detailed_data): market data the broker sent, lost. The desktop sends it as ltt in epoch milliseconds, the unit the docs give every WebSocket time.",
+      "ref": "pocketful_adapter.py _handle_compact_data, _handle_detailed_data",
+      "allows": [
+        [
+          "<absent>",
+          1762656900000
+        ]
+      ]
+    },
+    {
+      "key": "last_trade_quantity",
+      "kind": "web-defect",
+      "approval": "index-quote-zero-left-out",
+      "reason": "An index's detailed packet fills the last trade quantity, the best bid and ask with their sizes and the OI with 0, values an index does not have; the web sends those zeros (pocketful_adapter.py _handle_detailed_data), the desktop leaves them out.",
+      "ref": "pocketful_adapter.py _handle_detailed_data",
+      "allows": [
+        "zero-left-out"
+      ]
+    },
+    {
+      "key": "bid_price",
+      "kind": "web-defect",
+      "approval": "index-quote-zero-left-out",
+      "reason": "An index's detailed packet fills the last trade quantity, the best bid and ask with their sizes and the OI with 0, values an index does not have; the web sends those zeros (pocketful_adapter.py _handle_detailed_data), the desktop leaves them out.",
+      "ref": "pocketful_adapter.py _handle_detailed_data",
+      "allows": [
+        "zero-left-out"
+      ]
+    },
+    {
+      "key": "bid_size",
+      "kind": "web-defect",
+      "approval": "index-quote-zero-left-out",
+      "reason": "An index's detailed packet fills the last trade quantity, the best bid and ask with their sizes and the OI with 0, values an index does not have; the web sends those zeros (pocketful_adapter.py _handle_detailed_data), the desktop leaves them out.",
+      "ref": "pocketful_adapter.py _handle_detailed_data",
+      "allows": [
+        "zero-left-out"
+      ]
+    },
+    {
+      "key": "ask_price",
+      "kind": "web-defect",
+      "approval": "index-quote-zero-left-out",
+      "reason": "An index's detailed packet fills the last trade quantity, the best bid and ask with their sizes and the OI with 0, values an index does not have; the web sends those zeros (pocketful_adapter.py _handle_detailed_data), the desktop leaves them out.",
+      "ref": "pocketful_adapter.py _handle_detailed_data",
+      "allows": [
+        "zero-left-out"
+      ]
+    },
+    {
+      "key": "ask_size",
+      "kind": "web-defect",
+      "approval": "index-quote-zero-left-out",
+      "reason": "An index's detailed packet fills the last trade quantity, the best bid and ask with their sizes and the OI with 0, values an index does not have; the web sends those zeros (pocketful_adapter.py _handle_detailed_data), the desktop leaves them out.",
+      "ref": "pocketful_adapter.py _handle_detailed_data",
+      "allows": [
+        "zero-left-out"
+      ]
+    },
+    {
+      "key": "oi",
+      "kind": "web-defect",
+      "approval": "index-quote-zero-left-out",
+      "reason": "An index's detailed packet fills the last trade quantity, the best bid and ask with their sizes and the OI with 0, values an index does not have; the web sends those zeros (pocketful_adapter.py _handle_detailed_data), the desktop leaves them out.",
+      "ref": "pocketful_adapter.py _handle_detailed_data",
+      "allows": [
+        "zero-left-out"
+      ]
+    }
+  ]
+}

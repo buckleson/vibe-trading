@@ -1,0 +1,246 @@
+{
+  "generated_by": "scripts/feed_corpus/web_expected.py",
+  "web_sha": "1c88438ec6f9d699cf3c4bb8de5c8b5b72e9f3e4",
+  "adapter": "aliceblue",
+  "inputs_sha256": "c2d31a5150cc496064cb1f301b6167363f6e2342f77d6679799b33968bb34be9",
+  "instruments": [
+    {
+      "symbol": "NIFTY24NOV26FUT",
+      "exchange": "NFO",
+      "token": "54957",
+      "brsymbol": "NIFTY24NOV26F",
+      "brexchange": "NFO",
+      "expiry": "24-NOV-26",
+      "lotsize": 75,
+      "instrumenttype": "FUT"
+    }
+  ],
+  "uncompared": [],
+  "replies": [
+    {
+      "line": 3,
+      "frames": [
+        {
+          "type": "subscribe",
+          "status": "success",
+          "subscriptions": [
+            {
+              "symbol": "NIFTY24NOV26FUT",
+              "exchange": "NFO",
+              "status": "success",
+              "mode": "Depth",
+              "depth": 5,
+              "broker": "aliceblue"
+            }
+          ],
+          "message": "Subscription processing complete",
+          "broker": "aliceblue"
+        }
+      ],
+      "from_adapter": true
+    }
+  ],
+  "pushes": [
+    {
+      "line": 2,
+      "published": [],
+      "deliveries": []
+    },
+    {
+      "line": 5,
+      "published": [
+        {
+          "kind": "market",
+          "topic": "NFO_NIFTY24NOV26FUT_DEPTH",
+          "exchange": "NFO",
+          "symbol": "NIFTY24NOV26FUT",
+          "mode": 3,
+          "data": {
+            "ltp": 24450.3,
+            "ltt": 1794302700,
+            "volume": 1234500,
+            "open": 24400.0,
+            "high": 24520.0,
+            "low": 24360.5,
+            "close": 24380.0,
+            "change_percent": 0.29,
+            "average_price": 24435.15,
+            "total_oi": 13456725,
+            "last_quantity": 75,
+            "total_buy_quantity": 456000,
+            "total_sell_quantity": 398250,
+            "percent_change": 0.29,
+            "oi": 13456725,
+            "timestamp": 1794302700,
+            "depth": {
+              "buy": [
+                {
+                  "price": 24450.0,
+                  "quantity": 150,
+                  "orders": 3
+                },
+                {
+                  "price": 24449.5,
+                  "quantity": 300,
+                  "orders": 5
+                },
+                {
+                  "price": 24449.0,
+                  "quantity": 450,
+                  "orders": 6
+                },
+                {
+                  "price": 24448.5,
+                  "quantity": 600,
+                  "orders": 8
+                },
+                {
+                  "price": 24448.0,
+                  "quantity": 750,
+                  "orders": 9
+                }
+              ],
+              "sell": [
+                {
+                  "price": 24450.5,
+                  "quantity": 75,
+                  "orders": 1
+                },
+                {
+                  "price": 24451.0,
+                  "quantity": 225,
+                  "orders": 2
+                },
+                {
+                  "price": 24451.5,
+                  "quantity": 375,
+                  "orders": 4
+                },
+                {
+                  "price": 24452.0,
+                  "quantity": 525,
+                  "orders": 5
+                },
+                {
+                  "price": 24452.5,
+                  "quantity": 675,
+                  "orders": 7
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "deliveries": [
+        {
+          "client": "a",
+          "publication": 0,
+          "mode": 3,
+          "topic_mode": 3,
+          "broker": "aliceblue",
+          "serves": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "line": 7,
+      "published": [
+        {
+          "kind": "market",
+          "topic": "NFO_NIFTY24NOV26FUT_DEPTH",
+          "exchange": "NFO",
+          "symbol": "NIFTY24NOV26FUT",
+          "mode": 3,
+          "data": {
+            "ltp": 24451.0,
+            "ltt": 1794302703,
+            "volume": 1234650,
+            "open": 24400.0,
+            "high": 24520.0,
+            "low": 24360.5,
+            "close": 24380.0,
+            "change_percent": 0.29,
+            "average_price": 24435.15,
+            "total_oi": 13456725,
+            "last_quantity": 150,
+            "total_buy_quantity": 456000,
+            "total_sell_quantity": 398250,
+            "percent_change": 0.29,
+            "oi": 13456725,
+            "timestamp": 1794302703,
+            "depth": {
+              "buy": [
+                {
+                  "price": 24450.2,
+                  "quantity": 75,
+                  "orders": 1
+                },
+                {
+                  "price": 24449.5,
+                  "quantity": 300,
+                  "orders": 5
+                },
+                {
+                  "price": 24449.0,
+                  "quantity": 450,
+                  "orders": 6
+                },
+                {
+                  "price": 24448.5,
+                  "quantity": 600,
+                  "orders": 8
+                },
+                {
+                  "price": 24448.0,
+                  "quantity": 750,
+                  "orders": 9
+                }
+              ],
+              "sell": [
+                {
+                  "price": 24450.5,
+                  "quantity": 150,
+                  "orders": 1
+                },
+                {
+                  "price": 24451.0,
+                  "quantity": 225,
+                  "orders": 2
+                },
+                {
+                  "price": 24451.5,
+                  "quantity": 375,
+                  "orders": 4
+                },
+                {
+                  "price": 24452.0,
+                  "quantity": 525,
+                  "orders": 5
+                },
+                {
+                  "price": 24452.5,
+                  "quantity": 675,
+                  "orders": 7
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "deliveries": [
+        {
+          "client": "a",
+          "publication": 0,
+          "mode": 3,
+          "topic_mode": 3,
+          "broker": "aliceblue",
+          "serves": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

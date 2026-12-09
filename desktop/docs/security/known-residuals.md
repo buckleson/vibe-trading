@@ -1,0 +1,322 @@
+# Known security residuals
+
+Risks that are reduced but not closed, with what bounds them. Each entry
+names the code that carries the defence.
+
+## Broker sign-in: forged callbacks (login CSRF)
+
+Every way a broker session is created or replaced, and what protects it
+(`services/broker_auth_service.rs`, `db/sqlite/oauth_state.rs`,
+`server/routes/broker.rs`, `server/middleware.rs`). The table-driven test
+`server::tests::every_way_to_create_a_broker_session_refuses_a_forged_attempt`
+tries each one the way a forger would.
+
+| Entry point | Protection |
+| --- | --- |
+| `GET /<broker>/callback` with `state` | Single-use `state` (only its hash stored), matched to the broker, 10-minute expiry |
+| `GET /<broker>/callback` without `state` (dhan, shoonya, zebu, tradesmart, flattrade, arrow, hdfcsky, hdfcsecurities, aliceblue, rupeezy, nuvama) | Only the newest pending sign-in of that broker started by the same browser session, within 3 minutes, once; all other pending rows of that broker and session dropped with it. Dhan: a repeated `consentAppId` must be the one this sign-in created |
+| `POST /<broker>/callback` (compositedge, rmoney `session=`) | Public and CSRF-exempt, so it needs the single-use `state` on its query; without a valid one it is refused |
+| `POST /auth/broker/oauth/manual` (pasted address, tradesmart pasted token) | Signed-in user, CSRF token and same-origin check, and a pending sign-in for that broker started by the same browser session (by its `state`, else the newest one) |
+| `POST /<broker>/callback` (in-app login form, TOTP brokers) | Signed-in user, CSRF token and same-origin check |
+| `POST /<broker>/callback` with no fields (saved-key brokers: fivepaisaxts, ibulls, iifl, jainamxts, wisdom, deltaexchange, sahi, dhan_sandbox) | As the login form: signed-in user, CSRF token and same-origin check. The web signs these in on a `GET` of the callback; here that `GET` returns to the broker page and signs in nothing |
+| `GET /<broker>/callback` without a query (definedge, nubra: the login OTP is texted as the page opens) | Signed-in user, a same-origin navigation only (`Sec-Fetch-Site` `same-origin` or `none`, else the app's own `Origin` or `Referer`), and the login limit. A cross-site open sends nothing, keeps a pending OTP and uses no login attempt; the page then offers Send OTP, the CSRF-checked `POST` above |
+| `GET /<broker>/initiate-oauth`, and `GET /<broker>/callback` without a query (redirect brokers; the web's first visit) | Creates no session; records a pending sign-in (what a state-less callback completes) only for the signed-in user on a same-origin navigation (`Sec-Fetch-Site` `same-origin` or `none`, else the app's own `Origin` or `Referer`; the app sends `Referrer-Policy: same-origin`). Any other open, another site's included, goes to the broker page and changes nothing: no pending row, none used up |
+| Session resume after restart | Only the encrypted stored session of this install, checked with the broker |
+
+On every path, before anything is stored, the account the broker returns
+must be the configured one (`catalog::configured_account`: the client id or
+the `client_id:::key` prefix, for Dhan and the Noren family; the client id
+entered on Broker Configuration for Arrow, HDFC Sky, HDFC Securities,
+AliceBlue, Rupeezy and Nuvama (its login answer's `eqAccID`, else `coAccID`)), else the account of the last session with that broker. A
+mismatch is refused and the live session and its stored row are left as they
+were. That account is the one the broker itself names for the session
+(marketcalls/openalgo#2337): Dhan's consent answer or its fund limits for a
+pasted token, never the client id saved here, and a token whose account Dhan
+does not name is refused; RMoney's profile of the posted session token, never
+the `userID` posted beside it, refused when RMoney does not confirm it. A
+CompositEdge or RMoney session whose account is not the market data keys'
+account is refused too. Saving a broker's settings again forgets an ended session's account,
+which is how a trader switches accounts. A state-less callback with no known
+account is refused.
+
+Residual: these brokers' redirects do not reliably echo `state`, and the
+session cookie is `SameSite=Lax`, so a cross-site top-level GET to the
+callback carries it. While the trader has a sign-in pending (3 minutes), a
+page could try to complete it with a code for another account; the account
+binding refuses that. What remains is a forged callback for the trader's
+own account, which gains the forger nothing. Dhan's redirect normally
+carries only `tokenId` and its consume call returns no consent id, so there
+the account binding (and the trader's own app secret, without which a
+`tokenId` cannot be consumed) does the verification. OpenAlgo web has the
+same exposure for these brokers: its callbacks do not check `state`.
+
+## The built-in ngrok tunnel: what is reachable
+
+The tunnel (`services::tunnel`, ngrok's SDK in process) runs only while the
+trader is signed in: it opens at the sign-in when **Enable Ngrok Tunnel** is
+on and closes at the sign-out, a fresh start, an account reset and quitting.
+Its connections are served by the app's own router with every layer
+(`server::tunnel`), and each request is marked as coming through it before
+any layer runs, so it is a tunnel caller (`Source::Tunnel`) whatever its
+headers say: one shared identity, never this computer, matching no IP
+allowlist, never banned, with the tunnel's own sign-in and failure budgets.
+Only these paths are served through it, by exact shape
+(`server::tunnel::reach`); everything else answers a 404 notice before the
+router runs:
+
+| Path | Credential | Notes |
+| --- | --- | --- |
+| `/api/v1/*` | API key in the body | The web's limits; behind the tunnel a valid key gets its own window |
+| `POST /strategy/webhook/{token}` | The secret address | An IP allowlist with entries refuses tunnel callers |
+| `POST /chartink/webhook/{webhook_id}` | The secret address | |
+| `POST /flow/webhook/{token}`, `POST /flow/webhook/{token}/{symbol}` | The token address plus the workflow's secret (in the body, or `?secret=` for URL auth) | 100 a minute per workflow; ten wrong secrets in 10 minutes lock that workflow's webhook for 15 minutes; `/flow/api/*` and the Flow pages are not reachable |
+| `/mcp`, `/mcp/healthz` | MCP bearer token | Not there at all unless Remote MCP is on |
+| `GET /chart-sync/api/state`, `GET /chart-sync/api/modules/{sha256}`, `GET /chart-sync/api/instrument`, `GET /watchlist/api/device/lists` | A device's access token with Charts (`read:charts`) | GET only: chart sync's save (a `PUT` on the same path) and its summary stay on this computer. A session cookie alone is refused through any tunnel (401 `invalid_request`), so only a device reads there; its window is its grant's. Residual: a stranger with the address can send invented tokens; each is refused without a database read and counted on the tunnel's failure budget, which a valid token never meets |
+| `/{broker}/callback` (catalogue brokers) | none here | Answered with a 307 to the same path and query on `http://127.0.0.1:<port>`, where the browser session that started the sign-in is; nothing is processed through the tunnel |
+
+Not reachable through it: the app's pages and static files, `/auth/*`
+(sign-in, sign-out, CSRF token), `/setup`, Socket.IO, every session route,
+the OpenScript runner host and anything with an empty, `.` or `..` path
+segment. So nobody can sign in through the built-in tunnel. A tunnel the
+trader runs (cloudflared, an ngrok agent) is unchanged: callers through it
+are tunnel callers by their headers and `Host`, and the sign-in page is
+reachable there as before.
+
+The authtoken is sealed with the data key in `settings.ngrok_authtoken`
+(bound to its row and column), opened only while signed in, never returned
+by `/api/tunnel`, and listed in `key_vault::drop_encrypted_values` and
+`key_vault::witness`. ngrok's answer to a malformed token repeats it; that
+answer is never logged (only its error code), and other answers are logged
+with the token removed (`ngrok_sdk::redacted`). The SDK verifies ngrok's own
+CA bundled in the crate, over rustls with ring.
+
+Every connection through it is bounded (`server::tunnel::Limits`, security
+review of the tunnel): 10 s to send the request's headers (an idle
+connection is closed then), 10 s for its body, one request per connection
+(no keep-alive), and 90 s for the connection's whole life. The app's answer
+is waited for 60 s, the slowest legitimate call (an order: up to 10 s for
+the broker pacer and the broker request's 30 s timeout); past it the caller
+is told the request is still being worked on, and the work runs on in a
+task the app owns, so an order is never cut off half-way. That detached
+work is bounded too: each request's work holds one of 128 permits
+(`services::tunnel::MAX_WORK`, for the app's whole life) until it has
+actually ended, and a request that finds none free is answered 503 at once,
+before anything of it runs. At most 128 connections are served at once;
+the next caller is turned away at once (its connection closed), never
+queued.
+
+Residual: a stranger who finds the tunnel address and keeps opening slow
+connections can fill those 128 places; each is held at most 90 s, alerts
+arriving meanwhile are turned away at once rather than left waiting, and
+nothing else in the app is affected. ngrok's own limits on the free plan
+apply in front of it.
+
+The tunnel opens only on the saved domain (the free one ngrok gives every
+account) and never on another address: an answer on any other address is
+closed at once. With the switch on, the stored Host Server URL is
+`https://<domain>` (`db::sqlite::tunnel::pin_host_server`), so the webhook
+addresses, the Host check, the trusted origins and the automatic broker
+redirect (`https://<domain>/<broker>/callback`, as a web user registers
+it) are that one address whether the tunnel is online or not; nothing
+follows the tunnel's live state. A sign-in that comes back through the
+tunnel is sent on to this computer, as above.
+
+## Credentials and limits behind a tunnel
+
+Behind a tunnel or proxy on this computer every caller arrives from
+loopback and cannot be told apart (`server::middleware::classify`), so they
+share one identity. A low limit on that identity would let any stranger
+who finds the tunnel address use it up and block the trader's own tunnel
+callers, TradingView alerts included. So every surface that takes a random
+credential (API keys, MCP tokens, feed keys, strategy webhook tokens,
+Chartink webhook ids, Flow webhook tokens, device sign-in's access and
+refresh tokens) works in this order:
+
+1. A resource guard on every request, this computer's included, 1000
+   a second per caller (`Bucket::Guard`), far above legitimate use. Over
+   it, a route that checks a credential still serves a valid one and
+   refuses an invalid one (429); any other page is served only to a
+   signed-in session.
+2. This computer and devices on the network: the web's per-address limits
+   (`/api/v1` 100 a second, 10 for orders; webhooks 100 a minute) before
+   anything else. Nobody elsewhere can use them up.
+3. The credential is checked first. It is cheap: an HMAC index lookup that
+   misses for an invented API key (Argon2 only on an index hit, then
+   cached), a digest lookup for MCP and strategy tokens, a locator lookup
+   and a constant-time match for Chartink ids.
+4. A valid credential is charged only to its own windows: behind a tunnel,
+   its own copy of the per-address limit (`middleware::limiter_key`), plus
+   the per-webhook windows. It is never refused because of other callers'
+   traffic or failures.
+5. An invalid one is charged to the caller's failure budget (ten a minute;
+   one for this computer, one shared by every tunnel caller, one per
+   network address; `middleware::failures_exhausted`). Once that is spent,
+   the caller's further invalid attempts are refused at once, with no
+   audit row, probe or log, while valid credentials still pass.
+
+| Concern | What bounds it |
+| --- | --- |
+| Guessing | The credentials are random: API keys, MCP tokens and strategy webhook tokens 256 bits, Chartink ids random UUIDs (122 bits). Guessing one is not feasible at any request rate; the failure budget bounds noise, not the odds |
+| Load from invented credentials | Each costs one cheap lookup, and every request first passes the resource guard |
+| Memory | The limiter table holds 8192 entries. Invented credentials get no entry (their failures count per caller); only valid credentials get a window of their own. A foreign IPv6 device is counted under its /64 (it can take any address in it), so rotating addresses takes one entry; devices in this machine's own prefix are counted one by one. When the table is full, request windows go first (oldest first; they hold no failures), and a failure count inside its window is never dropped. Only when every entry is live do new callers share one bounded overflow entry per kind of limit, which is never evicted: it refuses invalid attempts, while a caller with a valid credential (or a signed-in session, for pages) is still served. This computer and the tunnel identity never use it |
+| Passwords and authenticator codes | Guessable, so never handled this way: sign-in uses only per-source budgets (this computer, the tunnel, each network address with IPv6 grouped by /64; `ratelimit::LoginBackoff`) and the per-address request limit |
+
+Availability guarantees, held by one table-driven test across every
+surface (`server::tests::security::availability_guarantees_hold_on_every_surface`):
+this computer (a loopback peer; only loopback ever is) with a valid
+credential or session is never refused by a ban, budget, overflow or
+monitor rule; a valid credential from any source is never refused because
+of other callers; bans and automatic bans apply only to devices on the
+network, keyed as they are counted, never to this computer, the tunnel
+identity or exactly one of this machine's own addresses, are capped (10,000
+automatic bans) and expire; invalid
+traffic stays bounded; sign-in keeps its per-source budget. The web's
+per-address request limits on `/api/v1` (100 a second) still apply to
+this computer, as on the web. The market data feed keeps a pool of 64
+connections for this computer's programs, apart from `max_connections`
+for every other caller, so devices on the network and tunnel callers can
+never fill it. Before the handshake, loopback connections (this computer
+and the tunnel, not yet told apart) share a pending pool; a flood of slow
+handshakes through the public tunnel could fill it and delay a local
+client, but each holds its place for at most the 3-second loopback
+handshake deadline, and the local client succeeds on retry. After the
+handshake this computer has its reserved pool.
+
+Residual: a stranger who finds the tunnel address can use up the guard all
+tunnel callers share. Callers with a valid credential or a signed-in
+session are still served; only pages for callers who are not signed in
+(the sign-in page through the tunnel) are refused while it lasts. OpenAlgo
+web behind the same tunnel sees every caller as 127.0.0.1 and shares every
+limit among them.
+
+Keying: an IPv4 device by its address; an IPv6 device inside a prefix
+this machine's own interfaces hold, or a link-local one, by its own
+address (every device on the trader's network shares that prefix), plus
+an aggregate for that whole /64 (all of link-local, `fe80::/10`, as one)
+at five times one device's limit, in every limit the app keeps: the
+limiter charges both tiers itself (`ratelimit::RateLimiter::admit`), so
+no surface can charge one only, and the aggregate does not depend on the
+list of interfaces; any other IPv6 device by its /64, which one device can
+rotate through (an address whose prefix is not known as ours falls back to
+this, after the interfaces are read again). Bans inside
+our own prefix are per address; the prefix itself is never banned, and
+when ten or more of its devices are banned the trader gets a health
+alert instead. This machine's addresses are read again at most every 30
+seconds, so an address it gives up stops being treated as its own.
+
+Residual: a foreign IPv6 /64 is one identity, so devices behind another
+network's /64 share one budget, and an automatic ban of one covers the
+/64.
+
+Residual: inside this machine's own IPv6 /64 (and link-local), bans and
+limits are per address, so a device on the LAN rotating its address
+escapes a ban on its old one and gets fresh per-address windows. It stays
+bounded: every limit also charges the /64's aggregate (five times one
+device's limit: failure budgets, request windows, the resource guard,
+sign-in windows and feed connections), and it still cannot use an invalid
+credential; shared windows such as the aggregate refuse only invalid
+credentials, so it cannot get a valid neighbour refused. Ten or more
+banned addresses in one such /64 raise a health alert for the trader. It
+needs a device on the trader's network with LAN access turned on, which is
+off by default. The test
+`server::tests::security::s02_every_surface_charges_our_networks_aggregate`
+proves the aggregate on every surface, and
+`s02_rotating_through_our_own_ipv6_network_hits_the_aggregate_cap` that a
+neighbour with a valid key is still served once it is spent. When the
+automatic ban list is full (10,000 bans, each expiring), no ban in force
+is lifted to make room: new bans are refused and the trader gets a health
+alert, while the per-/64 aggregate still caps the traffic and valid
+credentials are never refused. All of this needs a device on the
+trader's network with LAN access turned on.
+
+Residual: an IPv4 device on the network is counted per address. Rotating
+IPv4 addresses on a LAN takes DHCP or ARP abuse, which the network itself
+would show; each address it takes still has its own budgets, and the
+limiter's table bound and overflow still cap the total.
+
+### Device sign-in's start caps behind the tunnel
+
+Device sign-in keeps the web's caps on starting a sign-in
+(`/oauth/device/code`): three requests waiting for approval per address
+and 20 on the install (`device_auth::service::start`), and 10 a minute and
+30 an hour per address (`DeviceLimit::CodeMinute`, `CodeHour`). Every
+caller through the built-in tunnel is one address (`unknown`, the tunnel
+identity), so tunnel phones share one address's caps.
+
+Residual: a stranger who finds the tunnel address can keep three requests
+waiting (one every few minutes; a code lasts ten), or spend the hour's 30,
+and no phone can start a sign-in through the tunnel while it lasts: it is
+told "Too many sign-in requests are waiting" (429). No credential is
+involved and nobody is signed out: a phone already signed in refreshes,
+calls `/api/v1` and signs itself out on its own credential's windows, and
+a phone on the trader's network still starts its sign-in there. The
+tunnel's share is kept small on purpose: lifting the per-address cap for
+tunnel callers would let the same stranger fill the install's 20 and keep
+every phone, on the network too, from starting. The web keys these caps by
+the real client address behind trusted proxies, which the built-in tunnel
+does not give Desktop. The test
+`server::tests::device_oauth::the_tunnel_shares_the_per_address_cap_on_waiting_requests`
+pins this.
+
+## The Agent's external data (MCP) arguments
+
+Every argument the Agent sends to an external MCP server is built only
+from the trader's own words in that turn's message (whole words, in the
+trader's own form, each used no more often than the trader wrote it), the
+literals the tool's schema lists for that argument, and exact numbers the
+trader wrote; keys are the schema's own, each value has the type the schema
+declares, empty text is refused, and at most three one- or two-character
+words, switches or nulls go out in one call (`agent/mcp/taint.rs`, tested in `agent::mcp::tests`).
+What remains is which of those words appear and in what order, which can
+still carry a few bits. The argument structure is bounded by a single
+per-call budget (every word, number, switch, null, literal, list and
+object is a piece; at most the trader's word count plus four, eight fixed
+values and three levels of nesting), so a call carries at most a small,
+fixed amount beyond the trader's own words. No external MCP server is registered in this
+version, so nothing is sent at all; adding one is a change to the app
+(`agent/mcp/registry.rs`), and the trader's External data switch on
+`/agent/config` withholds every server from the Agent.
+
+## The Agent's page reads (web_fetch)
+
+`web_fetch` sends a page address to Firecrawl or TinyFish, which read the
+page from their own network; the app connects only to the provider's
+fixed API address, on the Agent's client (no redirect followed, the
+link-local block refused, no cookie, the provider's own key alone, an
+answer read up to 5 MiB within 60 seconds). An address goes out only when
+no character of it is the model's (`agent/websearch/fetch_url.rs`, tested
+in `agent::websearch::tests::fetch_url`): the trader typed it (in this
+turn's message, or in one of their earlier messages in the conversation,
+never a reply or a file: `agent/chat/operator_history.rs`), a search of
+the same run returned it, or it is a screener.in company page built from a
+symbol that is one of the trader's words. A typed address counts only
+where one of the trader's links starts (the start of a word, after an
+opening bracket or quote, or right after `scheme://`) and ends there or
+at a path, query or fragment boundary, so `evil.com/x` is not found in
+`notevil.com/x` (the web finds the text anywhere in the message:
+`docs/web-sync/agent-fetch-boundary-2026-11-26.md`). A run with no
+message of its own fetches nothing an earlier message named. What is sent
+is that text, never the model's spelling of it. Refused whatever its
+source, the address asked for and the one sent (a search's URL included)
+alike: white space, a control character or an invisible character in the
+address, another scheme, a login part, a port other than 80
+and 443 (so never the app's own ports), a name with no dot, `localhost`,
+`.local`, `.internal`, `.lan`, and a private, loopback, link-local or
+reserved address as either Python's or a WHATWG reader sees the host. A
+page that ended up on such an address after a redirect is not returned
+(`agent::websearch::tests::fetch`). Fetched pages return no links, and
+their text comes back wrapped as third-party content.
+
+Residual: which of the accepted addresses the model fetches, and in what
+order, can still carry a few bits a call; the per-turn budget (10 calls by
+default, at most 50) and the daily cap bound the number of calls. A host
+name is not resolved here, since the app never connects to it: a public
+name that resolves to a private address reaches the provider's own
+network, not the trader's.
+
+The search query (`agent/websearch/taint.rs`) is built the same way from
+the trader's words. A word only their earlier messages hold goes out at
+most once, and at most four such words in one query, so a long
+conversation does not widen what one query can carry
+(`agent::websearch::tests::taint`); the web counts every earlier word as
+the turn's.

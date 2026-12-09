@@ -1,0 +1,39 @@
+{
+  "broker": "indmoney",
+  "summary": "A subscribe on an exchange the price socket has no segment for is refused with the web adapter's words, beside an instrument it streams; nothing reaches the broker for the refused one.",
+  "scenarios": [
+    "subscription-lifecycle"
+  ],
+  "instruments": [
+    {
+      "symbol": "RELIANCE",
+      "exchange": "NSE",
+      "token": "2885",
+      "brsymbol": "RELIANCE",
+      "brexchange": "NSE"
+    },
+    {
+      "symbol": "USDINR26NOV26FUT",
+      "exchange": "CDS",
+      "token": "8869",
+      "brsymbol": "USDINR26NOV26FUT",
+      "brexchange": "CDS",
+      "instrumenttype": "FUT",
+      "expiry": "26-NOV-26",
+      "name": "USDINR"
+    }
+  ],
+  "provenance": {
+    "web_sha": "1c88438ec6f9d699cf3c4bb8de5c8b5b72e9f3e4",
+    "method": "web-script",
+    "sources": [
+      "broker/indmoney/streaming/indmoney_adapter.py::IndmoneyWebSocketAdapter.subscribe",
+      "websocket_proxy/server.py::WebSocketProxy.subscribe_client"
+    ],
+    "notes": [
+      "The web's answer (indmoney_adapter.py:337-344 through server.py's subscribe_client): its UNSUPPORTED_EXCHANGE error, whose message alone reaches the client, after the symbol lookup; the row is in the case's master, as the web reaches this answer only for a symbol its master holds (IndMoney's own master has no currency rows, so there the web answers that the symbol is not found). MCX streams since openalgo#2529, so currency stands for an exchange without a price feed.",
+      "No push: web.json records no publish."
+    ]
+  },
+  "deviations": []
+}

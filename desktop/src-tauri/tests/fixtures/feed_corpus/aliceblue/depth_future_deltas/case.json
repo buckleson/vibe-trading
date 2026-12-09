@@ -1,0 +1,75 @@
+{
+  "broker": "aliceblue",
+  "summary": "A Depth subscription on an NFO future with OI: the dk snapshot with five levels a side, then a df delta that changes the best bid and the best ask's quantity only.",
+  "scenarios": [
+    "first-full-packet",
+    "depth-update",
+    "derivative-oi"
+  ],
+  "instruments": [
+    {
+      "symbol": "NIFTY24NOV26FUT",
+      "exchange": "NFO",
+      "token": "54957",
+      "brsymbol": "NIFTY24NOV26F",
+      "brexchange": "NFO",
+      "expiry": "24-NOV-26",
+      "lotsize": 75,
+      "instrumenttype": "FUT"
+    }
+  ],
+  "upstream_ignore": [
+    "{\"k\":\"\",\"t\":\"h\"}"
+  ],
+  "provenance": {
+    "web_sha": "1c88438ec6f9d699cf3c4bb8de5c8b5b72e9f3e4",
+    "method": "web-script",
+    "sources": [
+      "broker/aliceblue/streaming/aliceblue_adapter.py::AliceblueWebSocketAdapter._handle_message",
+      "broker/aliceblue/streaming/aliceblue_mapping.py::AliceBlueMessageMapper.parse_depth_data",
+      "broker/aliceblue/streaming/aliceblue_adapter.py::AliceblueWebSocketAdapter._update_market_snapshot",
+      "broker/aliceblue/streaming/aliceblue_adapter.py::AliceblueWebSocketAdapter._on_data_received"
+    ],
+    "notes": [
+      "AliceBlue's own order counts (bo, so), which the web publishes too since web #2473.",
+      "Depth OI from the documented oi, toi kept as a fallback, on both sides (FeedSnap::apply; aliceblue_mapping.py `QUOTE_FIELD_MAP`).",
+      "The delta carries only the changed keys, as Noren's df does; both merge it per level and field (aliceblue_adapter.py `_update_market_snapshot` since web #2473)."
+    ]
+  },
+  "deviations": [
+    {
+      "key": "ltt",
+      "kind": "web-defect",
+      "reason": "The web sends AliceBlue's feed time ft as ltt in epoch seconds, an integer since web #2473 (aliceblue_adapter.py `_feed_time`, `_quote_fields`); the docs key ltt is epoch milliseconds (docs/prompt/websockets-format.md).",
+      "ref": "aliceblue_adapter.py `_feed_time`",
+      "approval": "alias-unit",
+      "allows": [
+        [
+          1794302700,
+          1794302700000
+        ],
+        [
+          1794302703,
+          1794302703000
+        ]
+      ]
+    },
+    {
+      "key": "timestamp",
+      "kind": "web-defect",
+      "reason": "The web's Depth timestamp is AliceBlue's feed time ft in epoch seconds (aliceblue_adapter.py `_on_data_received`, web #2473); the frame timestamp is epoch milliseconds (docs/prompt/websockets-format.md), and the desktop sends its receipt time.",
+      "ref": "aliceblue_adapter.py `_on_data_received`",
+      "approval": "alias-unit",
+      "allows": [
+        [
+          1794302700,
+          "<receipt_ms>"
+        ],
+        [
+          1794302703,
+          "<receipt_ms>"
+        ]
+      ]
+    }
+  ]
+}

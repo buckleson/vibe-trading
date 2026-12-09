@@ -1,0 +1,59 @@
+{
+  "broker": "aliceblue",
+  "summary": "One client asks for LTP, then Quote too, on the same equity: the LTP frame from the tk snapshot, the touchline subscribed again for Quote and its new tk serving a Quote and an LTP frame, then Quote alone from a delta once LTP is let go.",
+  "scenarios": [
+    "first-full-packet",
+    "partial-packet",
+    "mode-change",
+    "subscription-lifecycle"
+  ],
+  "instruments": [
+    {
+      "symbol": "RELIANCE",
+      "exchange": "NSE",
+      "token": "2885",
+      "brsymbol": "RELIANCE-EQ",
+      "brexchange": "NSE"
+    }
+  ],
+  "upstream_ignore": [
+    "{\"k\":\"\",\"t\":\"h\"}"
+  ],
+  "provenance": {
+    "web_sha": "1c88438ec6f9d699cf3c4bb8de5c8b5b72e9f3e4",
+    "method": "web-script",
+    "sources": [
+      "broker/aliceblue/streaming/aliceblue_adapter.py::AliceblueWebSocketAdapter._handle_message",
+      "broker/aliceblue/streaming/aliceblue_mapping.py::AliceBlueMessageMapper.parse_tick_data",
+      "broker/aliceblue/streaming/aliceblue_adapter.py::AliceblueWebSocketAdapter._update_market_snapshot",
+      "broker/aliceblue/streaming/aliceblue_adapter.py::AliceblueWebSocketAdapter._on_data_received"
+    ],
+    "notes": [
+      "The desktop moves the instrument from LTP to Quote by unsubscribing and subscribing the touchline again (the default BrokerFeed::mode_change_frames); the web sends a second t subscribe and keeps both modes on one entry (all_modes). AliceBlue answers a t subscribe with a fresh tk snapshot, which this case pushes.",
+      "The desktop starts the instrument's snapshot afresh on that mode change (audit appendix item 13); a delta arriving before the new tk would carry zeros for the fields it lacks."
+    ]
+  },
+  "deviations": [
+    {
+      "key": "ltt",
+      "kind": "web-defect",
+      "reason": "The web sends AliceBlue's feed time ft as ltt in epoch seconds, an integer since web #2473 (aliceblue_adapter.py `_feed_time`, `_quote_fields`); the docs key ltt is epoch milliseconds (docs/prompt/websockets-format.md).",
+      "ref": "aliceblue_adapter.py `_feed_time`",
+      "approval": "alias-unit",
+      "allows": [
+        [
+          1794302700,
+          1794302700000
+        ],
+        [
+          1794302702,
+          1794302702000
+        ],
+        [
+          1794302705,
+          1794302705000
+        ]
+      ]
+    }
+  ]
+}

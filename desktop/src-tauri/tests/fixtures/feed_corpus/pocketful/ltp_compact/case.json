@@ -1,0 +1,54 @@
+{
+  "broker": "pocketful",
+  "summary": "An LTP subscription on an NSE equity: Pocketful's 42-byte compact packet becomes an LTP frame; a fall decodes as a signed change; a packet cut short reaches nobody, nor does one after the unsubscribe.",
+  "scenarios": [
+    "first-full-packet",
+    "partial-packet",
+    "subscription-lifecycle"
+  ],
+  "instruments": [
+    {
+      "symbol": "RELIANCE",
+      "exchange": "NSE",
+      "token": "2885",
+      "brsymbol": "RELIANCE-EQ",
+      "brexchange": "NSE"
+    }
+  ],
+  "upstream_ignore": [
+    "{\"a\":\"h\",\"v\":[],\"m\":\"\"}"
+  ],
+  "provenance": {
+    "web_sha": "1c88438ec6f9d699cf3c4bb8de5c8b5b72e9f3e4",
+    "method": "web-script",
+    "sources": [
+      "broker/pocketful/api/packet_decoder.py::decodeCompactMarketData",
+      "broker/pocketful/streaming/pocketful_adapter.py::PocketfulWebSocketAdapter.subscribe",
+      "broker/pocketful/streaming/pocketful_adapter.py::PocketfulWebSocketAdapter._on_message",
+      "broker/pocketful/streaming/pocketful_adapter.py::PocketfulWebSocketAdapter._handle_compact_data",
+      "broker/pocketful/streaming/pocketful_adapter.py::PocketfulWebSocketAdapter._publish_routes_locked"
+    ],
+    "notes": [
+      "Frames hand-built at the decoder's offsets (packet_decoder.py _COMPACT); the web publishes the compact packet on the LTP topic as {ltp, timestamp} (pocketful_adapter.py _handle_compact_data)."
+    ]
+  },
+  "deviations": [
+    {
+      "key": "ltt",
+      "kind": "web-defect",
+      "approval": "lost-data-kept",
+      "reason": "Pocketful's compact and detailed packets carry the last trade time (last_traded_time, epoch seconds, packet_decoder.py); the web's frames leave it out since a1d539764 (pocketful_adapter.py _handle_compact_data, _handle_detailed_data): market data the broker sent, lost. The desktop sends it as ltt in epoch milliseconds, the unit the docs give every WebSocket time.",
+      "ref": "pocketful_adapter.py _handle_compact_data, _handle_detailed_data",
+      "allows": [
+        [
+          "<absent>",
+          1762656900000
+        ],
+        [
+          "<absent>",
+          1762656960000
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "broker": "aliceblue",
+  "summary": "After the broker drops the socket, nothing of the last connection carries over: the first tk after the reconnect has no feed time, and the frame leaves ltt out rather than pass a receipt time off as one. The next tf with a time brings ltt back, and a partial tf after it keeps that time.",
+  "scenarios": [
+    "reconnect",
+    "first-full-packet",
+    "absent-field"
+  ],
+  "instruments": [
+    {
+      "symbol": "RELIANCE",
+      "exchange": "NSE",
+      "token": "2885",
+      "brsymbol": "RELIANCE-EQ",
+      "brexchange": "NSE"
+    }
+  ],
+  "upstream_ignore": [
+    "{\"k\":\"\",\"t\":\"h\"}"
+  ],
+  "provenance": {
+    "web_sha": "1c88438ec6f9d699cf3c4bb8de5c8b5b72e9f3e4",
+    "method": "web-script",
+    "sources": [
+      "broker/aliceblue/streaming/aliceblue_adapter.py::AliceblueWebSocketAdapter._handle_message",
+      "broker/aliceblue/streaming/aliceblue_mapping.py::AliceBlueMessageMapper.parse_tick_data",
+      "broker/aliceblue/streaming/aliceblue_adapter.py::AliceblueWebSocketAdapter._update_market_snapshot",
+      "broker/aliceblue/streaming/aliceblue_adapter.py::AliceblueWebSocketAdapter._on_data_received",
+      "broker/aliceblue/streaming/aliceblue_adapter.py::AliceblueWebSocketAdapter._resubscribe_after_auth"
+    ],
+    "notes": [
+      "Partial updates overlay within a connection only: docs/port/market-data-frames.md, Partial-update feeds; lead correction 2026-11-09, .lane/107/decisions.md: a field a partial packet omits is unchanged, not unknown. The desktop drops its snapshots on a new connection; the web keeps them (audit appendix item 11), so its first frame after the reconnect carries the feed time from before the outage.",
+      "Lead ruling (round 3 review): on a partial-update feed, no trade time yet in this connection means ltt is left out; a receipt time is never passed off as a trade time."
+    ]
+  },
+  "deviations": [
+    {
+      "key": "ltt",
+      "kind": "web-defect",
+      "reason": "The web sends AliceBlue's feed time ft as ltt in epoch seconds, an integer since web #2473 (aliceblue_adapter.py `_feed_time`, `_quote_fields`); the docs key ltt is epoch milliseconds (docs/prompt/websockets-format.md).",
+      "ref": "aliceblue_adapter.py `_feed_time`",
+      "approval": "alias-unit",
+      "cause": "unit",
+      "allows": [
+        [
+          1794302700,
+          1794302700000
+        ],
+        [
+          1794302765,
+          1794302765000
+        ]
+      ]
+    },
+    {
+      "key": "ltt",
+      "kind": "web-defect",
+      "reason": "After the reconnect the first tk carries no feed time: the web keeps its snapshot across the reconnect and sends the feed time from before the outage as ltt (aliceblue_adapter.py `_update_market_snapshot`); the desktop starts the connection afresh and leaves ltt out until AliceBlue sends one.",
+      "ref": "aliceblue_adapter.py `_update_market_snapshot`",
+      "approval": "merge-restart-on-reconnect",
+      "cause": "stale-after-reconnect",
+      "allows": [
+        [
+          1794302700,
+          "<absent>"
+        ]
+      ]
+    }
+  ]
+}

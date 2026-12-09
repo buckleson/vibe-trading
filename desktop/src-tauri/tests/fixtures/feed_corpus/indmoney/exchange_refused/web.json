@@ -1,0 +1,101 @@
+{
+  "generated_by": "scripts/feed_corpus/web_expected.py",
+  "web_sha": "1c88438ec6f9d699cf3c4bb8de5c8b5b72e9f3e4",
+  "adapter": "indmoney",
+  "inputs_sha256": "02a6c236f918dc1c044ebd3f85445f3d0bc859f8cc03360101b8fea913c98eba",
+  "instruments": [
+    {
+      "symbol": "RELIANCE",
+      "exchange": "NSE",
+      "token": "2885",
+      "brsymbol": "RELIANCE",
+      "brexchange": "NSE"
+    },
+    {
+      "symbol": "USDINR26NOV26FUT",
+      "exchange": "CDS",
+      "token": "8869",
+      "brsymbol": "USDINR26NOV26FUT",
+      "brexchange": "CDS",
+      "instrumenttype": "FUT",
+      "expiry": "26-NOV-26",
+      "name": "USDINR"
+    }
+  ],
+  "uncompared": [],
+  "replies": [
+    {
+      "line": 1,
+      "frames": [
+        {
+          "type": "subscribe",
+          "status": "partial",
+          "subscriptions": [
+            {
+              "symbol": "USDINR26NOV26FUT",
+              "exchange": "CDS",
+              "status": "error",
+              "message": "INDmoney does not provide a market data feed for CDS. Supported: NSE, NFO, BSE, BFO, MCX, NSE_INDEX, BSE_INDEX",
+              "broker": "indmoney"
+            }
+          ],
+          "message": "Subscription processing complete",
+          "broker": "indmoney"
+        }
+      ],
+      "from_adapter": true
+    },
+    {
+      "line": 2,
+      "frames": [
+        {
+          "type": "subscribe",
+          "status": "partial",
+          "subscriptions": [
+            {
+              "symbol": "RELIANCE",
+              "exchange": "NSE",
+              "status": "success",
+              "mode": "LTP",
+              "depth": 5,
+              "broker": "indmoney"
+            },
+            {
+              "symbol": "USDINR26NOV26FUT",
+              "exchange": "CDS",
+              "status": "error",
+              "message": "INDmoney does not provide a market data feed for CDS. Supported: NSE, NFO, BSE, BFO, MCX, NSE_INDEX, BSE_INDEX",
+              "broker": "indmoney"
+            }
+          ],
+          "message": "Subscription processing complete",
+          "broker": "indmoney"
+        }
+      ],
+      "from_adapter": true
+    },
+    {
+      "line": 4,
+      "frames": [
+        {
+          "type": "unsubscribe",
+          "status": "success",
+          "message": "Unsubscription processing complete",
+          "successful": [
+            {
+              "symbol": "RELIANCE",
+              "exchange": "NSE",
+              "mode": "LTP",
+              "status": "success",
+              "broker": "indmoney"
+            }
+          ],
+          "failed": [],
+          "broker": "indmoney"
+        }
+      ],
+      "from_adapter": true
+    }
+  ],
+  "pushes": []
+}

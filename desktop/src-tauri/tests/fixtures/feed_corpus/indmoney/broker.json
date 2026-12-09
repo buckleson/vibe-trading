@@ -1,0 +1,41 @@
+{
+  "broker": "indmoney",
+  "web": {
+    "ltp": true,
+    "quote": true,
+    "depth": {
+      "NSE": [
+        1
+      ],
+      "BSE": [
+        1
+      ],
+      "NFO": [
+        1
+      ],
+      "BFO": [
+        1
+      ],
+      "MCX": [
+        1
+      ],
+      "NSE_INDEX": [
+        1
+      ],
+      "BSE_INDEX": [
+        1
+      ]
+    },
+    "orders": "a dedicated order-update socket"
+  },
+  "sources": [
+    "broker/indmoney/streaming/indmoney_adapter.py::IndmoneyWebSocketAdapter.subscribe",
+    "broker/indmoney/streaming/indmoney_mapping.py::IndmoneyCapabilityRegistry",
+    "broker/indmoney/streaming/indmoney_order_adapter.py",
+    "services/order_update_service.py"
+  ],
+  "notes": [
+    "Depth (mode 3) is served from the quote stream since web c4d0642e3 (openalgo#2529, indmoney_mapping.py MODE_MAP 3 -> quote): a Depth frame carries the quote's prices and no book. The capability registry lists depth level 1 on every exchange it streams (indmoney_mapping.py IndmoneyCapabilityRegistry).",
+    "Exchanges: NSE, NFO, BSE, BFO, MCX (undocumented, verified live by the web), NSE_INDEX (NIDX), BSE_INDEX (BIDX)."
+  ]
+}

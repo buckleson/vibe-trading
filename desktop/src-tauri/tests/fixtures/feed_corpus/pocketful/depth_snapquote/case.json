@@ -1,0 +1,49 @@
+{
+  "broker": "pocketful",
+  "summary": "A Depth subscription: the 166-byte snapquote gives the best five each side and the day's figures; it has no LTP, so both sides publish its average trade price as ltp; an empty book is five zero levels each side on both.",
+  "scenarios": [
+    "first-full-packet",
+    "depth-update",
+    "book-clear",
+    "absent-field"
+  ],
+  "instruments": [
+    {
+      "symbol": "RELIANCE",
+      "exchange": "NSE",
+      "token": "2885",
+      "brsymbol": "RELIANCE-EQ",
+      "brexchange": "NSE"
+    }
+  ],
+  "upstream_ignore": [
+    "{\"a\":\"h\",\"v\":[],\"m\":\"\"}"
+  ],
+  "provenance": {
+    "web_sha": "1c88438ec6f9d699cf3c4bb8de5c8b5b72e9f3e4",
+    "method": "web-script",
+    "sources": [
+      "broker/pocketful/api/packet_decoder.py::decodeSnapquoteData",
+      "broker/pocketful/streaming/pocketful_adapter.py::PocketfulWebSocketAdapter._handle_snapquote_data",
+      "broker/pocketful/streaming/pocketful_adapter.py::PocketfulWebSocketAdapter._levels"
+    ],
+    "notes": [
+      "A snapquote carries no trade price: before one arrives on the price stream the web's Depth frame has no ltp and the desktop's has 0.0 (the 1.0.6 rule); the detailed packet's price then goes with the next book on both sides (web _note_ltp from a detailed packet, desktop the instrument's snapshot)."
+    ]
+  },
+  "deviations": [
+    {
+      "key": "ltp",
+      "kind": "desktop-decision",
+      "approval": "per-broker-wire-shape",
+      "reason": "A snapquote carries no trade price, and none has come on the price stream yet: the web's Depth frame then has no ltp (pocketful_adapter.py _handle_snapquote_data); the desktop's keeps ltp 0.0 beside the book, as every broker's Depth frame does before the first quote (the 1.0.6 rule: the SDK's Depth callback reads ltp and timestamp).",
+      "ref": "pocketful_adapter.py _handle_snapquote_data; feed::bridge",
+      "allows": [
+        [
+          "<absent>",
+          0.0
+        ]
+      ]
+    }
+  ]
+}

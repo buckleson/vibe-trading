@@ -1,0 +1,51 @@
+{
+  "broker": "aliceblue",
+  "summary": "A Quote subscription on NIFTY (NSE_INDEX): the master's 99926000 subscribes as NSE|26000, and the index tk snapshot with AliceBlue's change (cv) and percent (pc) becomes an index Quote frame.",
+  "scenarios": [
+    "first-full-packet",
+    "index"
+  ],
+  "instruments": [
+    {
+      "symbol": "NIFTY",
+      "exchange": "NSE_INDEX",
+      "token": "99926000",
+      "brsymbol": "NIFTY 50",
+      "brexchange": "NSE",
+      "instrumenttype": "INDEX"
+    }
+  ],
+  "upstream_ignore": [
+    "{\"k\":\"\",\"t\":\"h\"}"
+  ],
+  "provenance": {
+    "web_sha": "1c88438ec6f9d699cf3c4bb8de5c8b5b72e9f3e4",
+    "method": "web-script",
+    "sources": [
+      "broker/aliceblue/streaming/aliceblue_adapter.py::AliceblueWebSocketAdapter._handle_message",
+      "broker/aliceblue/streaming/aliceblue_mapping.py::AliceBlueMessageMapper.parse_tick_data",
+      "broker/aliceblue/streaming/aliceblue_adapter.py::AliceblueWebSocketAdapter._update_market_snapshot",
+      "broker/aliceblue/streaming/aliceblue_adapter.py::AliceblueWebSocketAdapter._on_data_received",
+      "broker/aliceblue/streaming/aliceblue_adapter.py::AliceblueWebSocketAdapter.subscribe"
+    ],
+    "notes": [
+      "An index token loses its 999 prefix on both (aliceblue_adapter.py:575-579; brokers/aliceblue/streaming.rs feed_token).",
+      "The desktop takes AliceBlue's own change and percent for the index (cv, pc) over its own derivation (brokers/aliceblue/streaming.rs on_data)."
+    ]
+  },
+  "deviations": [
+    {
+      "key": "ltt",
+      "kind": "web-defect",
+      "reason": "The web sends AliceBlue's feed time ft as ltt in epoch seconds, an integer since web #2473 (aliceblue_adapter.py `_feed_time`, `_quote_fields`); the docs key ltt is epoch milliseconds (docs/prompt/websockets-format.md).",
+      "ref": "aliceblue_adapter.py `_feed_time`",
+      "approval": "alias-unit",
+      "allows": [
+        [
+          1794302700,
+          1794302700000
+        ]
+      ]
+    }
+  ]
+}

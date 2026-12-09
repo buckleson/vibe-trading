@@ -1,0 +1,566 @@
+//! Pocketful mapping tests against payloads built from the web code
+//! (`src-tauri/tests/fixtures/brokers/pocketful/`, no account data).
+
+use super::mapping::*;
+use super::master_contract::parse_archive;
+use super::streaming::*;
+use super::*;
+use crate::brokers::common::streaming::{FeedEvent, FeedMode, FeedSubscription, Message};
+use serde_json::{json, Value};
+use std::time::Duration;
+
+macro_rules! fixture {
+    ($name:literal) => {
+        include_str!(concat!("../../../tests/fixtures/brokers/pocketful/", $name))
+    };
+}
+
+fn files() -> Vec<(String, Vec<u8>)> {
+    [
+        ("NSECompactScrip.csv", fixture!("NSECompactScrip.csv")),
+        ("BSECompactScrip.csv", fixture!("BSECompactScrip.csv")),
+        ("NFOCompactScrip.csv", fixture!("NFOCompactScrip.csv")),
+        ("BFOCompactScrip.csv", fixture!("BFOCompactScrip.csv")),
+        ("MCXCompactScrip.csv", fixture!("MCXCompactScrip.csv")),
+    ]
+    .iter()
+    .map(|(n, t)| (n.to_string(), t.as_bytes().to_vec()))
+    .collect()
+}
+
+fn master() -> SymbolResolver {
+    let r = SymbolResolver::new();
+    r.load(parse_archive(&files()).unwrap());
+    r
+}
+
+fn json(s: &str) -> Value {
+    serde_json::from_str(s).unwrap()
+}
+
+// ---------------------------------------------------------------------------
+// Constants and payloads
+// ---------------------------------------------------------------------------
+
+#[test]
+fn enum_maps_match_web() {
+    assert_eq!(oa_pricetype("SLM"), "SL-M");
+    assert_eq!(oa_pricetype("LIMIT"), "LIMIT");
+    assert_eq!(oa_product("nrml"), "NRML");
+    // The annexure's product names read back as OpenAlgo's (web
+    // test_pocketful_orders.py::test_the_annexures_product_names_read_back_as_openalgos).
+    assert_eq!(oa_product("INTRADAY"), "MIS");
+    assert_eq!(oa_product("MARGIN"), "NRML");
+    assert_eq!(openalgo_product("CO"), None);
+    assert_eq!(oa_product("co"), "CO");
+}
+
+// ---------------------------------------------------------------------------
+// Books
+// ---------------------------------------------------------------------------
+
+#[test]
+fn loose_readers() {
+    let v = json!({"a": "1.5", "b": null, "c": 7});
+    assert_eq!(num(&v, "a"), 1.5);
+    assert_eq!(text(&v, "b"), "");
+    assert_eq!(text(&v, "c"), "7");
+    assert_eq!(int(&v, "a"), 1);
+}
+
+// ---------------------------------------------------------------------------
+// Feed packets (offsets: `api/packet_decoder.py`)
+// ---------------------------------------------------------------------------
+
+fn put32(b: &mut [u8], o: usize, v: u32) {
+    b[o..o + 4].copy_from_slice(&v.to_be_bytes());
+}
+
+fn put64(b: &mut [u8], o: usize, v: u64) {
+    b[o..o + 8].copy_from_slice(&v.to_be_bytes());
+}
+
+/// Detailed packet (`packet_decoder.py:160-186`).
+pub(crate) fn detailed_packet(code: u8, token: u32, ltp_paise: u32) -> Vec<u8> {
+    let mut b = vec![0u8; 102];
+    b[0] = 1;
+    b[1] = code;
+    put32(&mut b, 2, token);
+    put32(&mut b, 6, ltp_paise);
+    put32(&mut b, 10, 1_790_000_000); // last_traded_time
+    put32(&mut b, 14, 25); // ltq
+    put32(&mut b, 18, 1_234_567); // volume
+    put32(&mut b, 22, ltp_paise - 5); // best bid
+    put32(&mut b, 26, 300);
+    put32(&mut b, 30, ltp_paise + 5); // best ask
+    put32(&mut b, 34, 400);
+    put64(&mut b, 38, 5_000_000_000); // total buy (u64)
+    put64(&mut b, 46, 6_000);
+    put32(&mut b, 54, ltp_paise - 100); // average
+    put32(&mut b, 62, 80_000); // open
+    put32(&mut b, 66, 82_000); // high
+    put32(&mut b, 70, 79_500); // low
+    put32(&mut b, 74, 80_500); // close
+    put32(&mut b, 94, 98_765); // oi
+    b
+}
+
+/// Snapquote packet (`packet_decoder.py:83-137`).
+pub(crate) fn snapquote_packet(code: u8, token: u32) -> Vec<u8> {
+    let mut b = vec![0u8; 166];
+    b[0] = 4;
+    b[1] = code;
+    put32(&mut b, 2, token);
+    for i in 0..5 {
+        put32(&mut b, 6 + 4 * i, 10 + i as u32); // buyers
+        put32(&mut b, 26 + 4 * i, 81_200 - 5 * i as u32); // bid prices
+        put32(&mut b, 46 + 4 * i, 100 * (i as u32 + 1)); // bid qtys
+        put32(&mut b, 66 + 4 * i, 20 + i as u32); // sellers
+        put32(&mut b, 86 + 4 * i, 81_210 + 5 * i as u32); // ask prices
+        put32(&mut b, 106 + 4 * i, 50 * (i as u32 + 1)); // ask qtys
+    }
+    put32(&mut b, 126, 81_150); // averageTradePrice
+    put32(&mut b, 130, 80_000);
+    put32(&mut b, 134, 82_000);
+    put32(&mut b, 138, 79_500);
+    put32(&mut b, 142, 80_500);
+    put64(&mut b, 146, 111_111);
+    put64(&mut b, 154, 222_222);
+    put32(&mut b, 162, 3_333_333);
+    b
+}
+
+#[test]
+fn decodes_detailed_packet() {
+    let d = decode_detailed(&detailed_packet(1, 3045, 81_225)).unwrap();
+    assert_eq!((d.exchange_code, d.token), (1, 3045));
+    assert_eq!(d.ltp, 812.25);
+    assert_eq!(d.ltq, 25);
+    assert_eq!(d.volume, 1_234_567);
+    assert_eq!(
+        (d.bid, d.bid_qty, d.ask, d.ask_qty),
+        (812.2, 300, 812.3, 400)
+    );
+    assert_eq!(d.total_buy_qty, 5_000_000_000);
+    assert_eq!(d.total_sell_qty, 6_000);
+    assert_eq!(d.average_price, 811.25);
+    assert_eq!(
+        (d.open, d.high, d.low, d.close),
+        (800.0, 820.0, 795.0, 805.0)
+    );
+    assert_eq!(d.oi, 98_765);
+    assert!(decode_detailed(&[1u8; 101]).is_none());
+}
+
+#[test]
+fn decodes_compact_packet_with_signed_change() {
+    let mut b = vec![0u8; 42];
+    b[0] = 2;
+    b[1] = 2;
+    put32(&mut b, 2, 41918);
+    put32(&mut b, 6, 12_050);
+    b[10..14].copy_from_slice(&(-150i32).to_be_bytes());
+    put32(&mut b, 26, 5_000);
+    put32(&mut b, 34, 12_045);
+    put32(&mut b, 38, 12_055);
+    let c = decode_compact(&b).unwrap();
+    assert_eq!((c.exchange_code, c.token), (2, 41918));
+    assert_eq!(c.ltp, 120.5);
+    assert_eq!(c.change, -1.5);
+    assert_eq!(c.oi, 5_000);
+    assert_eq!((c.bid, c.ask), (120.45, 120.55));
+    assert!(decode_compact(&b[..41]).is_none());
+}
+
+#[test]
+fn decodes_snapquote_packet() {
+    let s = decode_snapquote(&snapquote_packet(1, 3045)).unwrap();
+    assert_eq!(s.bids[0].price, 812.0);
+    assert_eq!(s.bids[4].price, 811.8);
+    assert_eq!((s.bids[1].quantity, s.bids[1].orders), (200, 11));
+    assert_eq!(
+        (s.asks[0].price, s.asks[0].quantity, s.asks[0].orders),
+        (812.1, 50, 20)
+    );
+    assert_eq!(s.average_price, 811.5);
+    assert_eq!(s.total_buy_qty, 111_111);
+    assert_eq!(s.total_sell_qty, 222_222);
+    assert_eq!(s.volume, 3_333_333);
+    assert!(decode_snapquote(&[4u8; 165]).is_none());
+}
+
+fn sub(symbol: &str, exchange: &str, token: &str, brex: &str, mode: FeedMode) -> FeedSubscription {
+    FeedSubscription {
+        symbol: symbol.into(),
+        exchange: exchange.into(),
+        token: token.into(),
+        brsymbol: symbol.into(),
+        brexchange: brex.into(),
+        mode,
+        depth: 5,
+    }
+}
+
+#[test]
+fn feed_frames_and_heartbeat() {
+    let mut f = PocketfulFeed::new("wss://x", "<USER_ID>", "tok/en", master());
+    let req = f.ws_request().unwrap();
+    assert_eq!(
+        req.uri().to_string(),
+        "wss://x/ws/v1/feeds?login_id=%3CUSER_ID%3E&access_token=tok%2Fen"
+    );
+    let frames = f.subscribe_frames(&[
+        sub("SBIN", "NSE", "3045", "NSE", FeedMode::Ltp),
+        sub("NIFTY", "NSE_INDEX", "26000", "NSE", FeedMode::Quote),
+        sub(
+            "NIFTY06OCT2625000CE",
+            "NFO",
+            "41918",
+            "NFO",
+            FeedMode::Depth,
+        ),
+        sub("BAD", "NSE", "x", "NSE", FeedMode::Ltp),
+    ]);
+    let texts: Vec<Value> = frames
+        .iter()
+        .map(|m| match m {
+            Message::Text(t) => json(t),
+            other => panic!("{:?}", other),
+        })
+        .collect();
+    assert_eq!(
+        texts,
+        vec![
+            json!({"a":"subscribe","v":[[1,3045]],"m":"compact_marketdata"}),
+            json!({"a":"subscribe","v":[[1,26000]],"m":"marketdata"}),
+            json!({"a":"subscribe","v":[[2,41918]],"m":"marketdata"}),
+            json!({"a":"subscribe","v":[[2,41918]],"m":"full_snapquote"}),
+        ]
+    );
+    // Batched by (type, exchange code), repeats dropped (web #2176
+    // test_subscriptions_are_batched_by_feed_mode_and_exchange).
+    let frames = f.subscribe_frames(&[
+        sub("A", "NSE", "11", "NSE", FeedMode::Ltp),
+        sub("B", "NSE", "12", "NSE", FeedMode::Ltp),
+        sub("C", "NSE", "13", "NSE", FeedMode::Depth),
+        sub("D", "NFO", "14", "NFO", FeedMode::Ltp),
+        sub("B", "NSE", "12", "NSE", FeedMode::Ltp),
+    ]);
+    let texts: Vec<Value> = frames
+        .iter()
+        .map(|m| match m {
+            Message::Text(t) => json(t),
+            other => panic!("{:?}", other),
+        })
+        .collect();
+    assert_eq!(
+        texts,
+        vec![
+            json!({"a":"subscribe","v":[[1,11],[1,12]],"m":"compact_marketdata"}),
+            json!({"a":"subscribe","v":[[1,13]],"m":"marketdata"}),
+            json!({"a":"subscribe","v":[[1,13]],"m":"full_snapquote"}),
+            json!({"a":"subscribe","v":[[2,14]],"m":"compact_marketdata"}),
+        ]
+    );
+    let un = f.unsubscribe_frames(&[sub("SBIN", "NSE", "3045", "NSE", FeedMode::Ltp)]);
+    assert_eq!(
+        un,
+        vec![Message::Text(
+            json!({"a":"unsubscribe","v":[[1,3045]],"m":"compact_marketdata"}).to_string()
+        )]
+    );
+    let (every, hb) = f.heartbeat().unwrap();
+    assert_eq!(every, Duration::from_secs(8));
+    assert_eq!(hb, Message::Text(r#"{"a":"h","v":[],"m":""}"#.into()));
+}
+
+#[test]
+fn feed_ticks_and_depth_use_subscription_names() {
+    let mut f = PocketfulFeed::new("wss://x", "c", "t", master());
+    f.subscribe_frames(&[
+        sub("NIFTY", "NSE_INDEX", "26000", "NSE", FeedMode::Quote),
+        sub("SBIN", "NSE", "3045", "NSE", FeedMode::Depth),
+    ]);
+    let ev = f.parse(&Message::Binary(detailed_packet(1, 26000, 2_510_050)));
+    match &ev[..] {
+        [FeedEvent::Tick(t)] => {
+            assert_eq!(
+                (t.symbol.as_str(), t.exchange.as_str()),
+                ("NIFTY", "NSE_INDEX")
+            );
+            assert_eq!(t.mode, 2);
+            assert_eq!(t.ltp, 25100.5);
+            assert_eq!(t.total_buy_quantity, 5_000_000_000);
+            assert_eq!(t.last_trade_time_ms, 1_790_000_000_000);
+        }
+        other => panic!("{:?}", other),
+    }
+    let ev = f.parse(&Message::Binary(snapquote_packet(1, 3045)));
+    match &ev[..] {
+        [FeedEvent::Tick(t), FeedEvent::Depth(d)] => {
+            assert_eq!((t.ltp, t.average_price), (0.0, 811.5), "R107-07");
+            assert_eq!(t.mode, 3);
+            assert_eq!(d.symbol, "SBIN");
+            assert_eq!(d.buy[0].price, 812.0);
+            assert_eq!(d.sell.len(), 5);
+        }
+        other => panic!("{:?}", other),
+    }
+    // Same token on another exchange code is not this subscription.
+    assert!(f
+        .parse(&Message::Binary(detailed_packet(6, 3045, 100)))
+        .is_empty());
+    assert!(f.parse(&Message::Binary(vec![9, 9, 9])).is_empty());
+}
+
+#[test]
+fn broker_identity_and_capabilities() {
+    let b = PocketfulBroker::new(master());
+    assert_eq!(b.id(), "pocketful");
+    let c = b.capabilities();
+    assert!(c.history, "history over REST (marketcalls/openalgo#2467)");
+    assert!(
+        c.margin,
+        "the margin calculator (marketcalls/openalgo#2467)"
+    );
+    assert!(c.gtt);
+    assert!(c.streaming && c.order_feed && !c.multiquotes_batch);
+    assert_eq!(b.login_kind(), LoginKind::Redirect { param: "code" });
+    assert_eq!(b.supported_exchanges().len(), 7);
+    // The feed needs the client id stored with the session.
+    assert!(b.create_feed(&AuthToken::new("tok")).is_err());
+    assert!(b
+        .create_feed(&AuthToken::new("tok").with_user_id("<USER_ID>"))
+        .is_ok());
+}
+
+// ---------------------------------------------------------------------------
+// Secrets stay out of logged errors
+// ---------------------------------------------------------------------------
+
+const SENTINEL: &str = "SENTINEL-7f3a9c";
+
+/// A loopback port with nothing listening (bound, then released).
+fn closed_port() -> u16 {
+    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    l.local_addr().unwrap().port()
+}
+
+#[tokio::test]
+async fn transport_errors_lose_their_url_before_logging() {
+    let url = format!(
+        "http://127.0.0.1:{}/oapi/v1/orders?api_key={s}&token={s}",
+        closed_port(),
+        s = SENTINEL
+    );
+    let raw = crate::brokers::common::http::client()
+        .get(&url)
+        .timeout(std::time::Duration::from_secs(5))
+        .send()
+        .await
+        .unwrap_err();
+    // Precondition: the unredacted error does carry the secret.
+    assert!(format!("{} {:?}", raw, raw).contains(SENTINEL));
+    let e = super::redact(crate::error::AppError::from(raw));
+    let shown = format!("{} {:?} {} {}", e, e, e.code(), e.client_message());
+    assert!(!shown.contains(SENTINEL), "{}", shown);
+    // Non-transport errors pass through untouched.
+    let other = super::redact(crate::error::AppError::Broker("kept".into()));
+    assert_eq!(other.client_message(), "kept");
+}
+
+// ---------------------------------------------------------------------------
+// Data-silence watchdog (web test_pocketful_adapter_batch_watchdog.py)
+// ---------------------------------------------------------------------------
+
+mod data_watchdog {
+    use super::super::streaming::{DataWatchdog, DATA_SILENCE};
+    use std::time::Duration;
+    use tokio::time::Instant;
+
+    fn at(origin: Instant, secs: u64) -> Instant {
+        origin + Duration::from_secs(secs)
+    }
+
+    #[test]
+    fn arms_on_data_spread_across_three_buckets() {
+        let o = Instant::now();
+        let mut w = DataWatchdog::new(o);
+        for s in [100, 101, 131, 161] {
+            w.record(at(o, s));
+        }
+        assert!(w.armed());
+    }
+
+    #[test]
+    fn stays_disarmed_until_three_recent_buckets() {
+        let o = Instant::now();
+        let mut w = DataWatchdog::new(o);
+        for s in [100, 101, 131] {
+            w.record(at(o, s));
+        }
+        assert!(!w.armed());
+        // Buckets older than 5 minutes no longer count.
+        w.record(at(o, 431));
+        w.record(at(o, 461));
+        assert!(!w.armed());
+    }
+
+    #[test]
+    fn closes_only_after_real_data_stalls() {
+        let o = Instant::now();
+        let mut w = DataWatchdog::new(o);
+        for s in [0, 30, 60] {
+            w.record(at(o, s));
+        }
+        assert!(w.armed());
+        w.record(at(o, 100));
+        assert!(!w.stalled(at(o, 189)));
+        assert!(w.stalled(at(o, 191)));
+        assert_eq!(DATA_SILENCE, Duration::from_secs(90));
+    }
+
+    #[test]
+    fn a_disarmed_watchdog_never_reports_a_stall() {
+        let o = Instant::now();
+        let mut w = DataWatchdog::new(o);
+        w.record(at(o, 0));
+        assert!(!w.stalled(at(o, 10_000)));
+        assert!(!DataWatchdog::new(o).stalled(at(o, 10_000)));
+    }
+}
+
+/// Nothing listens here: a request that went out fails to connect.
+const CLOSED: &str = "http://127.0.0.1:9";
+
+/// RATE-02: orders and data no longer share one lane. Data calls queued
+/// past the ten-second bound do not hold an order back (it goes out and
+/// meets the network), and orders have their own bound (RATE-03).
+#[tokio::test]
+async fn data_calls_never_queue_ahead_of_an_order() {
+    use crate::brokers::common::ratelimit::{crowd, BUSY_MESSAGE};
+    let b = PocketfulBroker::with_base_url(master(), CLOSED, CLOSED, CLOSED);
+    let auth = AuthToken::new("tok").with_user_id("<USER_ID>");
+    let data = crowd(&b.pacer);
+    let e = super::orders::cancel_order(&b, &auth, "1")
+        .await
+        .unwrap_err();
+    assert_ne!(e.client_message(), BUSY_MESSAGE, "the order was sent");
+    drop(data);
+    let _orders = crowd(&b.order_pacer);
+    let e = super::orders::cancel_order(&b, &auth, "1")
+        .await
+        .unwrap_err();
+    assert_eq!(e.client_message(), BUSY_MESSAGE);
+}
+
+/// R107-07: a snapquote has no trade price (`packet_decoder.py:83-137`).
+/// Its average trade price goes out as the average, never as `ltp`: the
+/// tick does not know a price (so it only updates the snapshot) and the
+/// book brings none, so a Depth frame shows the last real trade price.
+#[test]
+fn a_snapquote_average_is_not_a_trade_price() {
+    use crate::brokers::common::streaming::QuoteField;
+    let mut f = PocketfulFeed::new("wss://x", "c", "t", master());
+    f.subscribe_frames(&[sub("SBIN", "NSE", "3045", "NSE", FeedMode::Depth)]);
+    let ev = f.parse(&Message::Binary(snapquote_packet(1, 3045)));
+    match &ev[..] {
+        [FeedEvent::Tick(t), FeedEvent::Depth(d)] => {
+            assert_eq!(t.mode, 3, "the packet's own mode");
+            assert!(!t.knows(QuoteField::Ltp), "no trade price: {:?}", t);
+            assert_eq!(t.ltp, 0.0);
+            assert!(t.knows(QuoteField::AveragePrice));
+            assert_eq!(t.average_price, 811.5);
+            assert_eq!((t.open, t.close, t.volume), (800.0, 805.0, 3_333_333));
+            assert!(d.absent.contains(QuoteField::Ltp), "{:?}", d);
+            assert_eq!(d.ltp, 0.0);
+            assert_eq!(d.buy[0].price, 812.0);
+        }
+        other => panic!("{:?}", other),
+    }
+}
+
+/// R107-07, lead decision 2026-11-09: a Depth subscription also runs the
+/// detailed stream, whose packets carry the trade price a snapquote lacks;
+/// both go when Depth goes.
+#[test]
+fn a_depth_subscription_streams_the_trade_price_beside_the_book() {
+    let mut f = PocketfulFeed::new("wss://x", "c", "t", master());
+    let texts = |frames: Vec<Message>| -> Vec<Value> {
+        frames
+            .iter()
+            .map(|m| match m {
+                Message::Text(t) => json(t),
+                other => panic!("{:?}", other),
+            })
+            .collect()
+    };
+    let frames = f.subscribe_frames(&[
+        sub("SBIN", "NSE", "3045", "NSE", FeedMode::Depth),
+        sub("INFY", "NSE", "1594", "NSE", FeedMode::Quote),
+    ]);
+    assert_eq!(
+        texts(frames),
+        vec![
+            json!({"a":"subscribe","v":[[1,3045],[1,1594]],"m":"marketdata"}),
+            json!({"a":"subscribe","v":[[1,3045]],"m":"full_snapquote"}),
+        ]
+    );
+    let un = f.unsubscribe_frames(&[sub("SBIN", "NSE", "3045", "NSE", FeedMode::Depth)]);
+    assert_eq!(
+        texts(un),
+        vec![
+            json!({"a":"unsubscribe","v":[[1,3045]],"m":"marketdata"}),
+            json!({"a":"unsubscribe","v":[[1,3045]],"m":"full_snapquote"}),
+        ]
+    );
+}
+
+/// Review 2, P2: a mode change sends only the difference between the two
+/// modes' streams. Quote and Depth both run the detailed stream, which must
+/// not stop and restart on the way between them.
+#[test]
+fn a_mode_change_sends_only_the_difference_between_the_streams() {
+    let mut f = PocketfulFeed::new("wss://x", "c", "t", master());
+    let at = |mode| sub("SBIN", "NSE", "3045", "NSE", mode);
+    f.subscribe_frames(&[at(FeedMode::Quote)]);
+    let frames = |v: Vec<Message>| -> Vec<Value> {
+        v.iter()
+            .map(|m| match m {
+                Message::Text(t) => json(t),
+                other => panic!("{:?}", other),
+            })
+            .collect()
+    };
+    let snap = |a: &str| json!({"a": a, "v": [[1, 3045]], "m": "full_snapquote"});
+    let detailed = |a: &str| json!({"a": a, "v": [[1, 3045]], "m": "marketdata"});
+    let compact = |a: &str| json!({"a": a, "v": [[1, 3045]], "m": "compact_marketdata"});
+    assert_eq!(
+        frames(f.mode_change_frames(&at(FeedMode::Quote), &at(FeedMode::Depth))),
+        vec![snap("subscribe")]
+    );
+    assert_eq!(
+        frames(f.mode_change_frames(&at(FeedMode::Depth), &at(FeedMode::Quote))),
+        vec![snap("unsubscribe")]
+    );
+    assert_eq!(
+        frames(f.mode_change_frames(&at(FeedMode::Ltp), &at(FeedMode::Depth))),
+        vec![
+            compact("unsubscribe"),
+            detailed("subscribe"),
+            snap("subscribe")
+        ]
+    );
+    assert_eq!(
+        frames(f.mode_change_frames(&at(FeedMode::Depth), &at(FeedMode::Ltp))),
+        vec![
+            detailed("unsubscribe"),
+            snap("unsubscribe"),
+            compact("subscribe")
+        ]
+    );
+    // The instrument stays routed through all of it.
+    assert!(!f
+        .parse(&Message::Binary(detailed_packet(1, 3045, 81_225)))
+        .is_empty());
+}

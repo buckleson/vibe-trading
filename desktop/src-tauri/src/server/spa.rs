@@ -1,0 +1,316 @@
+//! The built React app (`dist/`), embedded in release builds with
+//! `rust-embed` and read from disk in debug builds. In development the Tauri
+//! window points at Vite, which proxies API calls here.
+//!
+//! Known frontend routes get `index.html` with 200; any other path gets
+//! `index.html` with 404 (the web does the same, and React shows its
+//! NotFound page). The route list must follow the frontend router: adding a
+//! page means adding its path here in the same change.
+
+use axum::{
+    body::Body,
+    http::{header, HeaderValue, StatusCode, Uri},
+    response::{IntoResponse, Response},
+};
+use rust_embed::RustEmbed;
+
+#[derive(RustEmbed)]
+// Relative to the crate root. rust-embed expands `$VAR` in this path only
+// with its `interpolate-folder-path` feature; without it a `$CARGO_MANIFEST_DIR`
+// prefix was taken literally, so debug builds looked in a folder that does not
+// exist and release builds embedded nothing (allowed by `allow_missing`).
+#[folder = "../dist"]
+#[allow_missing = true]
+struct Assets;
+
+/// Frontend routes (web `App.tsx`), minus the out-of-scope pandas
+/// backtesters, and minus the Python Strategy Host (`/python`), which is not
+/// part of this version (maintainer, 2026-10-12): its paths get the app's 404
+/// page. The Agent (`/agent`, `/agent/config`) is back in 1.0.4; Flow
+/// (`/flow`, `/flow/shortcuts`, `/flow/editor/:id`) comes in 1.0.5; device
+/// sign-in (`/device`, `/devices`, `/admin/device-sign-in`) in 1.0.11. `:x`
+/// matches one path segment; in a route of [`WHOLE_NUMBER_ROUTES`], only
+/// one of digits.
+pub const SPA_ROUTES: &[&str] = &[
+    "/",
+    "/:broker/auth",
+    "/action-center",
+    "/admin",
+    "/admin/device-sign-in",
+    "/admin/diagnostics",
+    "/admin/freeze",
+    "/admin/holidays",
+    "/admin/remote-mcp",
+    "/admin/timings",
+    "/agent",
+    "/agent/config",
+    "/alerts",
+    "/analyzer",
+    "/apikey",
+    "/arbitrage",
+    "/broker",
+    "/broker/:broker/totp",
+    "/broker/config",
+    "/broker/samco/auth",
+    "/chart/test",
+    "/chartink",
+    "/chartink/:strategyId",
+    "/chartink/:strategyId/configure",
+    "/chartink/new",
+    "/dashboard",
+    "/device",
+    "/devices",
+    "/discord",
+    "/download",
+    "/error",
+    "/faq",
+    "/flow",
+    "/flow/editor/:id",
+    "/flow/shortcuts",
+    "/gammadensity",
+    "/gex",
+    "/gocharting",
+    "/health",
+    "/historify",
+    "/historify/charts",
+    "/historify/charts/:symbol",
+    "/holdings",
+    "/ivchart",
+    "/ivsmile",
+    "/leverage",
+    "/login",
+    "/logs",
+    "/logs/latency",
+    "/logs/live",
+    "/logs/sandbox",
+    "/logs/security",
+    "/logs/traffic",
+    "/master-contract",
+    "/maxpain",
+    "/oiprofile",
+    "/oirange",
+    "/oitracker",
+    "/optionchain",
+    "/orderbook",
+    "/platforms",
+    "/playground",
+    "/pnl-tracker",
+    "/positions",
+    "/profile",
+    "/rate-limited",
+    "/reset-password",
+    "/sandbox",
+    "/sandbox/calculator",
+    "/sandbox/commissions",
+    "/sandbox/mypnl",
+    "/scalping",
+    "/search",
+    "/search/token",
+    "/sector-rotation",
+    "/settings/server",
+    "/setup",
+    "/slack",
+    "/straddle",
+    "/straddlepnl",
+    "/strategy",
+    "/strategy/:strategyId",
+    "/strategy/:strategyId/edit",
+    "/strategy/new",
+    "/strategybuilder",
+    "/strategybuilder/portfolio",
+    "/strikeprofile",
+    "/telegram",
+    "/telegram/analytics",
+    "/telegram/config",
+    "/telegram/users",
+    "/tools",
+    "/tools/strategy",
+    "/tools/strategy/portfolio",
+    "/tradebook",
+    "/trading",
+    "/tradingview",
+    "/volsurface",
+    "/websocket/order",
+    "/websocket/test",
+    "/websocket/test/20",
+    "/websocket/test/30",
+    "/websocket/test/50",
+    "/whatsapp",
+];
+
+/// Routes whose `:x` the web declares `<int:...>`: any other segment
+/// there is the app's 404 page, as on the web (`/flow/editor/abc`).
+const WHOLE_NUMBER_ROUTES: &[&str] = &["/flow/editor/:id"];
+
+pub fn is_spa_route(path: &str) -> bool {
+    let path = if path.len() > 1 {
+        path.trim_end_matches('/')
+    } else {
+        path
+    };
+    let segs: Vec<&str> = path.split('/').collect();
+    SPA_ROUTES.iter().any(|r| {
+        let whole = WHOLE_NUMBER_ROUTES.contains(r);
+        let rs: Vec<&str> = r.split('/').collect();
+        rs.len() == segs.len()
+            && rs.iter().zip(segs.iter()).all(|(a, b)| {
+                if a.starts_with(':') {
+                    !b.is_empty() && (!whole || b.bytes().all(|c| c.is_ascii_digit()))
+                } else {
+                    a == b
+                }
+            })
+    })
+}
+
+const FALLBACK_INDEX: &str = "<!doctype html><html lang=\"en\"><head><meta charset=\"UTF-8\"><title>OpenAlgo</title></head>\
+<body><p>The OpenAlgo interface is not built in this copy of the app. Reinstall OpenAlgo Desktop.</p></body></html>";
+
+pub fn index_response(status: StatusCode) -> Response {
+    let body = Assets::get("index.html")
+        .map(|f| Body::from(f.data.into_owned()))
+        .unwrap_or_else(|| Body::from(FALLBACK_INDEX));
+    let mut r = (status, body).into_response();
+    r.headers_mut().insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("text/html; charset=utf-8"),
+    );
+    r.headers_mut()
+        .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+    r
+}
+
+/// Static asset or SPA page for a GET that matched no API route.
+pub fn serve(uri: &Uri) -> Response {
+    let path = uri.path();
+    let rel = path.trim_start_matches('/');
+    if !rel.is_empty() && !rel.ends_with('/') && !rel.contains("..") {
+        if let Some(f) = Assets::get(rel) {
+            let mime = mime_guess::from_path(rel).first_or_octet_stream();
+            let mut r = Body::from(f.data.into_owned()).into_response();
+            if let Ok(v) = HeaderValue::from_str(mime.as_ref()) {
+                r.headers_mut().insert(header::CONTENT_TYPE, v);
+            }
+            let cache = if rel.starts_with("assets/") {
+                "public, max-age=31536000, immutable"
+            } else {
+                "no-cache"
+            };
+            r.headers_mut()
+                .insert(header::CACHE_CONTROL, HeaderValue::from_static(cache));
+            return r;
+        }
+    }
+    if is_spa_route(path) {
+        index_response(StatusCode::OK)
+    } else {
+        index_response(StatusCode::NOT_FOUND)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// The interface ships inside the app. When the frontend has been built
+    /// (CI builds it before the Tauri bundle), index.html must be found;
+    /// a wrong folder path would otherwise only show up as a blank app.
+    #[test]
+    fn built_interface_is_found_when_present() {
+        let dist = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("dist")
+            .join("index.html");
+        if dist.exists() {
+            assert!(
+                super::Assets::get("index.html").is_some(),
+                "dist/index.html exists but the server cannot see it"
+            );
+        }
+    }
+
+    use super::*;
+
+    #[test]
+    fn route_matching() {
+        assert!(is_spa_route("/"));
+        assert!(is_spa_route("/dashboard"));
+        assert!(is_spa_route("/dashboard/"));
+        assert!(is_spa_route("/broker/angel/totp"));
+        assert!(is_spa_route("/strategy/42/edit"));
+        assert!(!is_spa_route("/doesnotexist"));
+        assert!(!is_spa_route("/python"));
+        assert!(is_spa_route("/agent"));
+        assert!(is_spa_route("/agent/config"));
+        assert!(is_spa_route("/flow"));
+        assert!(is_spa_route("/flow/shortcuts"));
+        assert!(is_spa_route("/flow/editor/7"));
+        assert!(is_spa_route("/flow/editor/7/"));
+        assert!(!is_spa_route("/flow/editor"));
+        // The web's route is `<int:workflow_id>` (parity F-101).
+        assert!(!is_spa_route("/flow/editor/abc"));
+        assert!(!is_spa_route("/flow/editor/-1"));
+        assert!(!is_spa_route("/flow/editor/7x"));
+        // Other parameters still take any segment.
+        assert!(is_spa_route("/chartink/abc/configure"));
+        assert!(!is_spa_route("/broker/angel/totp/x"));
+    }
+
+    /// The sandbox charges pages are pages, as on the web
+    /// (`blueprints/react_app.py`, marketcalls/openalgo#2496): a reload or a
+    /// link to the brokerage plan, its report tab or the calculator gets the
+    /// app with 200, not the 404 page. Their API paths stay the server's.
+    #[test]
+    fn sandbox_charges_pages_are_served() {
+        assert!(is_spa_route("/sandbox/commissions"));
+        assert!(is_spa_route("/sandbox/commissions/"));
+        assert!(is_spa_route("/sandbox/calculator"));
+        assert!(!is_spa_route("/sandbox/commissions/api/settings"));
+        assert!(!is_spa_route("/sandbox/commissions/export"));
+        assert!(!is_spa_route("/sandbox/calculator/api/estimate"));
+    }
+
+    /// The device sign-in pages are pages, as on the web (2d9f2fc1a,
+    /// `blueprints/react_app.py`, `strict_slashes=False`): the approval page
+    /// a device's link opens, Connected devices and Admin, Device sign-in.
+    /// Their session and settings APIs stay the server's.
+    #[test]
+    fn device_sign_in_pages_are_served() {
+        assert!(is_spa_route("/device"));
+        assert!(is_spa_route("/device/"));
+        assert!(is_spa_route("/devices"));
+        assert!(is_spa_route("/devices/"));
+        assert!(is_spa_route("/admin/device-sign-in"));
+        assert!(!is_spa_route("/devices/api/list"));
+        assert!(!is_spa_route("/devices/api/gid-1/sign-out"));
+        assert!(!is_spa_route("/admin/api/device-sign-in"));
+    }
+
+    /// Every page the frontend router knows is served here, and nothing
+    /// else (CLAUDE.md "Adding a page"; UI-08: `/settings/server` was a
+    /// route only the router knew, so a reload of it answered 404).
+    #[test]
+    fn routes_follow_the_frontend_router() {
+        let app = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("src")
+            .join("App.tsx");
+        let source = std::fs::read_to_string(&app).unwrap();
+        let mut router: Vec<&str> = source
+            .split("path=\"")
+            .skip(1)
+            .filter_map(|rest| rest.split('"').next())
+            // The catch-all is the app's 404 page.
+            .filter(|p| *p != "*")
+            .collect();
+        router.sort_unstable();
+        router.dedup();
+        assert!(
+            router.len() > 50,
+            "read {} routes from {:?}",
+            router.len(),
+            app
+        );
+        let mut served: Vec<&str> = SPA_ROUTES.to_vec();
+        served.sort_unstable();
+        assert_eq!(router, served);
+    }
+}

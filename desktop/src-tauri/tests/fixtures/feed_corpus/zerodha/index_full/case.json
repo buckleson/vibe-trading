@@ -1,0 +1,46 @@
+{
+  "broker": "zerodha",
+  "summary": "A Depth subscription on NIFTY: the 32-byte full index packet adds the exchange time, which becomes ltt; an index has no book, so the frame has none.",
+  "scenarios": [
+    "index",
+    "absent-field"
+  ],
+  "instruments": [
+    {
+      "symbol": "NIFTY",
+      "exchange": "NSE_INDEX",
+      "token": "256265",
+      "brsymbol": "NIFTY 50",
+      "brexchange": "NSE",
+      "instrumenttype": "INDEX"
+    }
+  ],
+  "provenance": {
+    "web_sha": "1c88438ec6f9d699cf3c4bb8de5c8b5b72e9f3e4",
+    "method": "web-test",
+    "sources": [
+      "broker/zerodha/streaming/zerodha_websocket.py::ZerodhaWebSocket._parse_packet",
+      "broker/zerodha/streaming/zerodha_adapter.py::ZerodhaWebSocketAdapter._transform_index_tick",
+      "test/test_zerodha_index_packets.py",
+      "test/test_zerodha_index_packets.py::test_index_full_packet_adds_exchange_timestamp"
+    ],
+    "notes": [
+      "The web's ltt and exchange_timestamp follow the packet since web 33ef372bf (openalgo#2534): ltt the last trade time (an index's exchange time) and exchange_timestamp the exchange time, both in epoch ms; the ltt web-defect deviation this case declared is gone."
+    ]
+  },
+  "deviations": [
+    {
+      "key": "price_change_percent",
+      "kind": "web-defect",
+      "reason": "Kite's index packet carries the change but not the percent; the web sends 0 (zerodha_adapter.py:626, tick.get('price_change_percent', 0)), the desktop works it out from the change and the previous close (200.10 / 24300 = 0.82%).",
+      "ref": "zerodha_adapter.py:626",
+      "approval": "zerodha-dhan-web-defects",
+      "allows": [
+        [
+          0,
+          0.82
+        ]
+      ]
+    }
+  ]
+}

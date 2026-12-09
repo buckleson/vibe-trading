@@ -1,0 +1,37 @@
+{
+  "broker": "zerodha",
+  "summary": "A Depth subscription on an NFO future: the 184-byte full packet gives a Depth frame with the trade time, OI and the five-level book; a later packet with an empty book clears every level.",
+  "scenarios": [
+    "first-full-packet",
+    "depth-update",
+    "derivative-oi",
+    "book-clear"
+  ],
+  "instruments": [
+    {
+      "symbol": "NIFTY24NOV26FUT",
+      "exchange": "NFO",
+      "token": "13238786",
+      "brsymbol": "NIFTY26NOVFUT",
+      "brexchange": "NFO",
+      "expiry": "24-NOV-26",
+      "lotsize": 75,
+      "instrumenttype": "FUT"
+    }
+  ],
+  "provenance": {
+    "web_sha": "1c88438ec6f9d699cf3c4bb8de5c8b5b72e9f3e4",
+    "method": "by-hand",
+    "sources": [
+      "broker/zerodha/streaming/zerodha_websocket.py::ZerodhaWebSocket._parse_packet",
+      "broker/zerodha/streaming/zerodha_adapter.py::ZerodhaWebSocketAdapter._handle_ticks",
+      "broker/zerodha/streaming/zerodha_adapter.py::ZerodhaWebSocketAdapter._transform_regular_tick"
+    ],
+    "notes": [
+      "Worked by hand from the Kite full packet layout (zerodha-api-docs/10-websocket.md: last trade time at byte 44, OI at 48, exchange timestamp at 60, depth from 64), which the desktop decoder follows (brokers/zerodha/streaming.rs parse_packet).",
+      "Kite sends an empty book as five zero levels per side; the web and the desktop pass them on as they come.",
+      "The web's ltt and exchange_timestamp follow the packet since web 33ef372bf (openalgo#2534): ltt the last trade time (an index's exchange time) and exchange_timestamp the exchange time, both in epoch ms; the ltt web-defect deviation this case declared is gone."
+    ]
+  },
+  "deviations": []
+}

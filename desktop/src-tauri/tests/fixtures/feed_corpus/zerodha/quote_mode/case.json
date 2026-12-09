@@ -1,0 +1,35 @@
+{
+  "broker": "zerodha",
+  "summary": "A Quote subscription streams Kite's full mode (web 33ef372bf, openalgo#2534): the 184-byte full packet gives the Quote holder a Quote frame with the trade time and exchange time in ms and the OI, and no book; nobody holds Depth, so no Depth frame goes out. After the unsubscribe a packet still in flight reaches nobody.",
+  "scenarios": [
+    "first-full-packet",
+    "derivative-oi",
+    "subscription-lifecycle"
+  ],
+  "instruments": [
+    {
+      "symbol": "NIFTY24NOV26FUT",
+      "exchange": "NFO",
+      "token": "13238786",
+      "brsymbol": "NIFTY26NOVFUT",
+      "brexchange": "NFO",
+      "expiry": "24-NOV-26",
+      "lotsize": 75,
+      "instrumenttype": "FUT"
+    }
+  ],
+  "provenance": {
+    "web_sha": "1c88438ec6f9d699cf3c4bb8de5c8b5b72e9f3e4",
+    "method": "web-test",
+    "sources": [
+      "broker/zerodha/streaming/zerodha_websocket.py::ZerodhaWebSocket._parse_packet",
+      "broker/zerodha/streaming/zerodha_adapter.py::ZerodhaWebSocketAdapter._handle_ticks",
+      "broker/zerodha/streaming/zerodha_adapter.py::ZerodhaWebSocketAdapter._time_fields",
+      "test/test_zerodha_tick_time_2143.py::test_quote_tick_carries_trade_time_and_oi"
+    ],
+    "notes": [
+      "The full packet of full_depth_future: last trade time at byte 44, OI at 48, exchange time at 60 (zerodha-api-docs/10-websocket.md)."
+    ]
+  },
+  "deviations": []
+}

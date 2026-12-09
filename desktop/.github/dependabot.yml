@@ -1,0 +1,123 @@
+# Weekly dependency updates, grouped so a week produces a handful of PRs
+# instead of dozens. Security updates are not grouped and arrive as soon as an
+# advisory is published.
+#
+# The tauri crate (cargo) and @tauri-apps/* (npm) must stay on the same
+# major.minor: `tauri build` stops on "Found version mismatched Tauri
+# packages", so a PR that moves only one side fails every tauri-build job.
+# Dependabot cannot group across ecosystems, and it files @tauri-apps/* with
+# the npm production and development groups, not the npm "tauri" group
+# below (#244, #246), so a minor of one of them is taken by hand together
+# with its crate from the cargo "tauri" PR.
+#
+# Supply-chain cooldown (as OpenAlgo web, 24d81412b): a version-update PR
+# waits until the new release has been public for 7 days, the window in
+# which a hijacked or malicious publish is usually caught and pulled.
+# GitHub does not apply cooldown to security updates, so a patched release
+# for an open advisory still arrives at once.
+
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /src-tauri
+    schedule:
+      interval: weekly
+      day: monday
+      time: "03:00"
+      timezone: Asia/Kolkata
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    labels: [dependencies, rust]
+    # Major bumps (aes-gcm, argon2, rand, keyring, axum...) change crypto and
+    # server APIs; they are taken deliberately, not from a weekly PR.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # duckdb 1.20000.0 is DuckDB 2.0 (a new engine and storage format)
+      # behind a minor-looking version. It does not link on Linux ARM64
+      # (undefined duckdb_register_static_extensions, 2026-10-24), and moving
+      # Historify to it is a planned upgrade, not a weekly PR.
+      - dependency-name: "duckdb"
+        versions: [">=1.20000.0"]
+    groups:
+      tauri:
+        patterns: ["tauri", "tauri-*"]
+      rust-minor-and-patch:
+        update-types: [minor, patch]
+        exclude-patterns: ["tauri", "tauri-*"]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "03:00"
+      timezone: Asia/Kolkata
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    labels: [dependencies, javascript]
+    # The frontend tracks OpenAlgo web's versions; majors arrive with web updates.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # @openuidev/* is 0.x, where a "minor" is a breaking release. The web
+      # pins react-headless 0.9, react-lang 0.2 and react-ui 0.13, and the Agent
+      # prompt generated from them must fit AGENT_UI_PROMPT_MAX_CHARS
+      # (src/lib/agent/openuiLibrary.ts). 0.17 / 0.3 grew it from under 8800 to
+      # 10088 characters and failed openuiLibrary.test.ts (PR #29). Take these
+      # with the web's own upgrade, not from a weekly PR. Patch releases still
+      # come through.
+      - dependency-name: "@openuidev/*"
+        update-types: ["version-update:semver-minor"]
+      # tauri 2.13 needs webkit2gtk 3 and gtk 0.19 on Linux, and Cargo.toml
+      # pins webkit2gtk =2.0.2 (the window's voice settings), so the tauri
+      # crate stays on 2.12 and these may not move to 2.13 without it (the
+      # npm groups of 2026-12-06 failed every tauri-build job that way).
+      # Remove with the tauri 2.13 change (planned for 1.0.13), together with
+      # the "~2.12" ranges of both in package.json.
+      - dependency-name: "@tauri-apps/api"
+        versions: [">=2.13"]
+      - dependency-name: "@tauri-apps/cli"
+        versions: [">=2.13"]
+    groups:
+      tauri:
+        patterns: ["@tauri-apps/*"]
+      react:
+        patterns: ["react", "react-dom", "react-router", "react-router-*", "@types/react", "@types/react-dom"]
+      test-tooling:
+        dependency-type: development
+        patterns: ["vitest", "@vitest/*", "@playwright/test", "playwright", "jsdom", "@testing-library/*", "jest-axe", "@types/jest-axe"]
+      build-tooling:
+        dependency-type: development
+        patterns: ["vite", "@vitejs/*", "typescript", "@biomejs/*", "tailwindcss", "@tailwindcss/*"]
+      npm-dev-minor-and-patch:
+        dependency-type: development
+        update-types: [minor, patch]
+      npm-prod-minor-and-patch:
+        dependency-type: production
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/*"]
+    schedule:
+      interval: weekly
+      day: monday
+      time: "03:00"
+      timezone: Asia/Kolkata
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    labels: [dependencies, ci]
+    groups:
+      github-actions:
+        patterns: ["*"]
