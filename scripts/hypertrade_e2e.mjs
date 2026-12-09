@@ -12,9 +12,17 @@
 // Credentials for the owner account default to e2e values and can be set with
 // HYPERTRADE_E2E_USER / HYPERTRADE_E2E_PASSWORD / HYPERTRADE_E2E_EMAIL.
 // --app-dir is the checkout the instance runs from. It is used to start the
-// stdio MCP server, and, only when the UI cannot hand out the API key, to read
-// the owner's key through the product's own database function (reported as
-// such in the results). Secrets are redacted from everything written.
+// stdio MCP server. The owner's API key is read from the /apikey page the way a
+// trader reads it (Show API key), never from the database. Secrets are
+// redacted from everything written, and no screenshot shows the revealed key.
+//
+// Intended behaviour with no broker logged in (what this script expects):
+// - /broker, /apikey, /profile, /devices and the public /download render at
+//   their own path; every other signed-in page sends the owner to /broker.
+// - A valid API key is refused by broker-backed /api/v1 endpoints with 403 and
+//   the "no broker is connected" sentence; an unknown key is called invalid.
+// - /api/v1/brokerstatus answers logged_in false.
+// - No page reachable shows "OpenAlgo" in its visible text.
 
 import { execSync, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -111,23 +119,14 @@ async function api(endpoint, body) {
   return { status: res.status, json, text: text.slice(0, 600) }
 }
 
-function readKeyFromDb(user) {
-  // Fallback only: the product's own decrypt-and-read, run in the instance's checkout.
-  const code = [
-    'import sys',
-    'from dotenv import load_dotenv',
-    "load_dotenv('.env')",
-    'from database.auth_db import get_api_key_for_tradingview',
-    'k = get_api_key_for_tradingview(sys.argv[1])',
-    "sys.stdout.write(k or '')",
-  ].join('\n')
-  const r = spawnSync('uv', ['run', '--directory', APP_DIR, 'python', '-c', code, user], {
-    cwd: APP_DIR,
-    encoding: 'utf8',
-    timeout: 120000,
-  })
-  return (r.stdout || '').trim().split('\n').pop()
+const NO_BROKER = /^Your API key is valid, but no broker is connected\./
+const INVALID_KEY = /^Invalid API key\. Copy the key again from the API Key page in HyperTrade/
+function noBroker(r) {
+  return r.status === 403 && r.json?.status === 'error' && NO_BROKER.test(r.json?.message || '')
 }
+// Pages a signed-in owner may open before the first broker login, plus the
+// public /download. Every other page is expected to send the owner to /broker.
+const PRE_BROKER_PAGES = new Set(['/broker', '/apikey', '/profile', '/devices', '/download'])
 
 async function main() {
   const browser = await chromium.launch()
@@ -213,7 +212,7 @@ async function main() {
       '1d. Sign in',
       'Password accepted; with no broker session the app sends the owner to /broker',
       `after sign-in landed on ${afterLogin}`,
-      afterLogin !== '/login',
+      afterLogin === '/broker',
       ev,
     )
   }
@@ -225,101 +224,91 @@ async function main() {
     const ev = [await shot(page, '04-dashboard')]
     const b = brandCheck(await visibleText(page))
     record(
-      '1e. Dashboard',
-      'Dashboard renders; "HyperTrade" visible, "OpenAlgo" absent',
-      `requested /dashboard, landed on ${landed}; HyperTrade visible: ${b.hasHyper}; OpenAlgo text: ${b.openalgoHits.length ? JSON.stringify(b.openalgoHits) : 'none'}; console errors: ${consoleErrors.length}`,
-      landed === '/dashboard' && b.hasHyper && b.openalgoHits.length === 0,
+      '1e. Dashboard before broker login',
+      'No broker session: /dashboard redirects to broker login (/broker) as designed; "HyperTrade" visible, "OpenAlgo" absent',
+      `requested /dashboard, landed on ${landed}${landed === '/broker' ? ' (redirects to broker login as designed)' : ''}; HyperTrade visible: ${b.hasHyper}; OpenAlgo text: ${b.openalgoHits.length ? JSON.stringify(b.openalgoHits) : 'none'}; console errors: ${consoleErrors.length}`,
+      landed === '/broker' && b.hasHyper && b.openalgoHits.length === 0,
       ev,
     )
   }
 
-  // ---- 2. API key ----
+  // ---- 2. API key, from the /apikey page as a trader reads it ----
   let apiKey = ''
   {
-    const r = await page.evaluate(async () => {
-      const res = await fetch('/apikey', { headers: { Accept: 'application/json' }, credentials: 'include' })
-      const t = await res.text()
-      return { status: res.status, text: t }
-    })
-    let j = null
+    consoleErrors = []
+    await page.goto(`${BASE}/apikey`)
+    await settle(page)
+    const landed = new URL(page.url()).pathname
+    // Screenshot while the key is still masked.
+    const ev = [await shot(page, '05-apikey-page')]
+    const b = brandCheck(await visibleText(page))
+    let shown = ''
+    let note = ''
     try {
-      j = JSON.parse(r.text)
-    } catch {}
-    let viaUi = false
-    if (r.status === 200 && j && j.api_key) {
-      apiKey = j.api_key
-      viaUi = true
-    } else {
-      // Try the regenerate endpoint the API key page uses.
-      const g = await page.evaluate(async () => {
-        const c = await fetch('/auth/csrf-token', { credentials: 'include' }).then((x) => x.json()).catch(() => ({}))
-        const res = await fetch('/apikey', {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': c.csrf_token || '' },
-          body: JSON.stringify({}),
-        })
-        return { status: res.status, text: (await res.text()).slice(0, 400) }
-      })
-      let gj = null
-      try {
-        gj = JSON.parse(g.text)
-      } catch {}
-      if (g.status === 200 && gj && gj.api_key) {
-        apiKey = gj.api_key
-        viaUi = true
-      } else {
-        await page.goto(`${BASE}/apikey`)
-        await settle(page)
-        const ev = [await shot(page, '05-apikey-page')]
-        const uiMsg = `GET /apikey (JSON) -> ${r.status} ${r.text.slice(0, 200)}; POST /apikey (regenerate) -> ${g.status} ${g.text.slice(0, 200)}; /apikey page landed on ${new URL(page.url()).pathname}`
-        apiKey = readKeyFromDb(USER)
-        record(
-          '2. Get API key from the UI/endpoint',
-          'Signed-in owner can view or generate the API key',
-          `${uiMsg}. Fallback for the remaining steps: key read from the database with the product's get_api_key_for_tradingview(): ${apiKey ? 'found' : 'not found'}`,
-          false,
-          ev,
-        )
-      }
+      await page.getByRole('button', { name: 'Show API key' }).click({ timeout: 10000 })
+      await page.waitForTimeout(300)
+      shown = ((await page.locator('code').first().innerText()) || '').trim()
+    } catch (e) {
+      note = `could not reveal the key: ${String(e).slice(0, 160)}`
     }
-    if (apiKey) secrets.add(apiKey)
-    if (viaUi) record('2. Get API key from the UI/endpoint', 'Signed-in owner can view or generate the API key', `API key obtained (${apiKey.slice(0, 4)}...[redacted])`, true)
+    const revealed = shown && !shown.includes('\u2022') && /^[A-Za-z0-9_-]{16,}$/.test(shown)
+    if (revealed) {
+      apiKey = shown
+      secrets.add(apiKey)
+    }
+    record(
+      '2. Get the API key from the /apikey page (no broker login)',
+      'Signed-in owner opens /apikey before any broker login, clicks Show API key and reads the full key; "OpenAlgo" absent',
+      `landed on ${landed}; key revealed in the UI: ${revealed ? `yes (${apiKey.slice(0, 4)}...[redacted])` : `no${note ? `, ${note}` : `, shown text ${JSON.stringify(shown.slice(0, 20))}`}`}; HyperTrade visible: ${b.hasHyper}; OpenAlgo text: ${b.openalgoHits.length ? JSON.stringify(b.openalgoHits) : 'none'}; console errors: ${consoleErrors.length}`,
+      landed === '/apikey' && Boolean(revealed) && b.hasHyper && b.openalgoHits.length === 0,
+      ev,
+    )
   }
   if (!apiKey) {
-    record('3-5. REST and MCP', 'API key available', 'No API key; REST and MCP steps skipped', false)
+    record('3-5. REST and MCP', 'API key available', 'No API key from the UI; REST and MCP steps skipped', false)
     await finish(browser)
     return
   }
 
-  // ---- 3. REST ----
-  let keyAccepted = false
+  // ---- 3. REST with no broker session ----
   let restMode = null
+  const noBrokerExpect = '403 with "Your API key is valid, but no broker is connected..." (no "openalgo", not "Invalid API key")'
+  const restShow = (r) => `HTTP ${r.status} ${r.text}`
   {
     const r = await api('ping', { apikey: apiKey })
-    record('3a. POST /api/v1/ping', 'status success', `HTTP ${r.status} ${r.text}`, r.status === 200 && r.json?.status === 'success')
+    record('3a. POST /api/v1/ping (valid key, no broker)', noBrokerExpect, restShow(r), noBroker(r) && !/openalgo/i.test(r.text))
+  }
+  {
+    const r = await api('ping', { apikey: 'e2e-not-a-real-key-0000000000000000' })
+    record(
+      '3b. POST /api/v1/ping (unknown key)',
+      '403 with "Invalid API key. Copy the key again from the API Key page in HyperTrade..."',
+      restShow(r),
+      r.status === 403 && INVALID_KEY.test(r.json?.message || '') && !/openalgo/i.test(r.text),
+    )
   }
   {
     const r = await api('brokerstatus', { apikey: apiKey })
-    keyAccepted = r.status === 200 && r.json?.status === 'success'
-    record('3b. POST /api/v1/brokerstatus', 'logged_in false (no broker session)', `HTTP ${r.status} ${r.text}`, r.status === 200 && r.json?.data?.logged_in === false)
+    restMode = r.json?.data?.mode
+    record('3c. POST /api/v1/brokerstatus', '200, data.logged_in false, data.broker null (no broker session)', restShow(r), r.status === 200 && r.json?.data?.logged_in === false && r.json?.data?.broker == null)
   }
   {
     const t = await api('analyzer/toggle', { apikey: apiKey, mode: true })
     const s = await api('analyzer', { apikey: apiKey })
-    const mode = s.json?.data?.mode
+    const toggled = t.status === 200 && s.json?.data?.mode === 'analyze'
     record(
-      '3c. Sandbox on: POST /api/v1/analyzer/toggle {mode:true}, then /api/v1/analyzer',
-      'toggle succeeds; mode "analyze"',
-      `toggle: HTTP ${t.status} ${t.text}; status: HTTP ${s.status} ${s.text}`,
-      t.status === 200 && mode === 'analyze',
+      '3d. Sandbox on: POST /api/v1/analyzer/toggle {mode:true}, then /api/v1/analyzer',
+      `Sandbox switched on, or ${noBrokerExpect} on both`,
+      `toggle: ${restShow(t)}; status: ${restShow(s)}`,
+      toggled || (noBroker(t) && noBroker(s)),
     )
     const b = await api('brokerstatus', { apikey: apiKey })
+    const want = toggled ? 'analyze' : restMode
     restMode = b.json?.data?.mode
-    record('3d. brokerstatus mode after toggle', 'data.mode "analyze"', `HTTP ${b.status} ${b.text}`, b.json?.data?.mode === 'analyze')
+    record('3e. brokerstatus mode after the toggle', `data.mode "${want}" (${toggled ? 'toggle accepted' : 'toggle refused, mode unchanged'}), logged_in false`, restShow(b), b.json?.data?.mode === want && b.json?.data?.logged_in === false)
   }
 
-  // ---- 4. placeorder in Sandbox with no broker ----
+  // ---- 4. placeorder with no broker ----
   {
     const r = await api('placeorder', {
       apikey: apiKey,
@@ -331,16 +320,11 @@ async function main() {
       pricetype: 'MARKET',
       product: 'MIS',
     })
-    const msg = r.json?.message || ''
-    // A refusal must name the real cause. Calling a key "invalid" that
-    // brokerstatus accepted moments ago (3b) is a wrong cause, not a clear one.
-    const blamesKey = /invalid .*api ?key/i.test(msg) && keyAccepted
-    const ok = (r.status === 200 && r.json?.status === 'success') || (r.status < 500 && r.json?.status === 'error' && msg.length > 0 && !blamesKey)
     record(
-      '4. POST /api/v1/placeorder (Sandbox, no broker session)',
-      'Order accepted into Sandbox, or a clear refusal that names the cause (no 5xx)',
-      `HTTP ${r.status} ${r.text}`,
-      ok,
+      '4. POST /api/v1/placeorder (no broker session)',
+      `Order accepted into Sandbox, or ${noBrokerExpect}; never a 5xx`,
+      restShow(r),
+      (r.status === 200 && r.json?.status === 'success') || (noBroker(r) && !/openalgo/i.test(r.text)),
     )
   }
 
@@ -372,7 +356,7 @@ async function main() {
       try {
         stj = unwrapMcp(JSON.parse(st?.text || ''))
       } catch {}
-      record('5b. MCP broker_login_status', `logged_in false, mode equal to what REST reported in 3d (${restMode}), no token or key`, `${st ? st.text.replace(/\s+/g, ' ') : 'not called'}`, stj?.data?.logged_in === false && stj?.data?.mode === restMode && !/token|secret/i.test(JSON.stringify(stj?.data || {})))
+      record('5b. MCP broker_login_status', `logged_in false, mode equal to what REST reported in 3e (${restMode}), no token or key`, `${st ? st.text.replace(/\s+/g, ' ') : 'not called'}`, stj?.data?.logged_in === false && stj?.data?.mode === restMode && !/token|secret/i.test(JSON.stringify(stj?.data || {})))
       const lk = out.calls?.broker_login_link
       let lkj = null
       try {
@@ -384,7 +368,7 @@ async function main() {
   }
 
   // ---- 6. Page tour ----
-  const pages = ['/dashboard', '/broker', '/tools', '/python', '/flow', '/strategy', '/analyzer', '/apikey', '/download']
+  const pages = ['/dashboard', '/broker', '/apikey', '/profile', '/devices', '/tools', '/python', '/flow', '/strategy', '/analyzer', '/trading', '/download']
   for (const p of pages) {
     consoleErrors = []
     let navError = ''
@@ -397,15 +381,22 @@ async function main() {
     const landed = new URL(page.url()).pathname
     const name = `page${p.replace(/\//g, '-')}`
     const ev = [await shot(page, name)]
-    const b = brandCheck(await visibleText(page))
+    const text = await visibleText(page)
+    const b = brandCheck(text)
     const errs = [...new Set(consoleErrors)]
+    const own = PRE_BROKER_PAGES.has(p)
     const problems = []
     if (navError) problems.push(`navigation error: ${navError}`)
-    if (landed !== p) problems.push(`redirected to ${landed}`)
+    if (own && landed !== p) problems.push(`redirected to ${landed}, expected to render at ${p}`)
+    if (!own && landed !== '/broker') problems.push(`landed on ${landed}, expected the broker login redirect to /broker`)
     if (!b.hasHyper) problems.push('HyperTrade not visible')
     if (b.openalgoHits.length) problems.push(`OpenAlgo text: ${JSON.stringify(b.openalgoHits)}`)
     if (errs.length) problems.push(`console errors (${errs.length}): ${JSON.stringify(errs.slice(0, 3))}`)
-    record(`6. Page ${p}`, 'renders at its own path; HyperTrade visible; no OpenAlgo text; no console errors', problems.length ? problems.join('; ') : `rendered at ${landed}, clean`, problems.length === 0, ev)
+    const ok = own ? `rendered at ${landed}, clean` : `redirects to broker login as designed (landed on ${landed}), clean`
+    const expected = own
+      ? 'renders at its own path before any broker login; HyperTrade visible; no OpenAlgo text; no console errors'
+      : 'no broker session: redirects to broker login (/broker) as designed; HyperTrade visible; no OpenAlgo text; no console errors'
+    record(`6. Page ${p}`, expected, problems.length ? problems.join('; ') : ok, problems.length === 0, ev)
   }
 
   await finish(browser)
@@ -429,7 +420,12 @@ async function finish(browser) {
     '',
   ]
   if (results.mcpTools) lines.push('## MCP tools listed', '', results.mcpTools.map((t) => `\`${t}\``).join(', '), '')
-  fs.writeFileSync(path.join(OUT_DIR, 'e2e-results.md'), redact(lines.join('\n')))
+  // Keep the hand-written notes section of the previous file, if any.
+  const outFile = path.join(OUT_DIR, 'e2e-results.md')
+  const NOTES = '## Notes on this run (written by hand'
+  const prev = fs.existsSync(outFile) ? fs.readFileSync(outFile, 'utf8') : ''
+  if (prev.includes(NOTES)) lines.push(prev.slice(prev.indexOf(NOTES)).trimEnd(), '')
+  fs.writeFileSync(outFile, redact(lines.join('\n')))
   console.log(`\n${pass}/${results.length} passed; wrote ${path.join(OUT_DIR, 'e2e-results.md')}`)
 }
 
