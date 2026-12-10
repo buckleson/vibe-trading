@@ -32,7 +32,12 @@ import {
   useEngineReadiness,
   useEngineSetupReason,
 } from '@/lib/agent/engines'
-import { modelLine, readConversation, writeConversation } from '@/lib/agent/floatingChat'
+import {
+  detectedEngineReason,
+  modelLine,
+  readConversation,
+  writeConversation,
+} from '@/lib/agent/floatingChat'
 import { hydrateMessages } from '@/lib/agent/hydrate'
 import { useAgentStream } from '@/lib/agent/useAgentStream'
 import { useModelChoice } from '@/lib/agent/useModelChoice'
@@ -108,6 +113,10 @@ export function FloatingAgentWindow({ onClose }: FloatingAgentWindowProps) {
   const line = modelLine(shownRow, readiness)
 
   const engineReason = useEngineSetupReason(!loading && !configured)
+  const foundEngines = useEngineReadiness(!loading && !configured)
+  const setupReason =
+    engineReason ??
+    detectedEngineReason(foundEngines ? [...foundEngines.engines.values()] : undefined)
 
   // The conversation is remembered per trader, so a reload or a visit to
   // another page picks the same one up. Only a named conversation is written:
@@ -257,7 +266,7 @@ export function FloatingAgentWindow({ onClose }: FloatingAgentWindowProps) {
       </div>
 
       {!loading && !configured ? (
-        <AgentSetupGate compact to="/agent/config/engines" reason={engineReason} />
+        <AgentSetupGate compact to="/agent/config/engines" reason={setupReason} />
       ) : (
         <>
           <div

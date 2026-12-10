@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EngineReadiness } from '@/lib/agent/engines'
 import { claudeSnapshot, engineModelRow, modelRow } from '@/test/engineFixtures'
 import {
+  detectedEngineReason,
   modelLine,
   readConversation,
   readOpen,
@@ -170,5 +171,38 @@ describe('modelLine', () => {
 
   it('says no model is picked when there is none', () => {
     expect(modelLine(null, null)).toBe('No model picked')
+  })
+})
+
+describe('detectedEngineReason', () => {
+  it('says nothing when no engine was found', () => {
+    expect(detectedEngineReason(undefined)).toBeUndefined()
+    expect(detectedEngineReason([claudeSnapshot({ installed: false, path: null })])).toBeUndefined()
+  })
+
+  it('points a found, untested engine at its safety test', () => {
+    expect(
+      detectedEngineReason([claudeSnapshot({ version: '2.1.341', path: '/opt/node22/bin/claude' })])
+    ).toBe(
+      'Claude Code 2.1.341 was found at /opt/node22/bin/claude. Run its one-time safety test in Engines, then pick it here.'
+    )
+  })
+
+  it('asks a found engine that is signed out to sign in first', () => {
+    expect(
+      detectedEngineReason([
+        claudeSnapshot({ version: '2.1.341', path: '/opt/node22/bin/claude', signed_in: false }),
+      ])
+    ).toBe(
+      'Claude Code 2.1.341 was found at /opt/node22/bin/claude, but it is not signed in. Sign in to it from Engines, then pick it here.'
+    )
+  })
+
+  it('says nothing for an engine that already passed its test', () => {
+    expect(detectedEngineReason([claudeSnapshot({ confinement: 'confined' })])).toBeUndefined()
+  })
+
+  it('skips an engine that cannot run on this server', () => {
+    expect(detectedEngineReason([claudeSnapshot({ available: false })])).toBeUndefined()
   })
 })

@@ -4,6 +4,7 @@
  */
 
 import type { AgentModel } from '@/api/agent'
+import type { EngineSnapshot } from '@/api/agentEngines'
 import { type EngineReadiness, engineKindOf, isEngineModel } from '@/lib/agent/engines'
 
 const OPEN_KEY = 'oa-agent-float-open'
@@ -78,4 +79,24 @@ export function modelLine(
   if (!engine) return row.display_name || row.model_name
   if (!engine.version || !engine.path) return engine.title
   return `${engine.title} ${engine.version}, detected at ${engine.path}`
+}
+
+/**
+ * What to say when nothing answers yet but a CLI was found on this computer.
+ * Without it a trader with Claude Code installed is told to add an API key,
+ * which sends them the wrong way: the engine needs only its one-time safety test.
+ */
+export function detectedEngineReason(
+  engines: readonly EngineSnapshot[] | undefined
+): string | undefined {
+  const found = engines?.find((engine) => engine.available && engine.installed && engine.path)
+  if (!found) return undefined
+  const name = found.version ? `${found.title} ${found.version}` : found.title
+  if (found.signed_in === false) {
+    return `${name} was found at ${found.path}, but it is not signed in. Sign in to it from Engines, then pick it here.`
+  }
+  if (found.confinement !== 'confined') {
+    return `${name} was found at ${found.path}. Run its one-time safety test in Engines, then pick it here.`
+  }
+  return undefined
 }

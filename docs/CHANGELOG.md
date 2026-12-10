@@ -8,6 +8,38 @@ fix, live in [docs/releases](releases/).
 
 ## [Unreleased]
 
+### Agent chat window on every page, and MCP code mode
+
+- **A chat button at the bottom right of every page** opens a chat window on
+  the same agent as the Agent page. Its header names the engine in use (for
+  example Claude Code with its version and where it was found) and whether
+  orders go to Sandbox or Live. A conversation follows the trader across pages
+  and reloads, and orders still wait for Approve. When Claude Code is found but
+  not yet tested, the window says so and points to Engines instead of asking
+  for an API key.
+- **MCP code mode.** `OPENALGO_MCP_CODE_MODE=1` makes the local MCP server offer
+  two tools, one to find a tool and one to run a short Python script that calls
+  several, in place of every tool. Read-only mode and the toolset filter still
+  apply; the script runs as the trader's user and is not an operating-system
+  sandbox.
+
+### Demo broker: try HyperTrade without a broker account
+
+- **A new broker, Demo, signs in with one click and needs no keys.** On the
+  Broker page choose Demo and click Login with Demo. HyperTrade opens the
+  dashboard in Sandbox mode, so the first order a trader places works. It lists
+  20 large NSE stocks plus NIFTY and BANKNIFTY, with made-up prices that are the
+  same on every run, move during NSE hours and hold still outside them.
+- **Demo never trades for real.** A Live order, modify or cancel is refused with
+  "Demo has no exchange. Orders run in Sandbox mode. To trade for real, sign in
+  to your broker on the Broker page." Sandbox fills use Demo's prices. Switching
+  to a real broker is the usual switch on the Broker page; close open Demo
+  Sandbox positions first.
+- **Existing installs must list it.** Add `demo` to `VALID_BROKERS` in `.env`
+  (new installs have it). Without it Demo does not show on the Broker page.
+- **Not modelled:** F&O, the margin calculator, GTT orders and order updates.
+  Demo prices are not saved to Historify.
+
 ### Agent connectors: a page for each connector, and a permission for each tool
 
 - **Connectors have their own pages.** Agent settings, Connectors lists every

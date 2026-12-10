@@ -366,6 +366,25 @@ describe('FloatingAgentWindow model', () => {
 })
 
 describe('FloatingAgentWindow setup', () => {
+  it('names a Claude Code found on this computer and its safety test', async () => {
+    configured = false
+    models = []
+    engines = listing([
+      claudeSnapshot({
+        version: '2.1.341',
+        path: '/opt/node22/bin/claude',
+        confinement: 'untested',
+      }),
+    ])
+    open()
+
+    expect(
+      await screen.findByText(
+        'Claude Code 2.1.341 was found at /opt/node22/bin/claude. Run its one-time safety test in Engines, then pick it here.'
+      )
+    ).toBeInTheDocument()
+  })
+
   it('sends the trader to the engine settings when nothing is configured', async () => {
     configured = false
     open()
