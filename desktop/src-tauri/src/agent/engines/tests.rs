@@ -2068,7 +2068,7 @@ mod listing {
             (Some(&st), true, Platform::Windows),
             (None, true, Platform::Posix),
         ] {
-            let v = listing_json(s, refreshing, platform);
+            let v = listing_json(s, refreshing, platform, false);
             assert_eq!(keys(&v), listing_keys);
             assert_eq!(v["engines"].as_array().map(Vec::len), Some(1));
             assert_eq!(keys(row(&v)), expected, "no key missing and none extra");
@@ -2077,7 +2077,7 @@ mod listing {
 
     #[test]
     fn listing_envelope_says_the_shell_and_refreshing() {
-        let v = listing_json(None, true, Platform::Posix);
+        let v = listing_json(None, true, Platform::Posix, false);
         assert_eq!(v["refreshing"], json!(true));
         assert_eq!(
             v["run_as"],
@@ -2085,7 +2085,7 @@ mod listing {
             "the desktop is single-user and local"
         );
         assert_eq!(v["command_shell"], json!("sh"));
-        let v = listing_json(None, false, Platform::Windows);
+        let v = listing_json(None, false, Platform::Windows, false);
         assert_eq!(v["refreshing"], json!(false));
         assert_eq!(v["command_shell"], json!("powershell"));
     }
@@ -2093,7 +2093,7 @@ mod listing {
     #[test]
     fn fields_with_no_desktop_meaning_have_their_fixed_values() {
         let st = state(Some(signed(Some(true), Some(Method::Subscription), None)));
-        let r = listing_json(Some(&st), false, Platform::Posix)["engines"][0].clone();
+        let r = listing_json(Some(&st), false, Platform::Posix, false)["engines"][0].clone();
         assert_eq!(r["kind"], json!("claude_code"));
         assert_eq!(r["title"], json!("Claude Code"));
         assert_eq!(r["available"], json!(true));
@@ -2107,7 +2107,7 @@ mod listing {
         assert_eq!(r["link_hosts"], json!([]));
         assert_eq!(r["models"], Value::Null);
         assert_eq!(r["models_note"], Value::Null);
-        assert_eq!(r["enabled"], json!(false));
+        assert_eq!(r["enabled"], json!(true), "signed in, at the floor");
         assert_eq!(r["cli_path"], Value::Null);
         assert_eq!(
             r["install_command"],
@@ -2125,7 +2125,7 @@ mod listing {
         )));
         st.outdated = true;
         st.reason = Some("Claude Code 2.1.200 is older than 2.1.299".into());
-        let r = listing_json(Some(&st), false, Platform::Posix)["engines"][0].clone();
+        let r = listing_json(Some(&st), false, Platform::Posix, false)["engines"][0].clone();
         assert_eq!(r["needs_update"], json!(true));
         assert_eq!(r["account"], json!("t@example.com"));
         assert_eq!(r["sign_in_method"], json!("api_key"));
@@ -2169,7 +2169,7 @@ mod listing {
             (None, Value::Null),
         ] {
             let st = state(sign_in);
-            let r = listing_json(Some(&st), false, Platform::Posix)["engines"][0].clone();
+            let r = listing_json(Some(&st), false, Platform::Posix, false)["engines"][0].clone();
             assert_eq!(r["signed_in"], expected_signed_in);
             assert_eq!(r["sign_in_method"], Value::Null);
         }
@@ -2181,7 +2181,7 @@ mod listing {
             detail: Some("Claude Code took longer than 8 seconds to report its sign-in.".into()),
             ..SignIn::default()
         }));
-        let r = listing_json(Some(&st), false, Platform::Posix)["engines"][0].clone();
+        let r = listing_json(Some(&st), false, Platform::Posix, false)["engines"][0].clone();
         assert_eq!(r["signed_in"], Value::Null);
         assert!(r["reason"]
             .as_str()
@@ -2190,7 +2190,7 @@ mod listing {
 
     #[test]
     fn before_the_first_check_nothing_reads_signed_out() {
-        let r = listing_json(None, true, Platform::Posix)["engines"][0].clone();
+        let r = listing_json(None, true, Platform::Posix, false)["engines"][0].clone();
         assert_eq!(r["kind"], json!("claude_code"));
         assert_eq!(r["signed_in"], Value::Null, "unknown, never false");
         assert_eq!(r["checked_at"], Value::Null);
@@ -2203,7 +2203,7 @@ mod listing {
     #[test]
     fn the_sign_in_command_is_the_quoted_path_in_use() {
         let st = state(Some(signed(Some(false), None, None)));
-        let r = listing_json(Some(&st), false, Platform::Posix)["engines"][0].clone();
+        let r = listing_json(Some(&st), false, Platform::Posix, false)["engines"][0].clone();
         assert_eq!(
             r["sign_in_command"],
             json!("'/home/a b/.local/bin/claude' auth login")
@@ -2212,7 +2212,7 @@ mod listing {
         gone.installed = false;
         gone.path = None;
         gone.version = None;
-        let r = listing_json(Some(&gone), false, Platform::Posix)["engines"][0].clone();
+        let r = listing_json(Some(&gone), false, Platform::Posix, false)["engines"][0].clone();
         assert_eq!(
             r["sign_in_command"],
             Value::Null,

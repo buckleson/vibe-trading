@@ -9,7 +9,10 @@
 //! - [`request`]: the request's fields; [`build`]: one run's tools, prompt
 //!   and history; [`operator_history`]: the trader's earlier messages the
 //!   web tools may take words from; [`start`] and [`resume`]: a new turn
-//!   and an approval.
+//!   and an approval. A request that names `engine: "claude_code"` is built
+//!   from the same parts but answered by `engines::turn`, and
+//!   [`answer_request`] takes the trader's answer to an order that turn is
+//!   waiting on.
 
 pub mod build;
 pub mod operator_history;
@@ -18,11 +21,13 @@ pub mod request;
 use crate::agent::attachments;
 use crate::agent::contract::frames::{Frame, WireId};
 use crate::agent::conversations::store;
+use crate::agent::engines;
 use crate::agent::run::output::{FrameOut, QUEUE_CAPACITY};
 use crate::agent::run::{self, PausedState, Resume, RunSpec, Start};
 use crate::agent::stream::{Slot, STREAMS_BUSY_MESSAGE};
 use crate::state::AppState;
 use build::{RunParts, Turnkey};
+use engines::bridge::AnswerError;
 use genai::chat::{Binary, ChatMessage, ContentPart, MessageContent};
 use serde_json::{json, Map, Value};
 
@@ -57,6 +62,9 @@ pub async fn start(
     body: Map<String, Value>,
 ) -> Result<Streaming, Refusal> {
     let slot = busy(app)?;
+    if request::engine_of(&body)?.is_some() {
+        return engines::turn::start(app, caller, body, slot).await;
+    }
     let api_key = build::preconditions(app).await?;
     let message = request::message_of(&body)?;
     let surface = request::surface_of(&body)?;
@@ -274,6 +282,38 @@ pub fn cancel(app: &AppState, caller: &Caller, run_id: &str) -> Result<Value, Re
     tracing::info!("Agent run {} cancelled by {}", run_id, caller.user);
     Ok(json!({"status": "success", "message": "Cancellation requested", "run_id": run_id}))
 }
+
+/// `POST /agent/api/chat/{run_id}/requests/{request_id}`: the trader's answer
+/// to an order a Claude Code turn is waiting on. A request that is not this
+/// trader's reads as absent; one that already ended is told so.
+pub fn answer_request(
+    app: &AppState,
+    caller: &Caller,
+    run_id: &str,
+    request_id: &str,
+    body: &Map<String, Value>,
+) -> Result<Value, Refusal> {
+    let (allow, note) = request::answer_of(body)?;
+    match app
+        .agent
+        .engines()
+        .requests()
+        .answer(run_id, request_id, &caller.user, allow, note)
+    {
+        Ok(()) => Ok(json!({"status": "success"})),
+        Err(AnswerError::Unknown) => Err(Refusal::new(404, REQUEST_NOT_FOUND, None)),
+        Err(AnswerError::Answered) => Err(Refusal::new(
+            409,
+            REQUEST_ANSWERED,
+            Some(json!({"kind": "input"})),
+        )),
+    }
+}
+
+/// The answer to a request that is not the trader's or never existed.
+pub const REQUEST_NOT_FOUND: &str = "That request was not found.";
+/// The answer to a request that already ended: answered, expired or with its reply.
+pub const REQUEST_ANSWERED: &str = "This request was already answered";
 
 /// The paused state a resume claimed, ready for the run.
 pub(crate) fn paused_state(row: &store::PausedRow) -> Option<PausedState> {

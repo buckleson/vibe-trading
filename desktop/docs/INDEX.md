@@ -38,6 +38,7 @@ differently from the web, it says so.
 | Writing your own chart indicators for `/trading` | [custom-indicators.md](custom-indicators.md) |
 | Writing studies and strategies in OpenScript for `/trading` | [openscript.md](openscript.md) |
 | Connecting Claude Desktop or Claude Code (MCP), tokens and Remote MCP | [user/mcp.md](user/mcp.md) |
+| Chatting and trading through your own Claude Code in the Agent, with approval for every order | [user/claude-code.md](user/claude-code.md) |
 | Every MCP tool, its inputs and what it returns | [mcp-tool-reference.md](mcp-tool-reference.md) |
 | Something does not work: ports, broker sign-in, master contract, tunnels, a forgotten password | [user/troubleshooting.md](user/troubleshooting.md) |
 

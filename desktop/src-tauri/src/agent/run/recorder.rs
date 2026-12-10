@@ -81,7 +81,12 @@ impl TurnRecorder {
                 self.paused = true;
                 self.notices.push(frame.to_value());
             }
-            Frame::Reasoning { .. } | Frame::ChartCommand { .. } | Frame::Done { .. } => {}
+            // A waiting approval is a moment of the turn, not part of its stored answer.
+            Frame::Reasoning { .. }
+            | Frame::ChartCommand { .. }
+            | Frame::EngineRequest { .. }
+            | Frame::EngineRequestResolved { .. }
+            | Frame::Done { .. } => {}
         }
     }
 

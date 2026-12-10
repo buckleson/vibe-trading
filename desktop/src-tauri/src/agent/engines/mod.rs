@@ -20,6 +20,11 @@
 //! child.
 //!
 //! The task a check runs in holds only the cache, never the app.
+//!
+//! A chat turn through Claude Code ([`turn`]) starts only when [`Engines::ready`]
+//! says so on a check no older than ten minutes; a turn that leaves HyperTrade's
+//! own tools turns Claude Code off for chats until Re-check
+//! ([`Engines::keep_off`]), and at most two turns run at once.
 
 // Test surface (the functions and types `tests.rs` calls, all `pub(crate)`):
 //   read:     version_from, at_least, read_version, parse_auth_status,
@@ -33,6 +38,8 @@
 //   listing:  listing_json, sign_in_command
 //   here:     Engines::{listing, request_refresh, stop}, scratch_dir
 
+pub(crate) mod bridge;
+pub(crate) mod cli;
 pub(crate) mod discover;
 pub(crate) mod listing;
 pub(crate) mod probe;
@@ -40,6 +47,7 @@ pub(crate) mod read;
 pub(crate) mod search;
 pub(crate) mod shim;
 pub(crate) mod spec;
+pub(crate) mod turn;
 
 #[cfg(test)]
 mod tests;
@@ -51,9 +59,12 @@ use probe::{child_env, Platform};
 use search::{build_search_path, login_shell_path, SearchInputs};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use tokio::task::JoinHandle;
+use turn::ready::{self, Ready};
 
 const SCRATCH_REFUSED: &str = "HyperTrade cannot prepare a private folder for Claude Code checks.";
 
@@ -76,7 +87,7 @@ struct Inner {
     search_path: Mutex<Option<Arc<Vec<PathBuf>>>>,
     /// A test's own world: what is searched and what answers.
     #[cfg(test)]
-    seam: Option<Seam>,
+    seam: RwLock<Option<Arc<Seam>>>,
 }
 
 #[cfg(test)]
@@ -86,12 +97,23 @@ struct Seam {
 }
 
 /// The cache of the last check and the one task that refreshes it.
-#[derive(Default)]
 pub(crate) struct Engines {
     inner: Arc<Inner>,
     /// Kept so [`Engines::stop`] can abort it and a second request can see
     /// one is running.
     refresh: Mutex<Option<JoinHandle<()>>>,
+    /// Chat turns running at once.
+    turns: Arc<Semaphore>,
+    /// Requests waiting for the trader, across turns.
+    requests: Arc<bridge::Requests>,
+    /// A turn left HyperTrade's tools: no chat starts until Re-check.
+    kept_off: AtomicBool,
+}
+
+impl Default for Engines {
+    fn default() -> Self {
+        Engines::with_inner(Arc::new(Inner::default()))
+    }
 }
 
 impl Engines {
@@ -109,7 +131,81 @@ impl Engines {
             snapshot.as_ref().map(|s| &s.state),
             self.refreshing(),
             Platform::current(),
+            self.kept_off.load(Ordering::SeqCst),
         )
+    }
+
+    fn with_inner(inner: Arc<Inner>) -> Engines {
+        Engines {
+            inner,
+            refresh: Mutex::new(None),
+            turns: Arc::new(Semaphore::new(spec::MAX_TURNS)),
+            requests: Arc::new(bridge::Requests::new()),
+            kept_off: AtomicBool::new(false),
+        }
+    }
+
+    /// What a chat turn is started from, or the sentence for why none may
+    /// start. A missing or old check starts one and refuses for now.
+    pub(crate) fn ready(&self, scratch: &Path) -> Result<Ready, String> {
+        let fresh = self
+            .inner
+            .snapshot
+            .read()
+            .clone()
+            .filter(|s| s.taken.elapsed() <= spec::READY_TTL);
+        let Some(snapshot) = fresh else {
+            self.request_refresh(scratch, false);
+            return Err(ready::CHECKING.to_string());
+        };
+        let path = ready::verdict(&snapshot.state, self.kept_off.load(Ordering::SeqCst))?;
+        let inputs = self.inputs();
+        let search_path = self.inner.search_path.lock().clone().unwrap_or_default();
+        let argv = shim::resolve_command(path, &search_path, inputs.platform)
+            .map_err(|refused| refused.sentence)?;
+        Ok(Ready {
+            argv,
+            search_path,
+            env: inputs.env,
+            platform: inputs.platform,
+        })
+    }
+
+    /// What the checks search and read: this process's own, or a test's.
+    fn inputs(&self) -> SearchInputs {
+        #[cfg(test)]
+        if let Some(seam) = self.inner.seam.read().as_ref() {
+            return seam.inputs.clone();
+        }
+        SearchInputs::from_process()
+    }
+
+    /// Makes the last check look `taken` old (a test of the ten-minute limit).
+    #[cfg(test)]
+    pub(crate) fn age_snapshot_for_tests(&self, taken: Instant) {
+        let mut slot = self.inner.snapshot.write();
+        if let Some(old) = slot.as_ref() {
+            *slot = Some(Arc::new(Snapshot {
+                state: old.state.clone(),
+                taken,
+            }));
+        }
+    }
+
+    /// A turn took one of Claude Code's own tools: no chat starts until the
+    /// trader presses Re-check.
+    pub(crate) fn keep_off(&self) {
+        self.kept_off.store(true, Ordering::SeqCst);
+    }
+
+    /// A place for one more chat turn, or `None` while two are running.
+    pub(crate) fn admit_turn(&self) -> Option<OwnedSemaphorePermit> {
+        self.turns.clone().try_acquire_owned().ok()
+    }
+
+    /// The requests waiting for the trader.
+    pub(crate) fn requests(&self) -> Arc<bridge::Requests> {
+        self.requests.clone()
     }
 
     fn refreshing(&self) -> bool {
@@ -121,8 +217,12 @@ impl Engines {
 
     /// Starts a check unless one is running; returns whether it did.
     /// `rescan` rebuilds the search path, the login shell's included, as
-    /// Re-check does. Without a running tokio runtime nothing starts.
+    /// Re-check does, and lets chats start again after a keep-off. Without a
+    /// running tokio runtime nothing starts.
     pub(crate) fn request_refresh(&self, scratch: &Path, rescan: bool) -> bool {
+        if rescan {
+            self.kept_off.store(false, Ordering::SeqCst);
+        }
         let mut slot = self.refresh.lock();
         if slot.as_ref().is_some_and(|h| !h.is_finished()) {
             return false;
@@ -140,13 +240,15 @@ impl Engines {
     /// is the production path.
     #[cfg(test)]
     pub(crate) fn for_tests(inputs: SearchInputs, probe: Arc<dyn discover::Probe>) -> Engines {
-        Engines {
-            inner: Arc::new(Inner {
-                seam: Some(Seam { inputs, probe }),
-                ..Inner::default()
-            }),
-            refresh: Mutex::new(None),
-        }
+        let engines = Engines::default();
+        engines.use_seam(inputs, probe);
+        engines
+    }
+
+    /// Gives these engines a world of a test's own (see [`Engines::for_tests`]).
+    #[cfg(test)]
+    pub(crate) fn use_seam(&self, inputs: SearchInputs, probe: Arc<dyn discover::Probe>) {
+        *self.inner.seam.write() = Some(Arc::new(Seam { inputs, probe }));
     }
 
     /// Ends a running check now (sign-out, lock, quit). Its child is killed
@@ -174,8 +276,11 @@ async fn check(inner: &Inner, scratch: &Path, rescan: bool) -> EngineState {
         return EngineState::unchecked(SCRATCH_REFUSED.to_string());
     }
     #[cfg(test)]
-    if let Some(seam) = &inner.seam {
-        let dirs = build_search_path(&seam.inputs, &[]);
+    let seam = inner.seam.read().clone();
+    #[cfg(test)]
+    if let Some(seam) = seam {
+        let dirs = Arc::new(build_search_path(&seam.inputs, &[]));
+        *inner.search_path.lock() = Some(dirs.clone());
         return probe_claude(&dirs, seam.inputs.platform, seam.probe.as_ref()).await;
     }
     let inputs = SearchInputs::from_process();

@@ -61,6 +61,40 @@ pub fn surface_of(body: &Map<String, Value>) -> Result<Surface, Refusal> {
         .ok_or_else(|| Refusal::bad_request("surface must be one of: chat, chart, voice"))
 }
 
+/// The engines a chat request may name instead of a model.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EngineKind {
+    ClaudeCode,
+}
+
+/// The engine the request chose: none when the field is absent or null,
+/// Claude Code for `claude_code`, and a refusal for anything else (an
+/// unknown engine never falls back to a model).
+pub fn engine_of(body: &Map<String, Value>) -> Result<Option<EngineKind>, Refusal> {
+    match body.get("engine") {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::String(s)) if s == crate::agent::engines::spec::KIND => {
+            Ok(Some(EngineKind::ClaudeCode))
+        }
+        Some(_) => Err(Refusal::bad_request("engine must be claude_code")),
+    }
+}
+
+/// The trader's answer to a request a Claude Code turn is waiting on:
+/// `allow` or `deny`, and an optional note.
+pub fn answer_of(body: &Map<String, Value>) -> Result<(bool, Option<&str>), Refusal> {
+    let allow = match body.get("decision").and_then(Value::as_str) {
+        Some("allow") => true,
+        Some("deny") => false,
+        _ => return Err(Refusal::bad_request("decision must be allow or deny")),
+    };
+    match body.get("note") {
+        None | Some(Value::Null) => Ok((allow, None)),
+        Some(Value::String(note)) => Ok((allow, Some(note))),
+        Some(_) => Err(Refusal::bad_request("note must be text")),
+    }
+}
+
 /// An optional per-run reasoning effort.
 pub fn effort_of(body: &Map<String, Value>) -> Result<Option<String>, Refusal> {
     match body.get("reasoning_effort") {

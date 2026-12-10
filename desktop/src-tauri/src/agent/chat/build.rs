@@ -36,27 +36,32 @@ fn internal(context: &str, e: impl std::fmt::Display) -> Refusal {
     Refusal::new(500, "Could not start the agent", None)
 }
 
+/// The trader's API key, or `None` when there is none or it cannot be read.
+/// Read only to learn whether one exists and to hand it to the tools; never
+/// logged (the error is reduced to its kind).
+fn read_api_key(ctx: &crate::state::AppState) -> Option<Secret> {
+    ApiKeyService::current(ctx).unwrap_or_else(|e| {
+        // Only the kind of failure: a decryption error's own text could
+        // quote what it choked on.
+        let kind = e.to_string();
+        tracing::error!(
+            "Could not read the HyperTrade API key: {}",
+            kind.split(':').next().unwrap_or("error")
+        );
+        None
+    })
+}
+
+fn no_api_key() -> Refusal {
+    Refusal::new(409, NO_API_KEY, Some(json!({"kind": "config"})))
+}
+
 /// The setup gate and the trader's API key, refused with 409 when either
 /// is missing (the browser is not the only thing enforcing the gate).
 pub async fn preconditions(app: &Arc<AppState>) -> Result<Secret, Refusal> {
     let resolver = app.agent.resolver();
     let (configured, key) = app
-        .blocking(move |ctx| {
-            let configured = resolver.is_configured(ctx);
-            // Read only to learn whether one exists and to hand it to the
-            // tools; never logged (the error is reduced to its kind).
-            let key = ApiKeyService::current(ctx).unwrap_or_else(|e| {
-                // Only the kind of failure: a decryption error's own text
-                // could quote what it choked on.
-                let kind = e.to_string();
-                tracing::error!(
-                    "Could not read the HyperTrade API key: {}",
-                    kind.split(':').next().unwrap_or("error")
-                );
-                None
-            });
-            Ok((configured, key))
-        })
+        .blocking(move |ctx| Ok((resolver.is_configured(ctx), read_api_key(ctx))))
         .await
         .map_err(|e| internal("Agent preconditions", e))?;
     if !configured {
@@ -66,7 +71,16 @@ pub async fn preconditions(app: &Arc<AppState>) -> Result<Secret, Refusal> {
             Some(json!({"kind": "config", "configured": false})),
         ));
     }
-    key.ok_or_else(|| Refusal::new(409, NO_API_KEY, Some(json!({"kind": "config"}))))
+    key.ok_or_else(no_api_key)
+}
+
+/// The half of [`preconditions`] a Claude Code turn needs: it uses no
+/// configured model, only the trader's API key for the tools.
+pub(crate) async fn api_key_only(app: &Arc<AppState>) -> Result<Secret, Refusal> {
+    app.blocking(|ctx| Ok(read_api_key(ctx)))
+        .await
+        .map_err(|e| internal("Agent API key", e))?
+        .ok_or_else(no_api_key)
 }
 
 /// Python's `int()` of a JSON value.
@@ -262,6 +276,24 @@ async fn reads(
     .map_err(|e| internal("Agent run reads", e))
 }
 
+/// One turn's tools and what the model or the CLI is told, built the same
+/// way for an API model and for Claude Code.
+pub(crate) struct TurnParts {
+    pub(crate) ctx: ToolCtx,
+    pub(crate) system_prompt: String,
+    pub(crate) tools: Vec<Arc<dyn AgentTool>>,
+    pub(crate) history: Vec<ChatMessage>,
+}
+
+/// A failure to build a resume reads "Could not resume the run".
+fn resume_failure(key: &Turnkey, r: Refusal) -> Refusal {
+    if key.resuming && r.status == 500 {
+        Refusal::new(500, "Could not resume the run", None)
+    } else {
+        r
+    }
+}
+
 /// Resolve the model and build the run's context, tools, prompt and
 /// history.
 pub async fn run_parts(app: &Arc<AppState>, key: Turnkey) -> Result<RunParts, Refusal> {
@@ -283,20 +315,30 @@ pub async fn run_parts(app: &Arc<AppState>, key: Turnkey) -> Result<RunParts, Re
             model.display_name
         );
     }
-    let failed = |r: Refusal| {
-        if key.resuming && r.status == 500 {
-            Refusal::new(500, "Could not resume the run", None)
-        } else {
-            r
-        }
-    };
     let client = app
         .agent
         .client()
-        .map_err(|e| failed(internal("Agent model client", e)))?;
+        .map_err(|e| resume_failure(&key, internal("Agent model client", e)))?;
+    let parts = turn_parts(app, &key).await?;
+    tracing::info!("Agent model: {}", model.display_name);
+    Ok(RunParts {
+        effort: effective_effort(&model, key.effort.as_deref()),
+        history: parts.history,
+        ctx: parts.ctx,
+        model,
+        system_prompt: parts.system_prompt,
+        tools: parts.tools,
+        client,
+        session: key.caller.session,
+    })
+}
+
+/// The context, tools, prompt and history of one turn: everything but the
+/// model, so a Claude Code turn is built from the same reads as an API run.
+pub(crate) async fn turn_parts(app: &Arc<AppState>, key: &Turnkey) -> Result<TurnParts, Refusal> {
     let r = reads(app, key.surface, &key.conversation, key.web_search)
         .await
-        .map_err(failed)?;
+        .map_err(|e| resume_failure(key, e))?;
     let trading = key.trading_asked
         && r.settings.trading_enabled
         && (key.surface != Surface::Voice || r.settings.voice_trading_enabled);
@@ -316,12 +358,12 @@ pub async fn run_parts(app: &Arc<AppState>, key: Turnkey) -> Result<RunParts, Re
             .clone()
             .unwrap_or_else(|| uuid::Uuid::new_v4().to_string()),
         user_id: key.caller.user.clone(),
-        api_key: key.api_key,
+        api_key: key.api_key.clone(),
         caps,
         analyzer_mode: r.analyzer,
-        operator_message: key.operator_message,
+        operator_message: key.operator_message.clone(),
         operator_history: r.operator_history,
-        chart_context: key.chart_context,
+        chart_context: key.chart_context.clone(),
         viz: VizSink::new(),
         cancel: CancellationToken::new(),
     };
@@ -334,28 +376,23 @@ pub async fn run_parts(app: &Arc<AppState>, key: Turnkey) -> Result<RunParts, Re
         now: Some(app.now().with_timezone(&chrono_tz::Asia::Kolkata)),
         override_text: r.settings.system_prompt_override.as_deref(),
         extra_sections: extra,
-        extra_runtime_lines: key.runtime_lines,
+        extra_runtime_lines: key.runtime_lines.clone(),
         voice_agent_name: r.settings.voice_agent_name.as_deref(),
         max_chars: Some(prompts::max_prompt_chars()),
         addresses: Some(addresses(app)),
     });
     tracing::info!(
-        "Agent built: model={} surface={} trading={} analyzer={} conversation={}",
-        model.display_name,
+        "Agent built: surface={} trading={} analyzer={} conversation={}",
         key.surface.as_str(),
         trading,
         r.analyzer,
         key.conversation.id
     );
-    Ok(RunParts {
-        effort: effective_effort(&model, key.effort.as_deref()),
+    Ok(TurnParts {
         history: history::replay(&r.history),
         ctx,
-        model,
         system_prompt,
         tools,
-        client,
-        session: key.caller.session,
     })
 }
 

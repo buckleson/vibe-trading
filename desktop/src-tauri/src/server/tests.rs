@@ -257,6 +257,8 @@ mod agent_config;
 mod agent_chatgpt_search;
 // Claude Code detection routes (the engines part of blueprints/agent.py).
 mod agent_engines;
+// A chat answered by Claude Code: its refusals and the approval answer route.
+mod agent_engine_chat;
 // D-006: the Agent's audit trail, read.
 mod agent_audit;
 // The Agent's external data routes (the MCP part of blueprints/agent.py).
@@ -679,6 +681,7 @@ async fn python_paths_are_not_found_and_the_agent_answers() {
         "POST /agent/api/chat/stream",
         "POST /agent/api/chat/confirm",
         "POST /agent/api/chat/{run_id}/cancel",
+        "POST /agent/api/chat/{run_id}/requests/{request_id}",
     ] {
         assert!(agent.iter().any(|r| r == route), "{} is not routed", route);
     }

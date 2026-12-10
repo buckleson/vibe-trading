@@ -32,7 +32,11 @@
 //!   and its stored state; `stream/`: its frames as SSE; `reply`: a refusal
 //!   before anything streams.
 //! - `engines/`: Claude Code found on this computer (its version and
-//!   sign-in, from the program itself), shown in Agent settings.
+//!   sign-in, from the program itself), shown in Agent settings, and a chat
+//!   turn answered by it: `cli/` is its child process and stream-json
+//!   mapper, `bridge/` the loopback tool server it is confined to (every
+//!   order waits for the trader's Approve), and `turn/` the supervisor that
+//!   runs one turn, registered with the run registry like any other.
 //! - `voice/`: the spoken surface (the session mint, its settings and key,
 //!   spoken approval, the spoken-line record).
 //! - `mcp/`: the external data servers the Agent reads over MCP (none is
@@ -52,7 +56,8 @@
 //! a message, so a platform whose Agent cannot work still starts. [`start`]
 //! closes runs a quit left open and sweeps expired approvals once a minute;
 //! [`AgentModule::stop_all`] ends every turn at sign-out, lock, reset and
-//! quit.
+//! quit. A Claude Code turn ends the same way and, on top, kills its child's
+//! whole process tree and refuses whatever still waits for the trader.
 
 pub mod attachments;
 pub mod catalog;

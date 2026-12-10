@@ -99,6 +99,34 @@ pub(crate) const LOGIN_SHELL_CAP: usize = 1024 * 1024;
 /// A shown answer is this old before the next read starts a new check.
 pub(crate) const SNAPSHOT_TTL: Duration = Duration::from_secs(60);
 
+/// The name of the one MCP server a chat turn mounts: HyperTrade's own tools.
+pub(crate) const SERVER_NAME: &str = "hypertrade";
+
+/// What a chat turn adds to the environment of [`super::probe::child_env`].
+/// `ENABLE_TOOL_SEARCH=false` keeps the CLI from deferring the mounted tools
+/// (`--tools ""` leaves its own tool search off, so nothing would load them).
+pub(crate) const TURN_ENV: [(&str, &str); 6] = [
+    ("CLAUDE_CODE_DISABLE_FILE_MENTIONS", "1"),
+    ("CLAUDE_CODE_DISABLE_AUTO_MEMORY", "1"),
+    ("CLAUDE_CODE_DISABLE_BACKGROUND_TASKS", "1"),
+    ("CLAUDE_CODE_DISABLE_CRON", "1"),
+    ("MCP_TOOL_TIMEOUT", "540000"),
+    ("ENABLE_TOOL_SEARCH", "false"),
+];
+
+/// One line of a turn's stdout, and all of it.
+pub(crate) const TURN_LINE_MAX: usize = 4 * 1024 * 1024;
+pub(crate) const TURN_OUTPUT_MAX: usize = 64 * 1024 * 1024;
+/// Chat turns running at once.
+pub(crate) const MAX_TURNS: usize = 2;
+/// A snapshot older than this is not trusted to start a turn.
+pub(crate) const READY_TTL: Duration = Duration::from_secs(600);
+/// What a turn's stderr keeps; the rest is read and dropped so the pipe
+/// never fills.
+pub(crate) const STDERR_KEEP: usize = 16 * 1024;
+/// The `--effort` values the CLI takes; "off" sends none.
+pub(crate) const EFFORTS: [&str; 3] = ["low", "medium", "high"];
+
 static VERSION_LINE: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(r"(?m)^\s*(?P<version>\d+\.\d+\.\d+[0-9A-Za-z.+-]*)\s+\(Claude Code\)\s*$").ok()
 });

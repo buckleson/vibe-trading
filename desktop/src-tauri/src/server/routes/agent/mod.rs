@@ -94,6 +94,11 @@ fn chat_table() -> Vec<RouteSpec> {
         spec("/agent/api/chat/{run_id}/cancel", Method::POST, || {
             post(chat::cancel)
         }),
+        spec(
+            "/agent/api/chat/{run_id}/requests/{request_id}",
+            Method::POST,
+            || post(chat::answer_request),
+        ),
         spec("/agent/api/audit", Method::GET, || get(audit::list)),
         spec("/agent/api/orders/preview", Method::GET, || {
             get(orders::preview)

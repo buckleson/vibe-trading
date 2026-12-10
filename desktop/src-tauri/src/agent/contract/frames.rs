@@ -190,6 +190,42 @@ pub enum Frame {
         #[serde(default)]
         requirements: Vec<Requirement>,
     },
+    /// A Claude Code turn asks the trader to approve one call and the stream
+    /// stays open: the turn waits until the answer, the expiry or the end of
+    /// the turn, and an [`Frame::EngineRequestResolved`] follows (the web's
+    /// `EngineRequest`).
+    EngineRequest {
+        run_id: String,
+        /// What the answer names.
+        request_id: String,
+        /// `order`, or `action` for any other approved tool.
+        kind: String,
+        /// The bare tool name.
+        tool: String,
+        server: Option<String>,
+        /// The arguments as the card shows them, redacted.
+        args: Map<String, Value>,
+        summary: String,
+        /// Required arguments the call lacks; Approve stays off while any is named.
+        missing: Vec<String>,
+        /// Epoch seconds after which the request is declined.
+        expires_at: f64,
+        /// The order goes to the Sandbox. The web's field name.
+        #[serde(default)]
+        paper: bool,
+        #[serde(default)]
+        answered_by: Option<String>,
+    },
+    /// How an [`Frame::EngineRequest`] ended. Every source but `user` is a
+    /// decline.
+    EngineRequestResolved {
+        run_id: String,
+        request_id: String,
+        /// `allow` or `deny`.
+        decision: String,
+        /// `user`, `timeout` or `turn_end`.
+        source: String,
+    },
     /// A message about the run, shown beside the conversation.
     Notice { level: NoticeLevel, message: String },
     /// The turn's running usage.
@@ -220,6 +256,8 @@ impl Frame {
             Frame::Viz { .. } => "viz",
             Frame::ChartCommand { .. } => "chart_command",
             Frame::Confirm { .. } => "confirm",
+            Frame::EngineRequest { .. } => "engine_request",
+            Frame::EngineRequestResolved { .. } => "engine_request_resolved",
             Frame::Notice { .. } => "notice",
             Frame::Usage(_) => "usage",
             Frame::Error { .. } => "error",

@@ -176,10 +176,19 @@ logged and never a `.env` file. Besides these the app reads only
 `APPIMAGE`, on Linux: the AppImage runtime sets it to the `.AppImage` file
 being run (an OS-runtime variable, never set by the trader, carrying no
 secret), and the MCP client configuration names that file instead of the
-temporary mount the binary runs from. The app reads no other variables.
+temporary mount the binary runs from. The app reads no other variables
+of its own; to find and run the trader's Claude Code it passes a child
+process an allowlist of the environment it was started with (PATH, HOME,
+`SystemRoot` on Windows and the like, `agent/engines/probe.rs`), and reads
+PATHEXT and the login shell's PATH for the search.
 (CI's Windows native E2E builds a test-only binary with the `e2e-debug-port`
 feature that also reads `OPENALGO_E2E_DEBUG_PORT` and opens a WebView2
 debugging port; it never ships: `src-tauri/src/e2e.rs`.)
+
+Each Claude Code chat turn also opens one listener of its own, the bridge
+its tools call (`agent/engines/bridge`): `127.0.0.1` on an ephemeral port,
+for that turn only, refusing any request without the turn's 256-bit token
+or with a foreign `Host` or `Origin`. It is never on the LAN or the tunnel.
 
 A port already in use (macOS AirPlay holds 5000 on many Macs) must be reported
 to the user in the app with the fix, never only logged.
@@ -571,6 +580,18 @@ Decided:
     crate that the web's `wars` package wraps with PyO3. Same pairing (QR and
     pair code), session export/import as an encrypted blob, alerts and bot
     commands as the web. The web's notes on `wars` threading do not apply.
+- **Claude Code as an Agent engine** (HyperTrade, 2026-12): the trader's
+  own signed-in `claude` CLI can run a chat turn (`agent/engines`, start at
+  its `mod.rs`; trader guide `docs/user/claude-code.md`). Invariants: the
+  CLI is started with no built-in tools, no hooks, no slash commands, only
+  the turn's bridge as MCP server, in an empty private folder with no
+  `CLAUDE.md`, `.claude` or `.mcp.json` above it; its first stream line must
+  list exactly the bridge tools, and any other tool, hook or subagent line
+  ends the turn and keeps the engine off until Re-check. Every tool on the
+  approval list waits for the trader (one at a time, declined after 300 s or
+  at turn end), is audited once, and runs only if Sandbox or Live is still
+  what it was when the message was sent. The web's Confinement Test is not
+  ported: single user, and the launch check and tripwire cover it.
 - **Agent: back in 1.0.4** (maintainer, 2026-10-27), at parity with the
   web's `/agent`, `/agent/config`, the `/trading` Assistant panel and voice.
   A native Rust Agent with no Python runtime and no agent framework:

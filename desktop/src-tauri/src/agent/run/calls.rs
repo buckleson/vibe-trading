@@ -118,32 +118,7 @@ impl Calls<'_> {
         })
         .await;
         let started = Instant::now();
-        let outcome = match tool_guard::validate(&spec.parameters, &args) {
-            Ok(checked) => {
-                match std::panic::AssertUnwindSafe(tool.call(self.ctx, checked))
-                    .catch_unwind()
-                    .await
-                {
-                    Ok(o) => o,
-                    Err(_) => {
-                        tracing::error!("Agent tool {} failed unexpectedly", spec.name);
-                        ToolOutcome::Retry(format!(
-                            "{} failed inside HyperTrade. This is a platform failure: report it to the user rather than calling the tool again.",
-                            spec.name
-                        ))
-                    }
-                }
-            }
-            Err(refusals) => {
-                tracing::warn!(
-                    "Agent tool {} refused its arguments ({} errors, {} argument keys)",
-                    spec.name,
-                    refusals.len(),
-                    args.len()
-                );
-                ToolOutcome::Retry(tool_guard::correction(spec.name, &refusals, &args))
-            }
-        };
+        let outcome = run_checked(self.ctx, tool, args).await;
         out.send(Frame::ToolEnd {
             id: call_id.into(),
             name: spec.name.into(),
@@ -206,6 +181,43 @@ impl Calls<'_> {
             }
         }
         Ok(outcome)
+    }
+}
+
+/// Check one call's arguments against the tool's schema, then run it
+/// with a panic caught. Sends no frames: [`Calls::execute`] and the Claude
+/// Code bridge each report the call their own way.
+pub(crate) async fn run_checked(
+    ctx: &ToolCtx,
+    tool: &Arc<dyn AgentTool>,
+    args: Map<String, Value>,
+) -> ToolOutcome {
+    let spec = tool.spec();
+    match tool_guard::validate(&spec.parameters, &args) {
+        Ok(checked) => {
+            match std::panic::AssertUnwindSafe(tool.call(ctx, checked))
+                .catch_unwind()
+                .await
+            {
+                Ok(o) => o,
+                Err(_) => {
+                    tracing::error!("Agent tool {} failed unexpectedly", spec.name);
+                    ToolOutcome::Retry(format!(
+                        "{} failed inside HyperTrade. This is a platform failure: report it to the user rather than calling the tool again.",
+                        spec.name
+                    ))
+                }
+            }
+        }
+        Err(refusals) => {
+            tracing::warn!(
+                "Agent tool {} refused its arguments ({} errors, {} argument keys)",
+                spec.name,
+                refusals.len(),
+                args.len()
+            );
+            ToolOutcome::Retry(tool_guard::correction(spec.name, &refusals, &args))
+        }
     }
 }
 

@@ -9,7 +9,7 @@
 use super::spec;
 use std::collections::BTreeMap;
 use std::ffi::{OsStr, OsString};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncReadExt};
@@ -89,6 +89,20 @@ pub(crate) fn env_get<'a>(env: &'a EnvMap, name: &str, platform: Platform) -> Op
     }
 }
 
+/// The home folder a child gets: `USERPROFILE` on Windows, `HOME` elsewhere,
+/// each falling back to the other; an empty value counts as none.
+pub(crate) fn user_home(source: &EnvMap, platform: Platform) -> Option<PathBuf> {
+    let (first, second) = match platform {
+        Platform::Windows => ("USERPROFILE", "HOME"),
+        Platform::Posix => ("HOME", "USERPROFILE"),
+    };
+    [first, second]
+        .iter()
+        .filter_map(|name| env_get(source, name, platform))
+        .find(|value| !value.is_empty())
+        .map(PathBuf::from)
+}
+
 /// The environment for one child, built from the allowlist.
 ///
 /// Holds only the base names, the proxy variables in both spellings, `LC_*`
@@ -139,21 +153,27 @@ pub(crate) fn child_env(
 
 /// Kills the child's whole process group when dropped while armed: a probe
 /// whose future is dropped (the check was stopped) must not leave a node
-/// process behind.
-struct GroupKill {
+/// process behind. On Windows it ends the child's process tree instead.
+pub(crate) struct GroupKill {
     #[cfg(unix)]
     pgid: Option<i32>,
+    #[cfg(windows)]
+    pid: Option<u32>,
 }
 
 impl GroupKill {
-    fn new(child: &Child) -> GroupKill {
+    pub(crate) fn new(child: &Child) -> GroupKill {
         #[cfg(unix)]
         {
             GroupKill {
                 pgid: child.id().and_then(|pid| i32::try_from(pid).ok()),
             }
         }
-        #[cfg(not(unix))]
+        #[cfg(windows)]
+        {
+            GroupKill { pid: child.id() }
+        }
+        #[cfg(not(any(unix, windows)))]
         {
             let _ = child;
             GroupKill {}
@@ -161,10 +181,14 @@ impl GroupKill {
     }
 
     /// The child was reaped: nothing is left to kill, and the id may be reused.
-    fn disarm(&mut self) {
+    pub(crate) fn disarm(&mut self) {
         #[cfg(unix)]
         {
             self.pgid = None;
+        }
+        #[cfg(windows)]
+        {
+            self.pid = None;
         }
     }
 }
@@ -174,6 +198,11 @@ impl Drop for GroupKill {
         #[cfg(unix)]
         if let Some(pgid) = self.pgid.take() {
             kill_group(pgid);
+        }
+        #[cfg(windows)]
+        if let Some(pid) = self.pid.take() {
+            // The future is gone, so nothing can wait: start taskkill and let it run.
+            let _ = windows_taskkill(pid).spawn();
         }
     }
 }
@@ -188,14 +217,49 @@ fn kill_group(pgid: i32) {
     }
 }
 
-fn command_for(argv: &[OsString], env: &EnvMap, cwd: &Path, keep_stderr: bool) -> Option<Command> {
+/// Ends the group of a process that has already been reaped, to take any
+/// straggler with it. The group id cannot be reused while a member lives.
+#[cfg(unix)]
+pub(crate) fn kill_group_of(pid: u32) {
+    if let Ok(pgid) = i32::try_from(pid) {
+        kill_group(pgid);
+    }
+}
+
+/// `taskkill /PID <pid> /T /F` from the system folder, never found on the
+/// search path, with no window.
+#[cfg(windows)]
+fn windows_taskkill(pid: u32) -> std::process::Command {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    // SystemRoot is set by Windows itself for every process.
+    let root = std::env::var_os("SystemRoot").unwrap_or_else(|| OsString::from("C:\\Windows"));
+    let mut cmd =
+        std::process::Command::new(Path::new(&root).join("System32").join("taskkill.exe"));
+    cmd.args(["/PID", &pid.to_string(), "/T", "/F"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .creation_flags(CREATE_NO_WINDOW);
+    cmd
+}
+
+/// Starts `argv` with exactly `env` in `cwd`. `keep_stderr` pipes stderr
+/// (else it goes nowhere); `stdin` pipes stdin (else it is closed).
+pub(crate) fn command_for(
+    argv: &[OsString],
+    env: &EnvMap,
+    cwd: &Path,
+    keep_stderr: bool,
+    stdin: bool,
+) -> Option<Command> {
     let (program, args) = argv.split_first()?;
     let mut cmd = Command::new(program);
     cmd.args(args)
         .env_clear()
         .envs(env)
         .current_dir(cwd)
-        .stdin(Stdio::null())
+        .stdin(if stdin { Stdio::piped() } else { Stdio::null() })
         .stdout(Stdio::piped())
         .stderr(if keep_stderr {
             Stdio::piped()
@@ -226,7 +290,7 @@ fn command_for(argv: &[OsString], env: &EnvMap, cwd: &Path, keep_stderr: bool) -
     Some(cmd)
 }
 
-fn start_error(e: &std::io::Error) -> StartError {
+pub(crate) fn start_error(e: &std::io::Error) -> StartError {
     match e.kind() {
         std::io::ErrorKind::NotFound => StartError::NotFound,
         std::io::ErrorKind::PermissionDenied => StartError::Permission,
@@ -305,7 +369,7 @@ pub(crate) async fn run_probe(
     cap: usize,
     keep_stderr: bool,
 ) -> ProbeOutput {
-    let Some(mut cmd) = command_for(argv, env, cwd, keep_stderr) else {
+    let Some(mut cmd) = command_for(argv, env, cwd, keep_stderr, false) else {
         return ProbeOutput::failed_to_start(StartError::Failed);
     };
     let mut child = match cmd.spawn() {
@@ -345,11 +409,19 @@ pub(crate) async fn run_probe(
     out
 }
 
-/// Kills the child and its group, then reaps it so no zombie is left.
-async fn kill_tree(child: &mut Child) {
+/// Kills the child and its group (on Windows its whole tree), then reaps it
+/// so no zombie is left. The child must not have been reaped yet: its id
+/// is only safe to signal until then.
+pub(crate) async fn kill_tree(child: &mut Child) {
     #[cfg(unix)]
     if let Some(pgid) = child.id().and_then(|pid| i32::try_from(pid).ok()) {
         kill_group(pgid);
+    }
+    #[cfg(windows)]
+    if let Some(pid) = child.id() {
+        if let Ok(mut taskkill) = tokio::process::Command::from(windows_taskkill(pid)).spawn() {
+            let _ = tokio::time::timeout(Duration::from_secs(5), taskkill.wait()).await;
+        }
     }
     let _ = child.start_kill();
     let _ = tokio::time::timeout(Duration::from_secs(2), child.wait()).await;

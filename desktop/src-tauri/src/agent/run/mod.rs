@@ -177,7 +177,7 @@ pub async fn drive(spec: RunSpec, client: Arc<client::ModelClient>, mut out: Fra
         }
         _ = tokio::time::sleep(turn_limit) => {
             cancel.cancel();
-            Some(LoopEnd::Failed(Frame::Error { message: TURN_TOO_LONG_MESSAGE.into(), kind: ErrorKind::Internal }))
+            Some(LoopEnd::Failed(Box::new(Frame::Error { message: TURN_TOO_LONG_MESSAGE.into(), kind: ErrorKind::Internal })))
         }
     };
     let calls_made = turn.calls.made;
@@ -210,7 +210,7 @@ async fn go(turn: &mut Turn<'_>, resume: Option<Answered>, out: &mut FrameOut) -
 
 /// Record a new run before it starts (`running`), so a crash leaves a run
 /// that is closed at the next start and never replayed.
-async fn open_run(ctx: &ToolCtx) {
+pub(crate) async fn open_run(ctx: &ToolCtx) {
     let Some(conversation_id) = ctx.conversation_id else {
         return;
     };
@@ -271,7 +271,7 @@ async fn finish(
             Ending::StillPaused(paused(calls))
         }
         Some(LoopEnd::Failed(frame)) => {
-            out.send(frame).await;
+            out.send(*frame).await;
             out.send(Frame::Done {
                 reason: DoneReason::Incomplete,
             })
@@ -299,6 +299,18 @@ async fn finish(
             Ending::Done(DoneReason::Cancelled)
         }
     }
+}
+
+/// Store a turn that ran outside the model loop (a Claude Code reply): its
+/// run, the messages later turns replay, and the answer. Never fails the
+/// turn; the stream ends when `out` is dropped here.
+pub(crate) async fn record_external_turn(
+    ctx: &ToolCtx,
+    reason: DoneReason,
+    messages: &[ChatMessage],
+    out: FrameOut,
+) {
+    persist(ctx, messages, Ending::Done(reason), out).await;
 }
 
 /// Store the run's messages and status, a pause, and the answer; never

@@ -23,8 +23,8 @@ pub enum LoopEnd {
     Completed,
     /// Calls wait for the trader's approval.
     Paused(Vec<PendingCall>),
-    /// The run failed; the frame says why.
-    Failed(Frame),
+    /// The run failed; the frame says why. Boxed: a frame is large.
+    Failed(Box<Frame>),
     /// A resume whose decisions matched no pending call: it stays paused.
     Unmatched(Vec<PendingCall>),
 }
@@ -116,7 +116,7 @@ impl Turn<'_> {
 
     /// One model request, streamed: prose and reasoning go out as they
     /// arrive; the captured answer, tool calls and usage come back.
-    async fn ask(&mut self, out: &mut FrameOut) -> Result<StreamEnd, Frame> {
+    async fn ask(&mut self, out: &mut FrameOut) -> Result<StreamEnd, Box<Frame>> {
         let mut messages = self.history.to_vec();
         messages.extend(self.messages.iter().cloned());
         // Marked on this request only: the stored run keeps no breakpoint.
@@ -130,10 +130,10 @@ impl Turn<'_> {
         let mut stream = match opened {
             Ok(r) => r.stream,
             Err(StreamOpenError::Credentials(e)) => {
-                return Err(Frame::Error {
+                return Err(Box::new(Frame::Error {
                     message: e.message().to_string(),
                     kind: e.kind(),
-                })
+                }))
             }
             Err(StreamOpenError::Provider(e)) => {
                 return Err(self.provider_error(&read_genai_error(&e)))
@@ -158,11 +158,11 @@ impl Turn<'_> {
         Ok(end)
     }
 
-    fn provider_error(&self, failure: &ProviderFailure) -> Frame {
-        Frame::Error {
+    fn provider_error(&self, failure: &ProviderFailure) -> Box<Frame> {
+        Box::new(Frame::Error {
             message: provider_message(failure, &self.model.provider_kind),
             kind: ErrorKind::Provider,
-        }
+        })
     }
 }
 

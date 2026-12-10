@@ -5,6 +5,7 @@
 use super::discover::EngineState;
 use super::probe::Platform;
 use super::spec;
+use super::turn::ready;
 use serde_json::{json, Value};
 use std::path::Path;
 use std::time::SystemTime;
@@ -77,8 +78,9 @@ fn unix_seconds(at: SystemTime) -> Option<u64> {
 
 /// The one engine's row. With no check finished yet it is installed with
 /// nothing known, as the web's is: the panel shows it checking, and
-/// `checked_at` stays null until the first answer.
-fn row(state: Option<&EngineState>, platform: Platform) -> Value {
+/// `checked_at` stays null until the first answer. `enabled` means Claude
+/// Code can answer a chat now, and `reason` says why when it cannot.
+fn row(state: Option<&EngineState>, platform: Platform, kept_off: bool) -> Value {
     let sign_in = state.and_then(|s| s.sign_in.as_ref());
     let signed_in = sign_in.and_then(|s| s.signed_in);
     let answered = state.is_some_and(|s| s.version.is_some());
@@ -88,11 +90,15 @@ fn row(state: Option<&EngineState>, platform: Platform) -> Value {
         .and_then(|s| s.method)
         .map(|m| m.as_str());
     let path = state.and_then(|s| s.path.as_deref());
-    let reason = state.and_then(|s| {
-        s.reason
-            .clone()
-            .or_else(|| s.sign_in.as_ref().and_then(|i| i.detail.clone()))
-    });
+    let verdict = state.map(|s| ready::verdict(s, kept_off));
+    let enabled = matches!(verdict, Some(Ok(_)));
+    let reason = state
+        .and_then(|s| {
+            s.reason
+                .clone()
+                .or_else(|| s.sign_in.as_ref().and_then(|i| i.detail.clone()))
+        })
+        .or_else(|| verdict.and_then(Result::err));
     json!({
         "kind": spec::KIND,
         "title": spec::TITLE,
@@ -121,7 +127,7 @@ fn row(state: Option<&EngineState>, platform: Platform) -> Value {
         "models": null,
         "models_note": null,
         "checked_at": state.and_then(|s| unix_seconds(s.checked_at)),
-        "enabled": false,
+        "enabled": enabled,
     })
 }
 
@@ -132,9 +138,10 @@ pub(crate) fn listing_json(
     state: Option<&EngineState>,
     refreshing: bool,
     platform: Platform,
+    kept_off: bool,
 ) -> Value {
     json!({
-        "engines": [row(state, platform)],
+        "engines": [row(state, platform, kept_off)],
         "refreshing": refreshing,
         "run_as": null,
         "command_shell": platform.command_shell(),

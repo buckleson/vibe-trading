@@ -1,5 +1,6 @@
 //! `/agent/api/chat`: stream a turn, resume a paused one, stop one (the
-//! web's chat routes). A turn's frames stream as SSE over the POST.
+//! web's chat routes), and answer a request a Claude Code turn is waiting
+//! on. A turn's frames stream as SSE over the POST.
 
 use super::{refused, AgentBody, ApiCaller, Caller, StreamCaller};
 use crate::agent::chat as service;
@@ -51,6 +52,20 @@ pub async fn confirm(
 /// `POST /agent/api/chat/{run_id}/cancel`.
 pub async fn cancel(State(ctx): Ctx, Caller(c): ApiCaller, Path(run_id): Path<String>) -> Response {
     match service::cancel(&ctx, &c, &run_id) {
+        Ok(v) => json_response(StatusCode::OK, v),
+        Err(e) => refused(e),
+    }
+}
+
+/// `POST /agent/api/chat/{run_id}/requests/{request_id}`: the trader's answer
+/// to an order a Claude Code turn is waiting on.
+pub async fn answer_request(
+    State(ctx): Ctx,
+    Caller(c): ApiCaller,
+    Path((run_id, request_id)): Path<(String, String)>,
+    AgentBody(body): AgentBody,
+) -> Response {
+    match service::answer_request(&ctx, &c, &run_id, &request_id, &body) {
         Ok(v) => json_response(StatusCode::OK, v),
         Err(e) => refused(e),
     }
