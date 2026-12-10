@@ -8,6 +8,10 @@ name: Desktop release
 on:
   push:
     tags: ["v*"]
+    # The development branch builds a draft release when the desktop changes,
+    # because a manual run needs this file on the default branch first.
+    branches: ["claude/sweet-wozniak-kmwt3k"]
+    paths: ["desktop/**", ".github/workflows/desktop-release.yml"]
   workflow_dispatch:
 
 permissions:
