@@ -28,6 +28,10 @@ A built-in agent, on its own page and as the Assistant panel beside the
 - Models from OpenAI, Anthropic, Gemini and other providers, a ChatGPT Plus
   or Pro plan, or a local model through Ollama or any OpenAI-compatible
   server; keys kept encrypted in HyperTrade's data, never in a file
+- Claude Code can answer in the chat from the model menu (Agent settings,
+  Engines shows whether it is installed and signed in); every order it asks
+  for waits for your approval, and goes where the Sandbox switch was when you
+  sent the message
 
 ## Build
 

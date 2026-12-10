@@ -3,6 +3,24 @@
 All notable changes to OpenAlgo Desktop are recorded here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+Agent settings show Claude Code when it is installed: its version, where it
+was found and whether it is signed in, with the sign-in command to copy.
+
+Claude Code can now answer in the Agent chat: choose it in the chat's model
+menu once it is installed (version 2.1.299 or later) and signed in. It uses
+only HyperTrade's tools. Its own tools, hooks, slash commands and file
+mentions are switched off, and HyperTrade checks that on every reply and
+stops the reply, and keeps Claude Code off until you press Re-check, if it is
+not so. Every order it asks for waits for your Approve on a card in the
+chat. The request is declined after 5 minutes, or when the reply ends or you
+press Stop, and an approved order goes where the Sandbox switch was when you
+sent your message. If the switch moves while the reply is running, nothing is
+sent. Chats with Claude Code take text only (no attached files), the voice
+and `/trading` panels still use your API model, and two Claude Code replies
+can run at once. See `docs/user/claude-code.md`.
+
 ## 1.0.12
 
 OpenAlgo web's fixes outside the Agent from 3 to 8 December: web release

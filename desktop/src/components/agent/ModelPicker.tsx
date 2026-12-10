@@ -32,6 +32,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ChevronDown, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { type AgentModel, agentQueryKeys, listModels, type ReasoningEffort } from '@/api/agent'
+import type { ClaudeCodeRow } from '@/api/agentEngines'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -74,6 +75,14 @@ export interface ModelPickerProps {
    */
   effort?: ReasoningEffort
   onEffortChange?: (effort: ReasoningEffort) => void
+  /**
+   * Desktop: Claude Code as a choice above the models. All three travel
+   * together; without `engineRow` (the /trading panel) the menu has no such
+   * row. Choosing a model clears the engine.
+   */
+  engine?: 'claude_code' | null
+  onEngineChange?: (engine: 'claude_code' | null) => void
+  engineRow?: ClaudeCodeRow | null
   disabled?: boolean
   className?: string
 }
@@ -96,6 +105,9 @@ export function ModelPicker({
   onChange,
   effort = 'off',
   onEffortChange,
+  engine = null,
+  onEngineChange,
+  engineRow = null,
   disabled = false,
   className,
 }: ModelPickerProps) {
@@ -111,8 +123,13 @@ export function ModelPicker({
   const defaultModel = models.find((model) => model.is_default) ?? null
   // Null means "whatever the server calls default", so the trigger shows that
   // row rather than an empty box the operator has to interpret.
-  const selectedId = value ?? defaultModel?.id ?? null
-  const selected = models.find((model) => model.id === selectedId) ?? defaultModel
+  // Desktop: only a ready row can be the engine in force; anything else runs
+  // on the model.
+  const onEngine = engine === 'claude_code' && engineRow?.ready === true
+  const selectedId = onEngine ? null : (value ?? defaultModel?.id ?? null)
+  const selected = onEngine
+    ? null
+    : (models.find((model) => model.id === selectedId) ?? defaultModel)
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -125,17 +142,21 @@ export function ModelPicker({
   }, [models, query])
 
   if (isLoading) return <Placeholder text="Loading models" className={className} />
-  if (models.length === 0) return <Placeholder text="No enabled model" className={className} />
+  if (models.length === 0 && !engineRow)
+    return <Placeholder text="No enabled model" className={className} />
 
-  const selectedLabel = selected?.display_name || selected?.model_name || 'Select a model'
-  const selectedOnPlan = isSubscriptionModel(selected?.model_name)
+  const selectedLabel = onEngine
+    ? 'Claude Code'
+    : selected?.display_name || selected?.model_name || 'Select a model'
+  const selectedOnPlan = !onEngine && isSubscriptionModel(selected?.model_name)
+  const engineBilling = engineRow?.method === 'api_key' ? 'on API key' : 'on subscription'
   const showSearch = models.length > SEARCH_THRESHOLD
   // Not every model thinks. GPT-4 and GPT-4o take no reasoning effort, and the
   // backend refuses to send one for them whatever is asked, so offering the
   // menu would be a control that silently does nothing. The row's flag is
   // resolved against LiteLLM's own table on the server, so this is the same
   // answer the run will act on rather than a second opinion.
-  const canReason = selected?.supports_reasoning ?? false
+  const canReason = onEngine || (selected?.supports_reasoning ?? false)
   const showEffort = Boolean(onEffortChange) && canReason
 
   const modelList = (
@@ -155,11 +176,36 @@ export function ModelPicker({
           />
         </div>
       )}
+      {engineRow && (
+        <DropdownMenuRadioGroup
+          value={onEngine ? 'claude_code' : ''}
+          onValueChange={(next) => {
+            if (next === 'claude_code' && engineRow.ready) onEngineChange?.('claude_code')
+          }}
+        >
+          <DropdownMenuRadioItem
+            value="claude_code"
+            disabled={!engineRow.ready}
+            title={engineRow.ready ? undefined : (engineRow.reason ?? undefined)}
+            className="text-xs"
+          >
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate">{engineRow.label}</span>
+              {!engineRow.ready && engineRow.reason && (
+                <span className="text-[10px] whitespace-normal text-muted-foreground">
+                  {engineRow.reason}
+                </span>
+              )}
+            </span>
+          </DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+      )}
       <DropdownMenuRadioGroup
         value={selectedId === null ? '' : String(selectedId)}
         onValueChange={(next) => {
           const parsed = Number(next)
           onChange(Number.isFinite(parsed) ? parsed : null)
+          onEngineChange?.(null)
         }}
       >
         {filtered.map((model) => (
@@ -192,7 +238,7 @@ export function ModelPicker({
             </span>
           </DropdownMenuRadioItem>
         ))}
-        {filtered.length === 0 && (
+        {filtered.length === 0 && models.length > 0 && (
           <p className="px-2 py-3 text-center text-xs text-muted-foreground">
             No model matches that.
           </p>
@@ -210,9 +256,11 @@ export function ModelPicker({
           size="sm"
           className={cn('h-8 w-auto gap-1.5 px-2.5 text-xs font-normal', className)}
           aria-label={
-            selectedOnPlan
-              ? `Model ${selectedLabel}, on your ChatGPT plan, reasoning ${effortLabel(effort)}. Change either.`
-              : `Model ${selectedLabel}, reasoning ${effortLabel(effort)}. Change either.`
+            onEngine
+              ? `Claude Code, ${engineBilling}, reasoning ${effortLabel(effort)}. Change either.`
+              : selectedOnPlan
+                ? `Model ${selectedLabel}, on your ChatGPT plan, reasoning ${effortLabel(effort)}. Change either.`
+                : `Model ${selectedLabel}, reasoning ${effortLabel(effort)}. Change either.`
           }
           title={
             selectedOnPlan
@@ -225,6 +273,7 @@ export function ModelPicker({
               before a question is sent, and it is the only place the billing
               path of the turn about to run is visible. */}
           {selectedOnPlan && <span className="shrink-0 text-muted-foreground">on plan</span>}
+          {onEngine && <span className="shrink-0 text-muted-foreground">{engineBilling}</span>}
           {showEffort && (
             <span className="shrink-0 text-muted-foreground">{effortLabel(effort)}</span>
           )}

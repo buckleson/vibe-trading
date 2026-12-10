@@ -48,6 +48,11 @@ claude mcp add --transport http hypertrade HOST/mcp
 Claude signs in through the OAuth screen of your server. See
 `install/Remote-MCP-readme.md`.
 
+HyperTrade Desktop users: to chat with Claude Code inside the app, choose it in
+the Agent chat's model menu (every order waits for your Approve). To use it
+from your own terminal instead, create a token in the AI clients (MCP) card on
+the API Key page and run the command it shows; orders follow the Sandbox switch.
+
 ## 3. Claude Desktop
 
 Edit `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/`,

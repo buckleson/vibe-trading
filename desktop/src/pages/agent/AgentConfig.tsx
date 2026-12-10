@@ -36,7 +36,8 @@
  * render error so one broken panel cannot take the other two down with it.
  *
  * Desktop: a Trading safety section follows Trading (decision 1 of the 1.0.4
- * plan: every setting reachable in the app).
+ * plan: every setting reachable in the app). An Engines section follows the
+ * ChatGPT subscription and shows whether Claude Code is installed and signed in.
  */
 
 import { ArrowLeft, Plus } from 'lucide-react'
@@ -52,6 +53,7 @@ import { TradingPanel } from '@/components/agent/config/TradingPanel'
 import { TradingSafetyPanel } from '@/components/agent/config/TradingSafetyPanel'
 import { VoicePanel } from '@/components/agent/config/VoicePanel'
 import { WebSearchPanel } from '@/components/agent/config/WebSearchPanel'
+import { AgentEnginesPanel } from '@/components/desktop/AgentEnginesPanel'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { Navbar } from '@/components/layout/Navbar'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -143,6 +145,11 @@ export default function AgentConfig() {
                 where they land. */}
             <Section name="The ChatGPT subscription">
               <ChatGptSubscriptionPanel />
+            </Section>
+            {/* Desktop: Claude Code detection only; the web's EnginesPanel
+                replaces this with the engines in 1.0.13. */}
+            <Section name="Engines">
+              <AgentEnginesPanel />
             </Section>
             <Section name="Trading">
               <TradingPanel />

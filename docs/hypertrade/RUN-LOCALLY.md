@@ -141,6 +141,15 @@ API keys for other providers (OpenAI, Anthropic, Gemini and more) go in Agent
 settings, Models. Telegram and WhatsApp are under Chat apps, MCP servers under
 Connectors.
 
+Desktop: HyperTrade Desktop finds Claude Code and shows its version and
+sign-in under Agent settings, Engines, and Claude Code can answer in the Agent
+chat: choose it in the chat's model menu. Every order it asks for waits for your
+Approve and goes where the Sandbox switch was when you sent the message (see
+`desktop/docs/user/claude-code.md`). To work from Claude Code in your own
+terminal instead, create a token in the AI clients (MCP) card on the API Key
+page and run the command it shows; its orders follow the Sandbox switch as they
+are sent.
+
 The safety test needs Claude Code to reach Anthropic directly or through a
 proxy that accepts a numeric address: HyperTrade checks where each connection
 goes and then names that address to the proxy, so the program cannot be steered

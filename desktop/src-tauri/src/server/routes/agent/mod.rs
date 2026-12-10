@@ -1,7 +1,7 @@
 //! The web's `blueprints/agent.py`, split by area: the chat routes
 //! ([`chat`]), the conversation routes ([`conversations`]), the
 //! configuration routes ([`config`]: status, catalogue, models, settings),
-//! the ChatGPT plan ([`chatgpt`]), web search ([`websearch`]), the voice
+//! the ChatGPT plan ([`chatgpt`]), Claude Code detection ([`engines`]), web search ([`websearch`]), the voice
 //! routes ([`voice`]), the external data routes ([`external`]), and two
 //! desktop additions: the audit trail's read route ([`audit`], D-006) and
 //! what a paused smart order will send ([`orders`], for the approval card).
@@ -18,6 +18,7 @@ pub mod chat;
 pub mod chatgpt;
 pub mod config;
 pub mod conversations;
+pub mod engines;
 pub mod external;
 pub mod orders;
 pub mod voice;
@@ -50,6 +51,7 @@ pub fn table() -> Vec<RouteSpec> {
     let mut routes = chat_table();
     routes.extend(config::table());
     routes.extend(chatgpt::table());
+    routes.extend(engines::table());
     routes.extend(websearch::table());
     routes.extend(voice::table());
     routes.extend(external::table());

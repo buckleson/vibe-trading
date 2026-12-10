@@ -31,6 +31,8 @@
 //! - `chat/`: the chat service the routes call; `run/`: one turn, its loop
 //!   and its stored state; `stream/`: its frames as SSE; `reply`: a refusal
 //!   before anything streams.
+//! - `engines/`: Claude Code found on this computer (its version and
+//!   sign-in, from the program itself), shown in Agent settings.
 //! - `voice/`: the spoken surface (the session mint, its settings and key,
 //!   spoken approval, the spoken-line record).
 //! - `mcp/`: the external data servers the Agent reads over MCP (none is
@@ -61,6 +63,7 @@ pub mod chat;
 pub mod chatgpt;
 pub mod contract;
 pub mod conversations;
+pub mod engines;
 pub mod indicators;
 pub mod mcp;
 pub mod models;
@@ -117,6 +120,8 @@ pub struct AgentModule {
     voice: voice::VoiceModule,
     /// The external data servers, their clients and answers being paged.
     mcp: mcp::ExternalData,
+    /// Claude Code, found on this computer.
+    engines: engines::Engines,
 }
 
 impl Default for AgentModule {
@@ -140,6 +145,7 @@ impl AgentModule {
             plan: RwLock::new(Arc::new(NoPlanSignIn)),
             voice: voice::VoiceModule::default(),
             mcp: mcp::ExternalData::default(),
+            engines: engines::Engines::default(),
         }
     }
 
@@ -191,6 +197,8 @@ impl AgentModule {
     pub fn stop_all(&self) -> usize {
         // A ChatGPT sign-in waiting for approval stops too.
         self.plan().stop();
+        // A Claude Code check running stops too, and its child with it.
+        self.engines.stop();
         let n = self.runs.cancel_all();
         if n > 0 {
             tracing::info!("Stopped {} Agent turn(s)", n);
@@ -252,6 +260,11 @@ impl AgentModule {
     /// Install the ChatGPT plan's sign-in.
     pub fn set_plan(&self, plan: Arc<dyn PlanSignIn>) {
         *self.plan.write() = plan;
+    }
+
+    /// Claude Code, found on this computer.
+    pub(crate) fn engines(&self) -> &engines::Engines {
+        &self.engines
     }
 
     /// The voice surface.

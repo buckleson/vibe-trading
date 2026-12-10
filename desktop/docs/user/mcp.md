@@ -67,6 +67,14 @@ claude mcp add openalgo -e OPENALGO_MCP_TOKEN=<MCP_TOKEN> -- "<path to the OpenA
 
 Then check it with `claude mcp list`.
 
+Agent settings, Engines shows whether HyperTrade finds Claude Code on this
+computer, its version and whether it is signed in. If it is not signed in, the
+card shows the command to copy. To chat with Claude Code inside HyperTrade,
+choose it in the Agent chat's model menu instead of connecting it over MCP;
+see [Claude Code in the Agent](claude-code.md). Use the MCP connection below
+when you want to work from Claude Code in your own terminal, where its orders
+follow the Sandbox switch as they are sent.
+
 ## The path to OpenAlgo Desktop
 
 The `command` is the OpenAlgo Desktop program itself, started with `mcp`. The

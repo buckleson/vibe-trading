@@ -57,3 +57,53 @@ describe('the approval card', () => {
     expect(onConfirm).toHaveBeenCalledWith({ 'req-1': true })
   })
 })
+
+describe('the approval card while Claude Code waits', () => {
+  const expiresAt = 1_800_000_300
+  const live = (destination: 'sandbox' | 'live') =>
+    createAgentMessage('assistant', '', {
+      pending: {
+        runId: 'run-1',
+        sessionId: '',
+        requirements: [
+          {
+            id: 'rq_1',
+            tool_call_id: 'rq_1',
+            tool_name: 'cancel_all_orders',
+            args: {},
+            missing: [],
+            kind: 'confirmation',
+          },
+        ],
+        live: { requestId: 'rq_1', expiresAt, destination },
+      },
+    })
+
+  it('says where the order goes and when it is declined', () => {
+    const at = new Date(expiresAt * 1000).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+    const { rerender } = renderWithQuery(
+      <Message message={live('sandbox')} onConfirm={vi.fn()} busy />
+    )
+
+    expect(screen.getByText('Claude Code is waiting for your approval.')).toBeInTheDocument()
+    expect(screen.getByText('Goes to Sandbox')).toBeInTheDocument()
+    expect(
+      screen.getByText(`Declined automatically at ${at} if you do not answer`)
+    ).toBeInTheDocument()
+
+    rerender(<Message message={live('live')} onConfirm={vi.fn()} busy />)
+    expect(screen.getByText('Goes to Live (your broker account)')).toBeInTheDocument()
+  })
+
+  it('can be decided while the turn is still running', async () => {
+    const onConfirm = vi.fn()
+    renderWithQuery(<Message message={live('sandbox')} onConfirm={onConfirm} busy />)
+
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeEnabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }))
+    expect(onConfirm).toHaveBeenCalledWith({ rq_1: true })
+  })
+})

@@ -364,12 +364,37 @@ function PendingConfirm({
     (requirement: ConfirmRequirement) => requirement.missing ?? []
   )
   const incomplete = missing.length > 0
+  // Desktop: Claude Code is waiting inside a running turn, so the buttons are
+  // never held back by `busy` and the card says where the order goes.
+  const live = pending.live
 
   return (
     <div className="space-y-2 rounded-lg border border-amber-500/60 bg-amber-50 p-3 dark:border-amber-600/60 dark:bg-amber-950/40">
       <p className="text-xs font-medium text-amber-900 dark:text-amber-200">
-        This turn is waiting for your approval.
+        {live
+          ? 'Claude Code is waiting for your approval.'
+          : 'This turn is waiting for your approval.'}
       </p>
+      {live && (
+        <div className="space-y-0.5 text-xs text-amber-900 dark:text-amber-200">
+          <p>
+            {live.destination === 'sandbox'
+              ? 'Goes to Sandbox'
+              : 'Goes to Live (your broker account)'}
+          </p>
+          <p>
+            {Number.isFinite(live.expiresAt) && live.expiresAt > 0
+              ? `Declined automatically at ${new Date(live.expiresAt * 1000).toLocaleTimeString(
+                  [],
+                  {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  }
+                )} if you do not answer`
+              : 'Declined automatically if you do not answer'}
+          </p>
+        </div>
+      )}
       <ul className="space-y-1">
         {pending.requirements.map((requirement: ConfirmRequirement) => (
           <li
@@ -392,7 +417,12 @@ function PendingConfirm({
           while a turn runs. Both buttons wait for it, so a click is never
           dropped with nothing to show for it. */}
       <div className="flex gap-2">
-        <Button type="button" size="sm" onClick={() => decide(true)} disabled={incomplete || busy}>
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => decide(true)}
+          disabled={incomplete || (busy && !live)}
+        >
           Approve
         </Button>
         <Button
@@ -400,7 +430,7 @@ function PendingConfirm({
           size="sm"
           variant="outline"
           onClick={() => decide(false)}
-          disabled={busy}
+          disabled={busy && !live}
         >
           Reject
         </Button>

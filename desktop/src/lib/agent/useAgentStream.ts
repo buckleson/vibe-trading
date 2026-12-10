@@ -39,6 +39,7 @@ import {
   type ReasoningEffort,
   type ToolCall,
 } from '@/api/agent'
+import { answerEngineRequest } from '@/api/agentEngines'
 import {
   type AgentAttachment,
   type AgentAttachmentMeta,
@@ -92,7 +93,24 @@ export interface AgentPendingConfirm {
   runId: string
   sessionId: string
   requirements: ConfirmRequirement[]
+  /**
+   * Desktop: set when Claude Code is waiting for the answer inside a running
+   * turn, so the stream is still open and the answer goes to the request
+   * route instead of resuming a paused run.
+   */
+  live?: AgentLiveRequest
 }
+
+export interface AgentLiveRequest {
+  requestId: string
+  /** Epoch seconds at which HyperTrade declines for the trader. */
+  expiresAt: number
+  destination: 'sandbox' | 'live'
+}
+
+/** The sentence for an answer that arrived after the request was settled. */
+const REQUEST_GONE = 'This request is no longer waiting.'
+const ANSWER_FAILED = 'HyperTrade could not send your answer. Try again.'
 
 export interface AgentMessage {
   /** Stable across the whole turn, which is what keeps React keys honest. */
@@ -182,6 +200,11 @@ export interface UseAgentStreamOptions {
   conversationId?: number | null
   /** The model row to run. Omitted means the configured default. */
   modelId?: number | null
+  /**
+   * Desktop: answer chat turns with Claude Code instead of an API model. Sent
+   * on the chat surface only, and then no `model_id` is sent.
+   */
+  engine?: 'claude_code' | null
   reasoningEffort?: ReasoningEffort | null
   /**
    * Whether this session is asking for order tools. The backend ANDs this with
@@ -447,6 +470,36 @@ export function useAgentStream(options: UseAgentStreamOptions = {}): UseAgentStr
           draft.notices = [...draft.notices, { level: frame.level, message: frame.message }]
           scheduleFlush()
           break
+        case 'engine_request':
+          // Unlike `confirm`, the turn is still running: Claude Code waits
+          // inside one tool call for this answer.
+          draft.pending = {
+            runId: frame.run_id,
+            sessionId: '',
+            requirements: [
+              {
+                id: frame.request_id,
+                tool_call_id: frame.request_id,
+                tool_name: frame.tool,
+                args: frame.args ?? {},
+                missing: frame.missing ?? [],
+                kind: 'confirmation',
+              },
+            ],
+            live: {
+              requestId: frame.request_id,
+              expiresAt: frame.expires_at,
+              destination: frame.paper ? 'sandbox' : 'live',
+            },
+          }
+          scheduleFlush()
+          break
+        case 'engine_request_resolved':
+          if (draft.pending?.live?.requestId === frame.request_id) {
+            draft.pending = null
+            scheduleFlush()
+          }
+          break
         case 'usage':
           // Each usage frame is the running total for the turn, so the newest
           // replaces the last rather than adding to it. cost_usd stays null
@@ -466,10 +519,12 @@ export function useAgentStream(options: UseAgentStreamOptions = {}): UseAgentStr
         case 'error':
           setError(frame.message)
           draft.streaming = false
+          if (draft.pending?.live) draft.pending = null
           scheduleFlush()
           break
         case 'done':
           draft.streaming = false
+          if (draft.pending?.live) draft.pending = null
           scheduleFlush()
           break
       }
@@ -508,6 +563,8 @@ export function useAgentStream(options: UseAgentStreamOptions = {}): UseAgentStr
         setError(cause instanceof Error ? cause.message : 'The agent stream failed')
       } finally {
         draft.streaming = false
+        // A stopped or dropped stream leaves no one to answer a live request.
+        if (draft.pending?.live) draft.pending = null
         dirtyRef.current = true
         // Synchronous, not scheduled: an animation frame does not fire in a
         // background tab, and the tail of the answer must not wait for one.
@@ -530,6 +587,7 @@ export function useAgentStream(options: UseAgentStreamOptions = {}): UseAgentStr
       const {
         surface: hookSurface = 'chat',
         modelId,
+        engine,
         reasoningEffort,
         tradingEnabled,
         getChartContext,
@@ -544,7 +602,10 @@ export function useAgentStream(options: UseAgentStreamOptions = {}): UseAgentStr
         conversation_id: conversationIdRef.current,
         trading_enabled: Boolean(tradingEnabled),
       }
-      if (modelId != null) body.model_id = modelId
+      // Desktop: a Claude Code turn names no model and only the chat surface
+      // takes one, so a spoken turn on the same page goes to the API model.
+      if (engine === 'claude_code' && surface === 'chat') body.engine = engine
+      else if (modelId != null) body.model_id = modelId
       if (reasoningEffort) body.reasoning_effort = reasoningEffort
       if (chartContext) body.chart_context = chartContext
 
@@ -562,8 +623,65 @@ export function useAgentStream(options: UseAgentStreamOptions = {}): UseAgentStr
     [runTurn]
   )
 
+  /** Take a live request off the card, in the draft and in the committed list. */
+  const clearLivePending = useCallback(
+    (requestId: string) => {
+      const draft = draftRef.current
+      if (draft?.pending?.live?.requestId === requestId) {
+        draft.pending = null
+        scheduleFlush()
+      }
+      setMessages((prev) =>
+        prev.map((item) =>
+          item.pending?.live?.requestId === requestId ? { ...item, pending: null } : item
+        )
+      )
+    },
+    [scheduleFlush]
+  )
+
+  /** Answer a request Claude Code is waiting on; the turn's own stream reports the outcome. */
+  const answerLive = useCallback(
+    async (pending: AgentPendingConfirm, live: AgentLiveRequest, approved: boolean) => {
+      setError(null)
+      clearLivePending(live.requestId)
+      try {
+        await answerEngineRequest(pending.runId, live.requestId, approved ? 'allow' : 'deny')
+      } catch (cause) {
+        const status = (cause as { response?: { status?: unknown } } | null)?.response?.status
+        if (status === 404 || status === 409) {
+          setError(REQUEST_GONE)
+          return
+        }
+        setError(ANSWER_FAILED)
+        // The request is still waiting on the server, so the card comes back.
+        const draft = draftRef.current
+        if (draft && draft.runId === pending.runId && !draft.pending) {
+          draft.pending = pending
+          scheduleFlush()
+        }
+        setMessages((prev) =>
+          prev.map((item) =>
+            item.runId === pending.runId && item.role === 'assistant' && !item.pending
+              ? { ...item, pending }
+              : item
+          )
+        )
+      }
+    },
+    [clearLivePending, scheduleFlush]
+  )
+
   const confirm = useCallback(
     async (decisions: Record<string, boolean>, note?: string) => {
+      const live = [...messagesRef.current].reverse().find((item) => item.pending?.live)?.pending
+      if (live?.live) {
+        const approved = live.requirements.every(
+          (requirement) => decisions[requirement.id || requirement.tool_call_id] === true
+        )
+        await answerLive(live, live.live, approved)
+        return
+      }
       if (runningRef.current) return
       const paused = [...messagesRef.current].reverse().find((item) => item.pending !== null)
       const pending = paused?.pending
@@ -591,7 +709,7 @@ export function useAgentStream(options: UseAgentStreamOptions = {}): UseAgentStr
 
       await runTurn('/chat/confirm', body, [])
     },
-    [runTurn]
+    [answerLive, runTurn]
   )
 
   const stop = useCallback(async () => {

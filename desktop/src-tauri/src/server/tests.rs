@@ -255,6 +255,8 @@ mod tunnel;
 mod agent_config;
 // The ChatGPT plan and web search routes (blueprints/agent.py).
 mod agent_chatgpt_search;
+// Claude Code detection routes (the engines part of blueprints/agent.py).
+mod agent_engines;
 // D-006: the Agent's audit trail, read.
 mod agent_audit;
 // The Agent's external data routes (the MCP part of blueprints/agent.py).

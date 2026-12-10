@@ -62,6 +62,7 @@ import { VoiceButton } from '@/components/agent/VoiceButton'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { type AgentMessage, useAgentStream } from '@/lib/agent/useAgentStream'
+import { useEngineChoice } from '@/lib/agent/useEngineChoice'
 import { useModelChoice } from '@/lib/agent/useModelChoice'
 import { usePinNewestQuestion } from '@/lib/agent/useThreadScroll'
 import type { VoiceController, VoiceTranscriptLine } from '@/lib/agent/voice'
@@ -87,6 +88,8 @@ const AGENT_SURFACES = ['chat', 'voice'] as const
 export default function AgentChat() {
   // Remembered in this browser and shared with the /trading panel.
   const [modelId, setModelId] = useModelChoice()
+  // Desktop: Claude Code answers this page's chat turns when chosen and ready.
+  const [engine, setEngine, engineRow] = useEngineChoice()
   // Per turn, not persisted: effort belongs to the question being asked.
   const [effort, setEffort] = useState<ReasoningEffort>('off')
   const [editError, setEditError] = useState<string | null>(null)
@@ -101,6 +104,7 @@ export default function AgentChat() {
     useAgentStream({
       surface: 'chat',
       modelId,
+      engine,
       reasoningEffort: effort === 'off' ? null : effort,
       // Asking is not the same as getting: the backend ANDs this with the
       // operator's own trading setting, so a session that asks while trading is
@@ -511,6 +515,9 @@ export default function AgentChat() {
                   <ModelPicker
                     value={modelId}
                     onChange={setModelId}
+                    engine={engine}
+                    onEngineChange={setEngine}
+                    engineRow={engineRow}
                     effort={effort}
                     onEffortChange={setEffort}
                     disabled={running}

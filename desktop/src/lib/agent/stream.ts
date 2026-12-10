@@ -200,6 +200,39 @@ export interface ErrorFrame {
   kind: ErrorKind
 }
 
+/**
+ * Desktop: a Claude Code call parked until the trader answers it, as the
+ * web's `engine_request` frame carries it. `kind` is `order` for a call that
+ * places, changes or cancels an order and `action` for any other call that
+ * needs approval. The stream keeps running while it waits.
+ */
+export interface EngineRequestFrame {
+  type: 'engine_request'
+  run_id: string
+  request_id: string
+  kind: 'order' | 'action'
+  /** The bare tool name, such as `place_order`. */
+  tool: string
+  server: string | null
+  args: Record<string, unknown>
+  summary: string
+  missing: string[]
+  /** When HyperTrade stops waiting and declines, in epoch seconds. */
+  expires_at: number
+  /** The order goes to Sandbox, because the switch was on Sandbox when the message was sent. */
+  paper: boolean
+  answered_by: string | null
+}
+
+/** How a parked Claude Code call was decided. */
+export interface EngineRequestResolvedFrame {
+  type: 'engine_request_resolved'
+  run_id: string
+  request_id: string
+  decision: 'allow' | 'deny'
+  source: 'user' | 'timeout' | 'turn_end'
+}
+
 /** Last frame of a run that reached an end. */
 export interface DoneFrame {
   type: 'done'
@@ -218,6 +251,8 @@ export type AgentFrame =
   | ChartCommandFrame
   | ConfirmFrame
   | NoticeFrame
+  | EngineRequestFrame
+  | EngineRequestResolvedFrame
   | UsageFrame
   | ErrorFrame
   | DoneFrame
