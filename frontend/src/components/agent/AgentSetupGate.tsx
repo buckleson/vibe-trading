@@ -70,10 +70,17 @@ export interface AgentSetupGateProps {
   compact?: boolean
   /** Why this surface cannot answer yet, in place of the first-run sentence. */
   reason?: string
+  /** Where the button leads; the agent settings by default. */
+  to?: string
   className?: string
 }
 
-export function AgentSetupGate({ compact = false, reason, className }: AgentSetupGateProps) {
+export function AgentSetupGate({
+  compact = false,
+  reason,
+  to = '/agent/config',
+  className,
+}: AgentSetupGateProps) {
   return (
     <div
       className={cn(
@@ -98,7 +105,7 @@ export function AgentSetupGate({ compact = false, reason, className }: AgentSetu
           lead somewhere rather than describe a screen the operator cannot
           reach. */}
       <Button asChild size={compact ? 'sm' : 'default'}>
-        <Link to="/agent/config">
+        <Link to={to}>
           Configure the agent
           <ArrowRight className={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} aria-hidden />
         </Link>

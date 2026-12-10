@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { AgentEvents } from '@/components/agent/AgentEvents'
+import { FloatingAgent } from '@/components/agent/FloatingAgent'
 import { SocketProvider } from '@/components/socket/SocketProvider'
 import { isPreBrokerPath } from '@/lib/brokerProfiles'
 import { useAuthStore } from '@/stores/authStore'
@@ -37,6 +38,7 @@ export function Layout() {
         </main>
         <Footer className="hidden md:block" />
         <MobileBottomNav />
+        <FloatingAgent />
       </div>
     </SocketProvider>
   )

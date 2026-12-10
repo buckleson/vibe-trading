@@ -13,6 +13,10 @@ vi.mock('@/components/agent/AgentEvents', () => ({ AgentEvents: () => null }))
 vi.mock('./Navbar', () => ({ Navbar: () => null }))
 vi.mock('./Footer', () => ({ Footer: () => null }))
 vi.mock('./MobileBottomNav', () => ({ MobileBottomNav: () => null }))
+// Its own rules are tested in FloatingAgent.test.tsx; here only where it is mounted.
+vi.mock('@/components/agent/FloatingAgent', () => ({
+  FloatingAgent: () => <div data-testid="floating-agent" />,
+}))
 
 function signIn(broker: string | null) {
   useAuthStore.setState({
@@ -69,5 +73,20 @@ describe('Layout', () => {
     renderAt('/dashboard')
 
     expect(screen.getByText('Dashboard page')).toBeInTheDocument()
+  })
+
+  it('mounts the floating agent chat on a page in the standard layout', () => {
+    signIn('zerodha')
+    renderAt('/dashboard')
+
+    expect(screen.getByText('Dashboard page')).toBeInTheDocument()
+    expect(screen.getByTestId('floating-agent')).toBeInTheDocument()
+  })
+
+  it('mounts no floating agent chat while the trader is sent to the login page', () => {
+    renderAt('/dashboard')
+
+    expect(screen.getByText('Login page')).toBeInTheDocument()
+    expect(screen.queryByTestId('floating-agent')).toBeNull()
   })
 })
