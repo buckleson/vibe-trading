@@ -1,0 +1,6 @@
+1. **Login:** Broker is `demo`, logged in, in **Sandbox (analyze) mode**. Orders are simulated, not real.
+2. **Quote (SBIN, NSE):** LTP ₹794.65, bid 794.60 and ask 794.70. Open 788.10, high 796.90, low 787.25, previous close 797.20. Volume 6,496,814.
+3. **Buy order:** 1 share of SBIN, NSE, MIS, MARKET, placed as a simulated order. Order ID `26121049541162`.
+4. **Positions and order book:**
+   - **Position:** Long 1 SBIN (MIS) at an average price of ₹794.70, LTP ₹794.65. P&L is −₹0.05, all unrealized.
+   - **Order book:** One order, the BUY above. Status is complete, filled 1 of 1 at ₹794.70, with no rejections or open orders.
