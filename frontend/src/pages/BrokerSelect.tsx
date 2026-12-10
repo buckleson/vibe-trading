@@ -360,7 +360,8 @@ export default function BrokerSelect() {
                       <Link to={brokerConfigPath(broker.id)}>Configure</Link>
                     </Button>
                   )}
-                  {broker.configured && (
+                  {/* Web-only difference: a keyless broker (Demo) has no keys to edit. */}
+                  {broker.configured && broker.fields.length > 0 && (
                     <div className="text-center text-xs">
                       <Link
                         to={brokerConfigPath(broker.id)}

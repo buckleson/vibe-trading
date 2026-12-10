@@ -187,6 +187,16 @@ GUIDES = {
         "sign in.",
         "redirect_hint": "",
     },
+    "demo": {
+        "name": "Demo",
+        "sign_in": "saved_keys",
+        "fields": (),
+        "banner": "Login with Demo signs you in at once. Demo needs no account and no keys: "
+        "its prices are made up, it lists about 20 large NSE stocks with NIFTY and "
+        "BANKNIFTY, and every order runs in Sandbox mode. To trade for real, sign in "
+        "to your broker on this page.",
+        "redirect_hint": "",
+    },
     "deltaexchange": {
         "name": "Delta Exchange",
         "sign_in": "saved_keys",

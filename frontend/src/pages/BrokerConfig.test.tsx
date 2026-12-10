@@ -338,3 +338,54 @@ describe('Broker Configuration', () => {
     expect(screen.queryByLabelText('API plan')).toBeNull()
   })
 })
+
+// Demo has no keys: its configuration is the banner alone, with nothing to
+// save and nothing to forget.
+describe('Broker Configuration for Demo', () => {
+  const banner =
+    'Login with Demo signs you in at once. Demo needs no account and no keys: its prices are made up, it lists about 20 large NSE stocks with NIFTY and BANKNIFTY, and every order runs in Sandbox mode. To trade for real, sign in to your broker on this page.'
+
+  beforeEach(() => {
+    list = brokerList([
+      brokerEntry('demo', 'Demo', 'saved_keys', {
+        configured: true,
+        fields: [],
+        exchanges: ['NSE', 'NSE_INDEX'],
+        banner,
+        redirect_url: null,
+        redirect_url_automatic: null,
+        redirect_hint: '',
+      }),
+      saved(brokerEntry('fyers', 'Fyers', 'redirect'), { api_key: 'APP***100' }),
+    ])
+  })
+
+  it('shows the banner only: no key inputs, no Save, no Forget', async () => {
+    serve()
+    renderPage('demo')
+    expect(await screen.findByTestId('broker-banner')).toHaveTextContent(banner)
+    expect(screen.queryByLabelText('API Key')).toBeNull()
+    expect(screen.queryByLabelText('API Secret')).toBeNull()
+    expect(screen.queryByLabelText('Redirect URL')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Forget this broker' })).toBeNull()
+    expect(calls).toEqual([])
+  })
+
+  it('lists Demo as configured', async () => {
+    serve()
+    renderPage()
+    const options = [...(await select()).querySelectorAll('option')].map((o) => o.textContent)
+    expect(options).toContain('Demo (Configured)')
+  })
+
+  it('gives Save and Forget back when the trader picks a broker with keys', async () => {
+    serve()
+    renderPage('demo')
+    await screen.findByTestId('broker-banner')
+    fireEvent.change(await select(), { target: { value: 'fyers' } })
+    expect(await screen.findByLabelText('API Key')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Forget this broker' })).toBeInTheDocument()
+  })
+})

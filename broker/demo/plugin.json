@@ -1,0 +1,11 @@
+{
+    "Plugin Name": "demo",
+    "Plugin URI": "https://openalgo.in",
+    "Description": "Demo broker with made-up prices and no account",
+    "Version": "1.0",
+    "Author": "HyperTrade",
+    "Author URI": "https://openalgo.in",
+    "supported_exchanges": ["NSE", "NSE_INDEX"],
+    "broker_type": "IN_stock",
+    "leverage_config": false
+}

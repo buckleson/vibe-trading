@@ -121,6 +121,9 @@ from broker.hdfcsecurities.streaming.hdfcsecurities_adapter import (
     HDFCSecuritiesWebSocketAdapter,
 )
 
+# Import the demo_adapter
+from broker.demo.streaming.demo_adapter import DemoWebSocketAdapter
+
 # AliceBlue adapter will be loaded dynamically
 
 # Register adapters
@@ -156,6 +159,7 @@ register_adapter("rupeezy", RupeezyWebSocketAdapter)
 register_adapter("sahi", SahiWebSocketAdapter)
 register_adapter("hdfcsky", HDFCSkyWebSocketAdapter)
 register_adapter("hdfcsecurities", HDFCSecuritiesWebSocketAdapter)
+register_adapter("demo", DemoWebSocketAdapter)
 
 # AliceBlue adapter will be registered dynamically when first used
 
@@ -214,4 +218,5 @@ __all__ = [
     "SahiWebSocketAdapter",
     "HDFCSkyWebSocketAdapter",
     "HDFCSecuritiesWebSocketAdapter",
+    "DemoWebSocketAdapter",
 ]

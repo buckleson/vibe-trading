@@ -202,6 +202,24 @@ def _complete_login(auth_token, username, broker, feed_token=None, user_id=None)
     return handle_auth_success(auth_token, username, broker, feed_token=feed_token, user_id=user_id)
 
 
+def _demo_starts_in_sandbox():
+    """Turn Sandbox mode on after a Demo login has committed.
+
+    Demo has no exchange, so Live orders are refused by the plugin; Sandbox
+    makes the first order a trader places work. A failure leaves the login in
+    place, as the plugin still refuses every Live order.
+    """
+    from services.analyzer_service import apply_analyze_mode
+    from utils.keyed_locks import LockBusy
+
+    try:
+        apply_analyze_mode(True)
+    except LockBusy:
+        logger.warning("Demo login completed but Sandbox mode could not be turned on yet")
+    except Exception:
+        logger.exception("Demo login completed but Sandbox mode could not be turned on")
+
+
 def _broker_callback(broker, para=None):
     logger.info(f"Broker callback initiated for: {broker}")
     logger.debug("Session keys: %s", sorted(session.keys()))
@@ -761,6 +779,18 @@ def _broker_callback(broker, para=None):
         logger.debug("Dhan Sandbox broker - authentication initiated")
         auth_token, error_message = auth_function(code)
         forward_url = "broker.html"
+
+    elif broker == "demo":
+        # Demo has no broker site, so its answer is the callback itself,
+        # matched by the state like any other login. It signs in at once and
+        # then moves HyperTrade to Sandbox mode, as it has no exchange.
+        auth_token, error_message = auth_function()
+        if not auth_token:
+            return handle_auth_failure(error_message, forward_url="broker.html")
+        response = _complete_login(auth_token, session["user"], broker)
+        if g.get("broker_login_completed"):
+            _demo_starts_in_sandbox()
+        return response
 
     elif broker == "groww":
         code = "groww"

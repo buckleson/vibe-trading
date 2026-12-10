@@ -44,10 +44,13 @@ from utils.position_read import (
 from utils.smart_order_guard import PositionBookCache
 from utils.thread_safe_cache import LockedTTLCache
 
+#: Demo is left out: it never reads a position book and never sends an order,
+#: so a failed read cannot size one. Its smart order is refused outright
+#: (test/test_demo_broker_orders.py).
 BROKERS = sorted(
     name
     for name in os.listdir("broker")
-    if os.path.exists(os.path.join("broker", name, "api", "order_api.py"))
+    if os.path.exists(os.path.join("broker", name, "api", "order_api.py")) and name != "demo"
 )
 
 FAILURES = ("exception", "http_error", "error_status", "unparseable")

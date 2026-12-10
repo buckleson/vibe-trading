@@ -80,11 +80,23 @@ CALLBACK_START_BROKERS = frozenset(
 #: Brokers that bring back a state the server generates, so the answer can be
 #: checked against it even without the cookie. The XTS pair and IIFL Capital
 #: carry it on the return address, Zerodha in its redirect_params, and the
-#: others echo the OAuth state parameter. Their answer must carry the state of
+#: others echo the OAuth state parameter. Demo has no broker site, so it sends
+#: the state to its own callback, which a login started elsewhere cannot guess.
+#: Their answer must carry the state of
 #: the login it belongs to: the browser's marker alone proves only that some
 #: login was started, not that this code belongs to it.
 STATE_BROKERS = frozenset(
-    {"fyers", "pocketful", "compositedge", "rmoney", "iiflcapital", "zerodha", "upstox", "paytm"}
+    {
+        "fyers",
+        "pocketful",
+        "compositedge",
+        "rmoney",
+        "iiflcapital",
+        "zerodha",
+        "upstox",
+        "paytm",
+        "demo",
+    }
 )
 
 #: The state brokers whose login starts with a GET to the callback, before
@@ -141,6 +153,8 @@ def login_url(keys, state):
         str: A path on this server, or the broker's own sign-in address.
     """
     broker = keys.broker
+    if broker == "demo":
+        return f"/demo/callback?state={state}"
     if broker in CALLBACK_START_BROKERS:
         return f"/{broker}/callback"
     if broker == "dhan":

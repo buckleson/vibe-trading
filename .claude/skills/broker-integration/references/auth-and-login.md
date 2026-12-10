@@ -364,7 +364,7 @@ if broker == "flattrade":   # composite key must be split first
   broker in `STATE_BROKERS` is matched by its state alone: the browser's
   marker proves only that some login was started, not that this code belongs
   to it. Today: fyers, pocketful, compositedge, rmoney, iiflcapital, zerodha,
-  upstox, paytm. Send it the way OpenAlgo Desktop does
+  upstox, paytm, demo. Send it the way OpenAlgo Desktop does
   (`src-tauri/src/brokers/catalog.rs`) when that broker is there.
 - The broker posts its answer to the callback from its own site (compositedge
   and rmoney on XTS, and iiflcapital): add it to `BROKER_SITE_POST_BROKERS`, and to

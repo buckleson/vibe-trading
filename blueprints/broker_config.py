@@ -77,7 +77,7 @@ def _mask(field, value):
 
 def _entry(broker, env_values, env_name, live, saved):
     """One broker as Select Broker and Broker Configuration show it."""
-    from utils.broker_keys import broker_exchanges, default_redirect_url
+    from utils.broker_keys import broker_exchanges, default_redirect_url, is_keyless
     from utils.broker_setup_guide import guide
 
     entry = guide(broker)
@@ -89,7 +89,7 @@ def _entry(broker, env_values, env_name, live, saved):
         source, stored_redirect = "saved", row.redirect_url
     else:
         values, source, stored_redirect = {}, None, ""
-    configured = bool(values.get("api_key"))
+    configured = bool(values.get("api_key")) or is_keyless(broker)
 
     redirect_url = automatic = hint = None
     if entry["sign_in"] == "redirect":

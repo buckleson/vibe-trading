@@ -366,6 +366,22 @@ def download_data(
         Tuple of (success, response_data, status_code)
     """
     try:
+        # Demo prices are generated, so saving them would put made-up candles
+        # in the store next to real ones. Read the live broker only here, not
+        # at import: broker_keys pulls in the auth tables.
+        from utils.broker_keys import live_broker
+
+        if live_broker() == "demo":
+            return (
+                False,
+                {
+                    "status": "error",
+                    "message": "Demo prices are made up, so they are not saved to Historify. "
+                    "Sign in to your broker to download history.",
+                },
+                400,
+            )
+
         # Validate interval - only storage intervals allowed for download
         if interval not in STORAGE_INTERVALS:
             return (

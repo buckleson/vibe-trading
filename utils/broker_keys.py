@@ -68,6 +68,7 @@ _CALLBACK_PATTERN = re.compile(r"/([^/]+)/callback$")
 
 #: Display names for messages a trader reads.
 BROKER_NAMES = {
+    "demo": "Demo",
     "fivepaisa": "5 Paisa",
     "fivepaisaxts": "5 Paisa (XTS)",
     "aliceblue": "Alice Blue",
@@ -108,6 +109,10 @@ BROKER_NAMES = {
     "zebu": "Zebu",
     "zerodha": "Zerodha",
 }
+
+#: Brokers that need no keys and no account (Demo). They are always
+#: configured and resolve to empty keys.
+KEYLESS_BROKERS = frozenset({"demo"})
 
 _apply_lock = Lock()
 
@@ -230,7 +235,7 @@ class BrokerKeysRefused(Exception):
 
 @dataclass(frozen=True)
 class BrokerKeys:
-    """One broker's keys and where they came from ("env" or "saved")."""
+    """One broker's keys and where they came from ("env", "saved" or "none")."""
 
     broker: str
     source: str
@@ -239,6 +244,11 @@ class BrokerKeys:
     api_key_market: str
     api_secret_market: str
     redirect_url: str
+
+
+def is_keyless(broker: str) -> bool:
+    """Whether a broker needs no keys and no account (Demo)."""
+    return broker in KEYLESS_BROKERS
 
 
 def broker_title(broker):
@@ -376,8 +386,19 @@ def resolve(broker):
         broker: The broker id.
 
     Returns:
-        BrokerKeys | None: None when neither source has a key for it.
+        BrokerKeys | None: None when neither source has a key for it. A keyless
+        broker always resolves, to empty keys with source "none".
     """
+    if is_keyless(broker):
+        return BrokerKeys(
+            broker=broker,
+            source="none",
+            api_key="",
+            api_secret="",
+            api_key_market="",
+            api_secret_market="",
+            redirect_url=default_redirect_url(broker),
+        )
     env = env_file_values()
     if broker and broker == env_broker(env):
         return BrokerKeys(broker=broker, source="env", **env)
@@ -687,8 +708,11 @@ def publish_broker_keys(keys, if_generation=None):
             broker=keys.broker, values={var: _process_value(var) for var in ENV_VARS.values()}
         )
     if changed:
-        where = "the .env file" if keys.source == "env" else "the keys saved in HyperTrade"
-        logger.info(f"Using {where} for {broker_title(keys.broker)}")
+        if keys.source == "none":
+            logger.info(f"{broker_title(keys.broker)} needs no keys")
+        else:
+            where = "the .env file" if keys.source == "env" else "the keys saved in HyperTrade"
+            logger.info(f"Using {where} for {broker_title(keys.broker)}")
     return True
 
 

@@ -11,7 +11,8 @@ your API key. The order that works on a fresh install is:
 5. Switch to Sandbox (analyzer) mode, then trade (section 6).
 
 A broker login is needed even for simulated trades: Sandbox mode fills orders
-at live broker prices. Until a broker is logged in, every `/api/v1` call with a
+at your broker's prices. No broker account? Choose Demo on the Broker page: it
+signs in with no keys and fills at made-up prices. Until a broker is logged in, every `/api/v1` call with a
 valid key answers 403 "Your API key is valid, but no broker is connected. ...",
 and a wrong key answers 403 "Invalid API key. ...". Orders stay simulated until
 you switch to Live.
@@ -100,7 +101,8 @@ Save the broker's keys once on `/broker/config` (or in `.env`). Then, in Claude:
 5. Check `analyzer_status`. If it says Live, ask Claude to switch to Sandbox
    mode (`analyzer_toggle`), or use the mode switch in the top bar; in
    Semi-Auto order mode only the top bar can switch it. The switch needs the
-   broker login of step 3, because Sandbox fills use live broker prices.
+   broker login of step 3, because Sandbox fills use your broker's prices (or
+   Demo's made-up prices).
 6. Place a test order ("buy 1 INFY on NSE, MIS"). Switch to Live only when you
    mean to.
 

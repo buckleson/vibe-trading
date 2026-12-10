@@ -21,6 +21,7 @@ let listReads = 0
 function startFor(broker: string): string {
   const entry = list.brokers.find((b) => b.id === broker)
   if (entry?.sign_in === 'redirect') return `https://broker.example/${broker}/login?state=s`
+  if (broker === 'demo') return '/demo/callback?state=s'
   return `/${broker}/callback`
 }
 
@@ -372,5 +373,72 @@ describe('A switch the server refuses', () => {
     expect(screen.queryByText('End your Zerodha session?')).toBeNull()
     expect(posts).toEqual([])
     expect(assigned).toEqual([])
+  })
+})
+
+// Demo needs no account and no keys: the server lists it configured with no
+// fields, so its card logs in at once and has no keys to edit.
+const DEMO_BANNER =
+  'Login with Demo signs you in at once. Demo needs no account and no keys: its prices are made up, it lists about 20 large NSE stocks with NIFTY and BANKNIFTY, and every order runs in Sandbox mode. To trade for real, sign in to your broker on this page.'
+
+function demoEntry() {
+  return brokerEntry('demo', 'Demo', 'saved_keys', {
+    configured: true,
+    fields: [],
+    exchanges: ['NSE', 'NSE_INDEX'],
+    banner: DEMO_BANNER,
+    redirect_url: null,
+    redirect_url_automatic: null,
+    redirect_hint: '',
+  })
+}
+
+describe('The Demo broker card', () => {
+  it('offers Login with Demo and no keys to edit or configure', async () => {
+    list = brokerList([demoEntry(), brokerEntry('zerodha', 'Zerodha', 'redirect')])
+    serve()
+    renderPage()
+    const demo = await card('demo')
+    expect(demo.getByRole('button', { name: 'Login with Demo' })).toBeEnabled()
+    expect(demo.queryByRole('link', { name: /Edit Demo keys/ })).toBeNull()
+    expect(demo.queryByRole('link', { name: 'Configure' })).toBeNull()
+    expect(demo.getByText('Configured')).toBeInTheDocument()
+  })
+
+  it('still offers Edit keys on a configured broker that has keys beside it', async () => {
+    list = brokerList([demoEntry(), saved(brokerEntry('fyers', 'Fyers', 'redirect'), {})])
+    serve()
+    renderPage()
+    await card('demo')
+    expect((await card('fyers')).getByRole('link', { name: 'Edit Fyers keys' })).toHaveAttribute(
+      'href',
+      '/broker/config?broker=fyers'
+    )
+    expect((await card('demo')).queryByRole('link', { name: /Edit Demo keys/ })).toBeNull()
+  })
+
+  it('asks the server to start the Demo login and goes to its own callback', async () => {
+    list = brokerList([demoEntry()])
+    serve()
+    renderPage()
+    fireEvent.click((await card('demo')).getByRole('button', { name: 'Login with Demo' }))
+    await waitFor(() => expect(assigned).toEqual(['/demo/callback?state=s']))
+    expect(posts).toEqual([{ url: '/auth/broker/login', body: { broker: 'demo' } }])
+  })
+
+  it('confirms a switch from Demo to a real broker like any other switch', async () => {
+    list = brokerList([
+      { ...demoEntry(), active: true },
+      saved(brokerEntry('zerodha', 'Zerodha', 'redirect'), {}),
+    ])
+    serve()
+    renderPage()
+    fireEvent.click((await card('zerodha')).getByRole('button', { name: 'Login with Zerodha' }))
+    expect(await screen.findByText('End your Demo session?')).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'Log in to Zerodha' }))
+    await waitFor(() =>
+      expect(assigned).toEqual(['https://broker.example/zerodha/login?state=s'])
+    )
+    expect(posts.map((p) => p.url)).toEqual(['/auth/broker/login'])
   })
 })

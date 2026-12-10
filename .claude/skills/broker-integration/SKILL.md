@@ -54,6 +54,13 @@ ignores the callback code). The `sign_in` kind of each entry in `GUIDES`
 (`utils/broker_setup_guide.py`) records which of `redirect`, `form` or
 `saved_keys` a broker's login is; read it before picking a row.
 
+A broker with no account at all is **`broker/demo/`**: a keyless broker
+(`KEYLESS_BROKERS` in `utils/broker_keys.py`) whose `resolve()` returns empty
+keys with source `none`, whose Broker Configuration entry has no fields, and
+whose login starts and ends at its own callback, matched by state. Copy it
+only for a broker that truly needs no keys, and never let such a plugin send a
+Live order.
+
 Special cases: **`broker/fyers/`** if the broker offers depth beyond 5 levels
 (dual WebSocket, 50-level TBT socket). **`broker/deltaexchange/`** is the only
 `broker_type: "crypto"` plugin and the only one with `leverage_config: true` —

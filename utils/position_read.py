@@ -46,6 +46,7 @@ BROKER_DISPLAY_NAMES = {
     "compositedge": "CompositEdge",
     "definedge": "Definedge",
     "deltaexchange": "Delta Exchange",
+    "demo": "Demo",
     "dhan": "Dhan",
     "dhan_sandbox": "Dhan (Sandbox)",
     "firstock": "Firstock",

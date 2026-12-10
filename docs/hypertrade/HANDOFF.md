@@ -12,6 +12,7 @@ Decisions: [ADR-001](ADR-001-hypertrade-baseline.md).
 | Desktop app (Tauri) | Rebranded; identifier `com.buckleson.hypertrade`; OpenAlgo updater removed | `desktop/` |
 | Owner login | Kept (single owner). API key page opens before a broker login | `blueprints/apikey.py` |
 | Brokers | All upstream plugins, Zerodha and Groww included | `broker/` |
+| Demo broker | Keyless login at the Broker page, made-up deterministic prices for 20 NSE stocks plus NIFTY and BANKNIFTY, Sandbox only (Live orders refused), no F&O | `broker/demo/`, [RUN-LOCALLY.md](RUN-LOCALLY.md) |
 | REST API | `/api/v1/` unchanged, plus `POST /api/v1/brokerstatus` | `restx_api/` |
 | MCP | stdio and HTTP; new `broker_login_status`, `broker_login_link` | `mcp/mcpserver.py`, [CONNECT.md](CONNECT.md) |
 | MCP code mode | Opt-in (`OPENALGO_MCP_CODE_MODE=1`, stdio): two tools, `search_tools` and `run_code`, run scripts in a child process | `mcp/code_mode.py`, `mcp/code_runner.py`, [CONNECT.md](CONNECT.md) |
@@ -38,12 +39,14 @@ Decisions: [ADR-001](ADR-001-hypertrade-baseline.md).
 
 ## Not done, or needs the owner
 
-- **Real broker.** Nothing here reached a broker or market data (blocked by this environment). Sandbox orders, the dashboard, tools and charts need a broker login, because Sandbox fills use live broker prices. Test with Zerodha on your machine: [CONNECT.md](CONNECT.md).
+- **Real broker.** Nothing here reached a broker or market data (blocked by this environment). Sandbox orders, the dashboard, tools and charts need a broker login, because Sandbox fills use your broker's prices; Demo is the login that needs no account and runs on made-up prices. Test with Zerodha on your machine: [CONNECT.md](CONNECT.md).
 - **Telegram (parked by the owner).** Commands exist and are tested with fakes; not tried against a real bot. CI sends a build notice once repository secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` exist.
 - **Deployment.** The GHCR image publishes only from `main` or a `v*` tag; desktop installers only from a `v*` tag. Merging or tagging is the owner's call. The Download page assumes asset names `HyperTrade_1.0.12_*`; check them against the first release.
 - **Logos.** Text wordmark placeholder: `frontend/src/components/brand/Wordmark.tsx`, `desktop/src/components/layout/Wordmark.tsx`.
 - **Still says OpenAlgo on purpose:** internal identifiers, the `openalgo` SDK package, stored names (`OpenAlgo Agent` order tag on the web, keychain service), developer labels like "OpenAlgo symbol", desktop links to upstream community pages.
 - **Headless dev server.** `uv run app.py` exits without a terminal (upstream Werkzeug guard); run it in a terminal, or use the Docker image.
+- **gthread deploy tests (16) fail on this branch** because the simplified HyperTrade CI dropped upstream jobs those tests read (`gunicorn-boot`, `eventlet-fallback`, `gthread-gates`) and the launcher and switch-worker tests expect them. Same 16 before and after the Demo broker. Restore those CI jobs, or retire the tests with a written reason, in its own change.
+- **Claude Code safety test behind a host-name-only proxy.** The engine gateway names the checked numeric address to an upstream proxy (so the program cannot be steered to this computer's own services); a proxy that accepts host names only refuses it and the test ends inconclusive. Verified in the cloud build box; on a normal computer Claude Code connects directly. Claude through MCP was verified end to end there instead: it read the Demo quote and bought 1 SBIN in Sandbox, filled at the ask.
 - **Pre-existing upstream test failures** left alone: `test_position_read_failure.py` (KeyError 'sahi' at collection), two `test_apilog_strips_api_key.py` cases (missing settings table), the two proxy-env agent tests.
 
 ## Next steps

@@ -127,6 +127,8 @@ export default function BrokerConfig() {
     [list.data]
   )
   const broker: BrokerEntry | undefined = brokers.find((b) => b.id === selected)
+  // A keyless broker (Demo) has only its banner: nothing to save or forget.
+  const hasKeys = (broker?.fields.length ?? 0) > 0
 
   // A `?broker=` that names no broker selects nothing.
   useEffect(() => {
@@ -401,15 +403,17 @@ export default function BrokerConfig() {
                   )}
 
                   <div className="flex flex-wrap gap-3">
-                    <Button type="submit" disabled={saving || !hasChanges}>
-                      {saving ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      ) : (
-                        <Save className="mr-2 h-4 w-4" />
-                      )}
-                      {saving ? 'Saving...' : 'Save'}
-                    </Button>
-                    {broker.configured && (
+                    {hasKeys && (
+                      <Button type="submit" disabled={saving || !hasChanges}>
+                        {saving ? (
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                          <Save className="mr-2 h-4 w-4" />
+                        )}
+                        {saving ? 'Saving...' : 'Save'}
+                      </Button>
+                    )}
+                    {broker.configured && hasKeys && (
                       <Button
                         type="button"
                         variant="outline"
