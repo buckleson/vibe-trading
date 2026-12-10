@@ -70,18 +70,35 @@ jobs:
           cache-dependency-path: desktop/package-lock.json
       - run: npm ci
 
-      # Tauri reads the APPLE_* variables itself and signs only when they are
-      # set; an unset secret is an empty string, which it treats as absent.
-      - name: Build and upload to the release
-        uses: tauri-apps/tauri-action@v1
+      # Tauri tries to sign whenever APPLE_CERTIFICATE is in the environment,
+      # even as an empty string, so the Apple variables are exported only when
+      # the certificate secret is really set; otherwise the Mac build is unsigned.
+      - name: Use Apple signing when configured
+        if: runner.os == 'macOS'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$APPLE_CERTIFICATE" ]; then
+            for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+              value="${!name}"
+              if [ -n "$value" ]; then
+                delimiter="EOF_$(openssl rand -hex 8)"
+                { echo "$name<<$delimiter"; echo "$value"; echo "$delimiter"; } >> "$GITHUB_ENV"
+              fi
+            done
+          else
+            echo "No Apple certificate is configured; the Mac app is built unsigned."
+          fi
+
+      - name: Build and upload to the release
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           projectPath: desktop
           tauriScript: npx tauri
