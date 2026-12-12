@@ -8,8 +8,8 @@ name: Desktop release
 on:
   push:
     tags: ["v*"]
-    # The development branch builds a draft release when the desktop changes,
-    # because a manual run needs this file on the default branch first.
+    # The development branch publishes a public pre-release when the desktop
+    # changes, because a manual run needs this file on the default branch first.
     branches: ["claude/sweet-wozniak-kmwt3k"]
     paths: ["desktop/**", ".github/workflows/desktop-release.yml"]
   workflow_dispatch:
@@ -105,5 +105,5 @@ jobs:
           args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --ci
           tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('desktop-manual-{0}', github.run_number) }}
           releaseName: HyperTrade Desktop ${{ github.ref_name }}
-          releaseDraft: true
-          prerelease: false
+          releaseDraft: false
+          prerelease: ${{ !startsWith(github.ref, 'refs/tags/v') }}
