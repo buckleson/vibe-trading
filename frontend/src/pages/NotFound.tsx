@@ -1,4 +1,4 @@
-import { BookOpen, Download, HelpCircle, Home, LogIn } from 'lucide-react'
+import { BookOpen, Download, HelpCircle, Home } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 
@@ -30,16 +30,9 @@ export default function NotFound() {
 
         <div className="flex flex-wrap justify-center gap-4 mb-8">
           <Button asChild>
-            <Link to="/">
+            <Link to="/dashboard">
               <Home className="h-4 w-4 mr-2" />
               Back to Home
-            </Link>
-          </Button>
-
-          <Button variant="outline" asChild>
-            <Link to="/login">
-              <LogIn className="h-4 w-4 mr-2" />
-              Login
             </Link>
           </Button>
         </div>
